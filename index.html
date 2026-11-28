@@ -585,6 +585,14 @@ details.opcional[open] summary{margin-bottom:12px}
 .adm-per input,.adm-req input,.adm-req select,.adm-un{background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--fg);font:500 15px var(--body);padding:7px 10px;min-width:0}
 .adm-per input{width:110px}
 .adm-un{width:160px;font-family:var(--mono)}
+.adm-lin{display:grid;gap:8px}
+.adm-lin-h,.adm-lin-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:center}
+.adm-lin-h span{font-size:13px;opacity:.8}
+.adm-lin-r label{display:block;margin:0}.adm-lin-r label span{display:none}
+.adm-lin-r input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--fg);font:500 15px var(--mono);padding:7px 10px;min-width:0}
+.adm-lin-r [data-a="del"][hidden]{display:inline-block;visibility:hidden}
+@media (max-width:600px){.adm-lin-h{display:none}.adm-lin-r{grid-template-columns:1fr 1fr;padding:10px;border:1px solid var(--line);border-radius:10px}
+.adm-lin-r label span{display:block;font-size:13px;opacity:.8;margin-bottom:4px}.adm-lin-r [data-a="del"]{grid-column:2;justify-self:end}}
 .adm-req input{width:100%}
 .adm-req td{min-width:90px}
 .adm-req td.sig{min-width:70px}
@@ -1307,7 +1315,7 @@ details.opcional[open] summary{margin-bottom:12px}
 </div></section>
 <section class="band adm" data-admin hidden><div class="in">
   <details class="adm-p" id="adm-sim"><summary><span>Simuladores</span><small>Nome, descrição, instruções, campos e visibilidade de cada simulador</small></summary><div class="adm-c"></div></details>
-  <details class="adm-p" id="adm-preco"><summary><span>Preço e períodos</span><small>Valor unitário do apadrinhamento e os períodos que o Apoiar oferece</small></summary><div class="adm-c"></div></details>
+  <details class="adm-p" id="adm-preco"><summary><span>Preço e períodos</span><small>Número de vanguardistas e linhas de preço com período e valor total</small></summary><div class="adm-c"></div></details>
   <details class="adm-p" id="adm-req"><summary><span>Requisitos dos selos</span><small>Ícone, nome, tipo de meta e o que cada selo exige para desbloquear</small></summary><div class="adm-c"></div></details>
   <details class="adm-p" id="adm-selos"><summary><span>Selos</span><small>Selos escolhidos, visitas e cadastros pelo link de cada apoiador</small></summary><div class="adm-c"></div></details>
   <details class="adm-p" id="adm-imp"><summary><span>Impacto</span><small>Números do portal inteiro</small></summary><div class="adm-c"></div></details>
@@ -1504,7 +1512,7 @@ details.opcional[open] summary{margin-bottom:12px}
   var VG={total:0,custeados:0}; /* atualizar com os números reais */
   /* preço e períodos do apoio: config_site.apoio, editado em Administrador > Preço e períodos. Total = valor unitário x apadrinhados x meses.
      APOIO_PADRAO vale até a configuração chegar do banco (o mesmo padrão de api/asaas/cobranca.js, que recalcula o total no servidor). */
-  var APOIO_PADRAO={valor_unitario:156,periodos:[1,6,12],outro:true,assinatura:true},APOIO=APOIO_PADRAO;
+  var APOIO_PADRAO={valor_unitario:156,periodos:[1,6,12],outro:true,assinatura:true},APOIO=APOIO_PADRAO;APOIO.precos=[{meses:1,valor_unitario:156},{meses:6,valor_unitario:156},{meses:12,valor_unitario:156}];
   var CUSTO_MEDIO=APOIO.valor_unitario; /* valor de cada vanguardista apadrinhado por mês, em R$ */
   document.querySelectorAll('[data-vg]').forEach(function(el){el.textContent=VG[el.dataset.vg].toLocaleString('pt-BR');});
   /* escala: começa em 0–100; quando um número passa do limite, o limite sobe para o próximo valor redondo (1, 2 ou 5 × 10^k) e as duas barras usam a mesma escala */
@@ -1519,13 +1527,19 @@ details.opcional[open] summary{margin-bottom:12px}
   var apN=document.getElementById('ap-n'),apM=document.getElementById('ap-meses');
   function apP(){return document.querySelector('input[name="ap-p"]:checked').value;}
   function ap(){var a=apP()==='A';apM.closest('label').hidden=apP()!=='N';document.getElementById('ap-assin-nota').hidden=!a;
-    document.getElementById('ap-total').textContent=fmt.format(int(apN,1)*meses(apP(),apM)*CUSTO_MEDIO)+(a?' por mês':'');}
+    var m=meses(apP(),apM),pm=precoMes(m);document.querySelectorAll('[data-custo]').forEach(function(el){el.textContent=fmt.format(pm);});
+    document.getElementById('ap-total').textContent=fmt.format(int(apN,1)*m*pm)+(a?' por mês':'');}
+  /* preço por vanguardista a cada mês para um período: a linha de maior período que não passe dos meses (igual a api/asaas/cobranca.js) */
+  function precoMes(m){var l=APOIO.precos||[],p=l.length?l[0].valor_unitario:CUSTO_MEDIO;l.forEach(function(x){if(x.meses<=m)p=x.valor_unitario;});return p;}
   [apN,apM].forEach(function(el){el.addEventListener('input',ap);});
   document.querySelectorAll('input[name="ap-p"]').forEach(function(r){r.addEventListener('change',ap);});
   ap();
   /* monta as opções de "Durante" com os períodos configurados (e Outro e assinatura, se ligados) */
   function normApoio(v){var o=v&&typeof v==='object'?v:{},un=Number(o.valor_unitario),per=(Array.isArray(o.periodos)?o.periodos:[]).map(Number).filter(function(n){return n>=1&&n<=120&&n%1===0;}).sort(function(x,y){return x-y;});
-    return {valor_unitario:un>0?un:APOIO_PADRAO.valor_unitario,periodos:per.length?per:APOIO_PADRAO.periodos,outro:o.outro!==false,assinatura:o.assinatura!==false};}
+    var r={valor_unitario:un>0?un:APOIO_PADRAO.valor_unitario,periodos:per.length?per:APOIO_PADRAO.periodos,outro:o.outro!==false,assinatura:o.assinatura!==false,vanguardistas:Number(o.vanguardistas)>=1?Math.round(Number(o.vanguardistas)):1};
+    r.precos=(Array.isArray(o.precos)?o.precos:[]).map(function(x){return {meses:Number(x&&x.meses),valor_unitario:Number(x&&x.valor_unitario)};}).filter(function(x){return x.meses>=1&&x.meses<=120&&x.meses%1===0&&x.valor_unitario>0;});
+    if(!r.precos.length)r.precos=r.periodos.map(function(m){return {meses:m,valor_unitario:r.valor_unitario};});
+    r.precos.sort(function(x,y){return x.meses-y.meses;});return r;}
   function montarPeriodos(v){
     APOIO=normApoio(v);CUSTO_MEDIO=APOIO.valor_unitario;
     var fs=document.getElementById('ap-periodo'),nm=fs.querySelector('.nmeses'),atual=(document.querySelector('input[name="ap-p"]:checked')||{}).value;
@@ -1575,7 +1589,7 @@ details.opcional[open] summary{margin-bottom:12px}
   var CONFIG;try{CONFIG=sb?sb.from('config_site').select('chave,valor').in('chave',['apoio','selos']).then(function(r){var c={};(r.data||[]).forEach(function(x){c[x.chave]=x.valor;});return c;},function(){return {};}):Promise.resolve({});}catch(e){CONFIG=Promise.resolve({});}
   CONFIG.then(function(c){if(c.apoio)montarPeriodos(c.apoio);});
   window.VG={sb:sb,perfil:function(){return perfil;},ref:refSelo,config:CONFIG,
-    apoio:function(){return APOIO;},montarPeriodos:function(v){montarPeriodos(v);},
+    apoio:function(){return APOIO;},normApoio:normApoio,montarPeriodos:function(v){montarPeriodos(v);},
     /* painel: Transformar em assinatura abre o Apoiar com o mesmo número de apadrinhados e o período Todo mês */
     assinar:function(n){if(n>0)apN.value=n;var r=document.querySelector('input[name="ap-p"][value="A"]');if(r)r.checked=true;ap();location.hash='apoiar-cadastro';},
     /* Minha conta (Dados da conta): grava no perfil o que a pessoa mudou e atualiza o cabeçalho */
@@ -3106,37 +3120,60 @@ details.opcional[open] summary{margin-bottom:12px}
   /* configuração lida direto do banco (config_site), para o painel sempre mostrar o que está salvo */
   function lerConfig(chave){return sb?sb.from('config_site').select('valor').eq('chave',chave).maybeSingle().then(function(r){if(r.error)throw r.error;return r.data?r.data.valor:null;}):Promise.reject(new Error('sem banco'));}
 
-  /* preço e períodos do apoio (config_site.apoio). Total = valor unitário x apadrinhados x meses; o servidor de cobrança usa o mesmo valor */
+  /* preço e períodos do apoio (config_site.apoio): número de vanguardistas e linhas de preço (preço, período, valor total).
+     Total da linha = preço x vanguardistas x meses; digitar o total recalcula o preço. O servidor de cobrança usa os mesmos preços */
   function pPreco(c){
     c.innerHTML='<p class="msg">Carregando...</p>';
     lerConfig('apoio').then(function(v){
-      var a=VG.apoio?VG.apoio():{valor_unitario:156,periodos:[1,6,12],outro:true,assinatura:true};
-      if(v&&typeof v==='object')a={valor_unitario:Number(v.valor_unitario)||a.valor_unitario,periodos:Array.isArray(v.periodos)&&v.periodos.length?v.periodos:a.periodos,outro:v.outro!==false,assinatura:v.assinatura!==false};
-      c.innerHTML='<p class="msg">'+(v?'':'Ainda não há preço salvo no banco: o site usa o padrão abaixo. Rode o supabase/precos-selos-2026-11.sql e salve. ')+'O total que o apoiador vê e que o Asaas cobra é valor unitário × número de apadrinhados × meses.</p>'+
-        '<label class="adm-sw"><span>Valor unitário do apadrinhamento (R$ por vanguardista, a cada mês)</span><input class="adm-un" data-f="un" type="number" min="0.01" step="0.01" inputmode="decimal" value="'+a.valor_unitario+'"></label>'+
-        '<div><b>Períodos oferecidos (em meses)</b><p class="msg">Digite um período e um novo campo aparece para o próximo. Deixe em branco para tirar. Até 12 períodos, de 1 a 120 meses.</p><div class="adm-per" data-f="per"></div></div>'+
-        '<label class="adm-sw"><input type="checkbox" data-f="outro"'+(a.outro?' checked':'')+'> Mostrar "Outro" (o apoiador digita o número de meses)</label>'+
-        '<label class="adm-sw"><input type="checkbox" data-f="assin"'+(a.assinatura?' checked':'')+'> Mostrar "Todo mês (assinatura)"</label>'+
-        '<div data-f="prev"></div>'+
+      var a=VG.normApoio?VG.normApoio(v||(VG.apoio&&VG.apoio())):{valor_unitario:156,periodos:[1,6,12],precos:[{meses:1,valor_unitario:156},{meses:6,valor_unitario:156},{meses:12,valor_unitario:156}],vanguardistas:1,outro:true,assinatura:true};
+      c.innerHTML='<p class="msg">'+(v?'':'Ainda não há preço salvo no banco: o site usa o padrão abaixo. Rode o supabase/precos-selos-2026-11.sql e salve. ')+'Cada linha tem o preço por vanguardista a cada mês, o período em meses e o valor total. O valor total é preço × número de vanguardistas × meses; se você digitar o total, o preço é recalculado. O Apoiar e o Asaas usam o preço da linha do período escolhido.</p>'+
+        '<label class="adm-sw"><span>Número de vanguardistas</span><input class="adm-un" data-f="nv" type="number" min="1" max="1000" step="1" inputmode="numeric" value="'+a.vanguardistas+'"></label>'+
+        '<div class="adm-lin" data-f="lin"><div class="adm-lin-h" aria-hidden="true"><span>Preço (R$ por vanguardista/mês)</span><span>Período (meses)</span><span>Valor total (R$)</span><span></span></div></div>'+
+        '<div class="adm-bar"><button type="button" class="btn" data-a="add">+ Incluir linha de preço</button></div>'+
+        '<label class="adm-sw"><input type="checkbox" data-f="outro"'+(a.outro?' checked':'')+'> Mostrar "Outro" (o apoiador digita o número de meses; vale o preço da linha de maior período que não passe disso)</label>'+
+        '<label class="adm-sw"><input type="checkbox" data-f="assin"'+(a.assinatura?' checked':'')+'> Mostrar "Todo mês (assinatura)" (usa o preço da linha de 1 mês, ou da primeira)</label>'+
         '<div class="adm-bar"><button type="button" class="btn go" data-a="ok">Salvar preço e períodos</button></div><p class="msg" data-f="msg"></p>';
-      var box=c.querySelector('[data-f="per"]'),un=c.querySelector('[data-f="un"]');
-      function campo(val){var i=document.createElement('input');i.type='number';i.min='1';i.max='120';i.step='1';i.inputMode='numeric';i.placeholder='meses';i.value=val||'';i.setAttribute('aria-label','Período em meses');
-        i.addEventListener('input',function(){garantirVazio();previa();});box.appendChild(i);}
-      function garantirVazio(){var ins=[].slice.call(box.querySelectorAll('input')),vaz=ins.filter(function(i){return !i.value;});
-        if(!vaz.length&&ins.length<12)campo('');else if(vaz.length>1)vaz.slice(0,-1).forEach(function(i){if(i!==document.activeElement)i.remove();});}
-      function periodos(){return [].slice.call(box.querySelectorAll('input')).map(function(i){return Number(i.value);}).filter(function(n){return n>0;});}
-      function previa(){var u=Number(un.value)||0,ps=periodos().sort(function(x,y){return x-y;});
-        c.querySelector('[data-f="prev"]').innerHTML=tabela(['Período','Total para 1 vanguardista','Total para 5 vanguardistas'],ps.map(function(p){return '<tr><td>'+(p===1?'1 mês':num(p)+' meses')+'</td><td class="n">'+brl(u*p)+'</td><td class="n">'+brl(u*p*5)+'</td></tr>';}));}
-      a.periodos.forEach(function(p){campo(p);});garantirVazio();previa();un.addEventListener('input',previa);
-      c.querySelector('[data-a="ok"]').onclick=function(){var m=c.querySelector('[data-f="msg"]'),u=Math.round(Number(un.value)*100)/100,ps=periodos();
+      var box=c.querySelector('[data-f="lin"]'),nv=c.querySelector('[data-f="nv"]'),addBtn=c.querySelector('[data-a="add"]');
+      function n(){var x=parseInt(nv.value,10);return x>0?x:1;}
+      function r2(x){return Math.round(x*100)/100;}
+      function inp(f,min,step,ph,lab,val){return '<input type="number" data-l="'+f+'" min="'+min+'" step="'+step+'" inputmode="decimal" placeholder="'+ph+'" aria-label="'+lab+'" value="'+(val==null?'':val)+'">';}
+      function totalDe(row){var p=Number(row.querySelector('[data-l="p"]').value),m=Number(row.querySelector('[data-l="m"]').value);
+        row.querySelector('[data-l="t"]').value=p>0&&m>0?r2(p*n()*m).toFixed(2):'';}
+      function linha(l){var row=document.createElement('div');row.className='adm-lin-r';
+        row.innerHTML='<label><span>Preço</span>'+inp('p','0.01','0.01','R$/mês','Preço por vanguardista a cada mês',l?l.valor_unitario:'')+'</label>'+
+          '<label><span>Período</span>'+inp('m','1','1','meses','Período em meses',l?l.meses:'')+'</label>'+
+          '<label><span>Valor total</span>'+inp('t','0.01','0.01','R$','Valor total',null)+'</label>'+
+          '<button type="button" class="btn" data-a="del" aria-label="Tirar esta linha">Tirar</button>';
+        var p=row.querySelector('[data-l="p"]'),m=row.querySelector('[data-l="m"]'),t=row.querySelector('[data-l="t"]');
+        p.addEventListener('input',function(){totalDe(row);});
+        m.addEventListener('input',function(){var pv=Number(p.value),tv=Number(t.value);if(!(pv>0)&&tv>0&&Number(m.value)>0)p.value=r2(tv/(n()*Number(m.value)));totalDe(row);});
+        t.addEventListener('input',function(){var tv=Number(t.value),mv=Number(m.value);if(tv>0&&mv>0)p.value=r2(tv/(n()*mv));});
+        t.addEventListener('change',function(){totalDe(row);});
+        row.querySelector('[data-a="del"]').onclick=function(){row.remove();contar();};
+        box.appendChild(row);totalDe(row);contar();return row;}
+      function linhas(){return [].slice.call(box.querySelectorAll('.adm-lin-r'));}
+      function contar(){var ls=linhas();addBtn.disabled=ls.length>=12;ls.forEach(function(r){r.querySelector('[data-a="del"]').hidden=ls.length<2;});}
+      a.precos.forEach(function(l){linha(l);});
+      addBtn.onclick=function(){var ls=linhas(),ult=ls[ls.length-1],pu=ult?ult.querySelector('[data-l="p"]').value:'';linha({valor_unitario:pu,meses:''}).querySelector('[data-l="m"]').focus();};
+      nv.addEventListener('input',function(){linhas().forEach(totalDe);});
+      c.querySelector('[data-a="ok"]').onclick=function(){var m=c.querySelector('[data-f="msg"]'),vn=parseInt(nv.value,10),ls=[];
         m.className='msg bad';
-        if(!(u>0))return (m.textContent='Informe um valor unitário maior que zero.');
-        if(!ps.length)return (m.textContent='Informe pelo menos um período.');
-        if(ps.some(function(p){return p%1||p<1||p>120;}))return (m.textContent='Cada período deve ser um número inteiro de meses, de 1 a 120.');
-        if(ps.length!==ps.filter(function(p,i){return ps.indexOf(p)===i;}).length)return (m.textContent='Há períodos repetidos.');
-        var val={valor_unitario:u,periodos:ps.slice().sort(function(x,y){return x-y;}),outro:c.querySelector('[data-f="outro"]').checked,assinatura:c.querySelector('[data-f="assin"]').checked};
+        if(!(vn>=1&&vn<=1000))return (m.textContent='Informe o número de vanguardistas, de 1 a 1000.');
+        for(var i=0,rs=linhas();i<rs.length;i++){var pv=rs[i].querySelector('[data-l="p"]').value,mv=rs[i].querySelector('[data-l="m"]').value;
+          if(pv===''&&mv==='')continue;
+          var pp=r2(Number(pv)),mm=Number(mv);
+          if(!(pp>0))return (m.textContent='Informe um preço maior que zero na linha '+(i+1)+'.');
+          if(!(mm>=1&&mm<=120&&mm%1===0))return (m.textContent='O período da linha '+(i+1)+' deve ser um número inteiro de meses, de 1 a 120.');
+          ls.push({meses:mm,valor_unitario:pp});}
+        if(!ls.length)return (m.textContent='Informe pelo menos uma linha de preço.');
+        if(ls.some(function(x,i){return ls.findIndex(function(y){return y.meses===x.meses;})!==i;}))return (m.textContent='Há períodos repetidos nas linhas.');
+        ls.sort(function(x,y){return x.meses-y.meses;});
+        var val={vanguardistas:vn,precos:ls,valor_unitario:ls[0].valor_unitario,periodos:ls.map(function(x){return x.meses;}),outro:c.querySelector('[data-f="outro"]').checked,assinatura:c.querySelector('[data-f="assin"]').checked};
         m.className='msg';m.textContent='Salvando...';
-        rpc('admin_config_salvar',{p_chave:'apoio',p_valor:val}).then(function(r){if(VG.montarPeriodos)VG.montarPeriodos(r||val);m.textContent='Salvo. O Apoiar e a cobrança já usam '+brl(val.valor_unitario)+' por vanguardista a cada mês.';},
+        rpc('admin_config_salvar',{p_chave:'apoio',p_valor:val}).then(function(r){var salvo=r&&typeof r==='object'?r:val;if(VG.montarPeriodos)VG.montarPeriodos(salvo);
+          var difer=ls.some(function(x){return x.valor_unitario!==ls[0].valor_unitario;});
+          if(!Array.isArray(salvo.precos)&&difer){m.className='msg bad';m.textContent='Salvo só em parte: o banco ainda não guarda um preço por linha, então todos os períodos ficaram com '+brl(ls[0].valor_unitario)+'. Rode o supabase/precos-linhas-2026-11.sql no Supabase e salve de novo.';return;}
+          m.textContent='Salvo. O Apoiar e a cobrança já usam '+ls.map(function(x){return brl(x.valor_unitario)+' em '+(x.meses===1?'1 mês':x.meses+' meses');}).join(', ')+' (por vanguardista a cada mês).';},
           function(e){m.className='msg bad';m.textContent='Não foi possível salvar: '+String(e&&e.message||'erro');});};
     },function(e){c.innerHTML=falhou(c,e);});
   }
