@@ -21,8 +21,8 @@
 //   SUPABASE_URL / SUPABASE_ANON_KEY opcionais; de onde vem o preço (padrão: o mesmo projeto e a chave pública do site).
 //
 // Preço e períodos: vêm de config_site.apoio no Supabase, editados na aba Administrador > Preço e períodos
-// (valor unitário por vanguardista a cada mês, períodos oferecidos, "Outro" e assinatura ligados ou não).
-// Total = valor unitário x apadrinhados x meses, sempre calculado aqui. Sem a linha no banco, vale APOIO_PADRAO.
+// (linhas de preço, cada uma com o seu período e valor unitário por vanguardista a cada mês, "Outro" e assinatura ligados ou não).
+// Total = valor unitário do período x apadrinhados x meses, sempre calculado aqui. Sem a linha no banco, vale APOIO_PADRAO.
 
 const APOIO_PADRAO = { valor_unitario: 156, periodos: [1, 6, 12], outro: true, assinatura: true }; // igual ao index.html
 const SUPABASE_URL = (process.env.SUPABASE_URL || "https://ycqhjtlcczcypzdfeznf.supabase.co").trim().replace(/\/+$/, "");
@@ -82,12 +82,26 @@ function normalizarApoio(v) {
   const o = v && typeof v === "object" ? v : {};
   const un = Number(o.valor_unitario);
   const per = Array.isArray(o.periodos) ? o.periodos.map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= MAX_MESES) : [];
-  return {
-    valor_unitario: un > 0 ? un : APOIO_PADRAO.valor_unitario,
-    periodos: per.length ? per : APOIO_PADRAO.periodos,
-    outro: o.outro !== false,
-    assinatura: o.assinatura !== false,
-  };
+  const valor_unitario = un > 0 ? un : APOIO_PADRAO.valor_unitario;
+  const periodos = per.length ? per : APOIO_PADRAO.periodos;
+  // linhas de preço (Administrador > Preço e períodos): cada período com o seu valor unitário.
+  // Sem linhas no banco, todos os períodos usam o valor_unitario.
+  let precos = Array.isArray(o.precos)
+    ? o.precos
+        .map((x) => ({ meses: Number(x && x.meses), valor_unitario: Number(x && x.valor_unitario) }))
+        .filter((x) => Number.isInteger(x.meses) && x.meses >= 1 && x.meses <= MAX_MESES && x.valor_unitario > 0)
+    : [];
+  if (!precos.length) precos = periodos.map((m) => ({ meses: m, valor_unitario }));
+  precos.sort((a, b) => a.meses - b.meses);
+  return { valor_unitario, periodos, precos, outro: o.outro !== false, assinatura: o.assinatura !== false };
+}
+
+// Preço por vanguardista a cada mês para um período: a linha de maior período que não passe dos meses
+// escolhidos (o período exato, quando ele está na lista); abaixo da menor linha, vale a menor. Igual ao index.html.
+function precoMes(cfg, meses) {
+  let p = cfg.precos[0].valor_unitario;
+  for (const l of cfg.precos) if (l.meses <= meses) p = l.valor_unitario;
+  return p;
 }
 async function configApoio() {
   if (cacheApoio.v && Date.now() - cacheApoio.t < 60000) return cacheApoio.v;
@@ -191,7 +205,7 @@ module.exports = async function handler(req, res) {
   if (meses && !assinatura && !cfg.outro && cfg.periodos.indexOf(meses) < 0) {
     return res.status(400).json({ erro: "Escolha um dos períodos oferecidos: " + cfg.periodos.join(", ") + " meses.", codigo: "periodo_indisponivel" });
   }
-  const CUSTO_MEDIO = cfg.valor_unitario;
+  const CUSTO_MEDIO = meses ? precoMes(cfg, meses) : cfg.valor_unitario;
   const d = {
     nome: txt(b.nome, 120),
     email: txt(b.email, 120).toLowerCase(),
