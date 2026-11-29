@@ -964,7 +964,7 @@ body.adm-prev-on{overflow:hidden}
       <input id="preco-faixa" type="range" min="1" max="200" step="0.5" value="15" aria-label="Ajustar preço">
       <div class="fields sim-extras" data-extras="raio-x" hidden></div>
       <div class="rule" hidden>
-        <span>Custo de entrega = <code>último dígito do preço</code></span>
+        <span>Custo de entrega = <code>último dígito antes da vírgula + centavos do preço</code></span>
         <span>Lucro = <code>(preço − custo de entrega) × 0,1</code>; cada ganho = lucro</span>
         <span>Insumos = <code>preço − custo de entrega − lucro − ganhos</code></span>
       </div>
@@ -1388,10 +1388,10 @@ window.vgMoeda=function(inp){
   var CODS_CARDS={price:1,preco:1,cstdelivery:1,profit:1,gaindelivery:1,gainseller:1,gainproducer:1,insumos:1};
   function extras(form){var t=0;document.querySelectorAll('#'+form+' [data-extra] input').forEach(function(i){if(CODS_CARDS[i.dataset.cod])return;var n=parseFloat(i.value);if(n>0)t+=n;});return t;}
   /* passo a passo do simulador 1 (Administrador > Simuladores), com price = preço do card Cabeça:
-     cstdelivery = último dígito do preço; profit = (price − cstdelivery) × 0,1;
+     cstdelivery = último dígito antes da vírgula do price somado aos centavos (ex.: 15,33 → 5,33); profit = (price − cstdelivery) × 0,1;
      gaindelivery = gainseller = gainproducer = profit; insumos = price − cstdelivery − profit − os três ganhos
      (assim os cards somam o preço da venda) */
-  function calc(p,ex){var cst=Math.floor(p+1e-9)%10,pr=(p-cst)*0.1,e=ex!=null?ex:extras('calc'),ins=p-cst-4*pr;
+  function calc(p,ex){var cst=Math.round(((p+1e-9)%10)*100)/100,pr=(p-cst)*0.1,e=ex!=null?ex:extras('calc'),ins=p-cst-4*pr;
     return{venda:p,cst:cst,lucro:pr-e,insumos:ins,seller:pr,producer:pr,delivery:pr,extra:e};}
   /* sliders sem teto fixo: quando o preço chega perto do limite, o limite dobra (todos os sliders juntos); mínimo de R$ 200 */
   /* cada slider tem o próprio limite (os dos cards são independentes do da cabeça), calculado pelo próprio valor */
@@ -1446,9 +1446,9 @@ window.vgMoeda=function(inp){
     /* percentual do card sobre o preço, entre o valor em R$ e o slider */
     var pc=document.createElement('span');pc.className='pct';pc.dataset.pk=k;v.after(pc);
     /* slider do card: independente, vai de 0 a um limite próprio (que cresce com o valor) e mostra o valor do próprio card;
-       arrastar muda só o valor desse card (o preço e os outros cards ficam como estão). O custo de entrega (último dígito) vai de 0 a 9 */
+       arrastar muda só o valor desse card (o preço e os outros cards ficam como estão). O custo de entrega (último dígito + centavos) vai de 0 a 9,99 */
     var bar=li.querySelector('.bar'),sl=document.createElement('input');
-    sl.type='range';sl.className='bone-rng';sl.dataset.k=k;sl.min=k==='venda'?rng.min:0;sl.max=k==='cst'?9:rng.max;sl.step=k==='venda'?rng.step:k==='cst'?1:0.01;sl.value=rng.value;
+    sl.type='range';sl.className='bone-rng';sl.dataset.k=k;sl.min=k==='venda'?rng.min:0;sl.max=k==='cst'?9.99:rng.max;sl.step=k==='venda'?rng.step:0.01;sl.value=rng.value;
     sl.setAttribute('aria-label','Ajustar '+li.querySelector('b').textContent);
     if(bar)bar.replaceWith(sl);else li.appendChild(sl);
     sl.addEventListener('click',function(e){e.stopPropagation();});
@@ -2728,8 +2728,16 @@ window.vgMoeda=function(inp){
   /* simuladores: o administrador define nome, descrição, instruções, campos (texto, fórmula e ordem) e quais aparecem
      no site (config_site.simuladores). Tudo o que é salvo aqui vale para a página de simuladores. */
   var PRECO_FIXOS=[['pessoas','Número de pessoas'],['salario','Salário médio por pessoa'],['aluguel','Aluguel'],['energia','Energia'],['agua','Água'],['gas','Gás'],['cursos','Cursos e treinamentos'],['insumos','Insumos de produtos ou serviços'],['outros','Outros custos']];
+  /* passo a passo atual do simulador 1 (Raio X da Venda); o texto antigo salvo no site é trocado por este ao abrir o Administrador */
+  var PASSOS_RAIO_X=['1. cstdelivery = pegue o último dígito antes da vírgula do price e some com todos os demais dígitos (respeitando as casas decimais) que vierem após a vírgula do código price. Estes formam o cstdelivery.',
+    '2. profit = (price - cstdelivery) x 0,1.','3. gaindelivery = profit.','4. gainseller = profit.','5. gainproducer = profit.',
+    '6. insumos = price - (cstdelivery + profit + gaindelivery + gainseller + gainproducer).'].join('\n');
+  /* passo a passo antigo do simulador 1 (só o último dígito) ou o novo com o erro "erice"; comparado sem espaços nem maiúsculas */
+  function passosAntigo(t){t=String(t||'').toLowerCase().replace(/\s+/g,'');
+    return t.indexOf('cstdelivery=pegueoúltimodígitodocódigoprice')===0||t.indexOf('docódigoerice')>=0;}
   var DEF={
     'raio-x':{nome:'Raio X da Venda',descricao:'Para onde vai cada real que você vende',instrucoes:'Preencha o campo de preço de vendas.',
+      passos:PASSOS_RAIO_X,
       campos:[{id:'preco',rotulo:'Preço de venda',descricao:'',fixo:true}]},
     'raio-x-preco':{nome:'Raio X do Preço',descricao:'Quanto o seu negócio precisa faturar por mês',instrucoes:'Preencha as despesas mensais da operação. O simulador soma o custo operacional e mostra a meta de faturamento que cobre esses custos, as comissões e o lucro.',
       campos:PRECO_FIXOS.map(function(c){return {id:c[0],rotulo:c[1],descricao:''};})}};
@@ -2793,9 +2801,11 @@ window.vgMoeda=function(inp){
   function trocarCodigo(f,de,para){return String(f||'').replace(/[A-Za-z_][A-Za-z0-9_]*/g,function(w){return w.toLowerCase()===de?para:w;});}
   /* junta o que foi salvo com o padrão; aceita o formato antigo ({"raio-x": false}); respeita a ordem salva */
   function cfgDe(id){
-    var d=DEF[id],r=cfgRaw[id],o={visivel:r!==false,nome:d.nome,descricao:d.descricao,instrucoes:d.instrucoes,passos:'',especial:false,preco:0,desconto:0,imagem:'',campos:[]};
+    var d=DEF[id],r=cfgRaw[id],o={visivel:r!==false,nome:d.nome,descricao:d.descricao,instrucoes:d.instrucoes,passos:d.passos||'',especial:false,preco:0,desconto:0,imagem:'',campos:[]};
     if(r&&typeof r==='object'){o.visivel=r.visivel!==false;o.nome=txt(r.nome,LIM.nome,d.nome);o.descricao=txt(r.descricao,LIM.descricao,d.descricao);o.instrucoes=txt(r.instrucoes,LIM.instrucoes,d.instrucoes);o.passos=txt(r.passos,LIM.passos,'');
       o.comandos=r.comandos&&typeof r.comandos==='object'&&Array.isArray(r.comandos.comandos)?r.comandos:null;
+      /* simulador 1 com o passo a passo antigo salvo: mostra o atual (Salvar grava e interpreta de novo) */
+      if(d.passos&&passosAntigo(o.passos)){o.passos=d.passos;o.comandos=null;}
       o.especial=r.especial===true;o.preco=Math.min(LIM.preco,Math.max(0,Math.round((parseFloat(r.preco)||0)*100)/100));o.desconto=Math.min(o.preco,Math.max(0,Math.round((parseFloat(r.desconto)||0)*100)/100));
       o.imagem=typeof r.imagem==='string'&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(r.imagem)&&r.imagem.length<=LIM.imagemB?r.imagem:'';}
     var salvos=r&&Array.isArray(r.campos)?r.campos:[],pos={};
