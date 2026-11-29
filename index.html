@@ -72,7 +72,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .calc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;display:grid;gap:16px}
 .calc label{font-size:14px;color:var(--muted)}
 .price{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:30px;font-weight:600}
-.price input[type=number]{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--fg);font:inherit;padding:8px 12px}
+.price input[type=number],.price input[data-moeda]{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--fg);font:inherit;padding:8px 12px}
 .calc input[type=range]{width:100%;accent-color:var(--glow)}
 .rule{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:14px;display:grid;gap:4px}
 .rule code{font-family:var(--mono);color:var(--fg);font-size:12.5px}
@@ -960,7 +960,7 @@ body.adm-prev-on{overflow:hidden}
   <div class="xr">
     <form class="calc" id="calc" onsubmit="return false">
       <label for="preco"><span class="sim-rot">Preço de venda</span></label>
-      <div class="price"><span>R$</span><input id="preco" type="number" min="1" step="0.5" value="15" inputmode="decimal"></div>
+      <div class="price"><span>R$</span><input id="preco" data-moeda type="number" min="1" step="0.5" value="15" inputmode="decimal"></div>
       <input id="preco-faixa" type="range" min="1" max="200" step="0.5" value="15" aria-label="Ajustar preço">
       <div class="fields sim-extras" data-extras="raio-x" hidden></div>
       <div class="rule" hidden>
@@ -994,29 +994,29 @@ body.adm-prev-on{overflow:hidden}
         <legend>Pessoas</legend>
         <div class="fields two">
           <label for="c-pessoas"><span>Número de pessoas</span><input id="c-pessoas" type="number" min="0" step="1" value="2" inputmode="numeric"></label>
-          <label for="c-salario"><span>Salário médio por pessoa</span><input id="c-salario" type="number" min="0" step="100" value="2500" inputmode="decimal"></label>
+          <label for="c-salario"><span>Salário médio por pessoa</span><input id="c-salario" data-moeda type="number" min="0" step="100" value="2500" inputmode="decimal"></label>
         </div>
       </fieldset>
       <fieldset>
         <legend>Estrutura e contas</legend>
         <div class="fields four">
-          <label for="c-aluguel"><span>Aluguel</span><input id="c-aluguel" type="number" min="0" step="50" value="1500" inputmode="decimal"></label>
-          <label for="c-energia"><span>Energia</span><input id="c-energia" type="number" min="0" step="10" value="350" inputmode="decimal"></label>
-          <label for="c-agua"><span>Água</span><input id="c-agua" type="number" min="0" step="10" value="100" inputmode="decimal"></label>
-          <label for="c-gas"><span>Gás</span><input id="c-gas" type="number" min="0" step="10" value="50" inputmode="decimal"></label>
+          <label for="c-aluguel"><span>Aluguel</span><input id="c-aluguel" data-moeda type="number" min="0" step="50" value="1500" inputmode="decimal"></label>
+          <label for="c-energia"><span>Energia</span><input id="c-energia" data-moeda type="number" min="0" step="10" value="350" inputmode="decimal"></label>
+          <label for="c-agua"><span>Água</span><input id="c-agua" data-moeda type="number" min="0" step="10" value="100" inputmode="decimal"></label>
+          <label for="c-gas"><span>Gás</span><input id="c-gas" data-moeda type="number" min="0" step="10" value="50" inputmode="decimal"></label>
         </div>
       </fieldset>
       <fieldset>
         <legend>Produção e conhecimento</legend>
         <div class="fields two">
-          <label for="c-cursos"><span>Cursos e treinamentos</span><input id="c-cursos" type="number" min="0" step="50" value="200" inputmode="decimal"></label>
-          <label for="c-insumos"><span>Insumos de produtos ou serviços</span><input id="c-insumos" type="number" min="0" step="50" value="1800" inputmode="decimal"></label>
+          <label for="c-cursos"><span>Cursos e treinamentos</span><input id="c-cursos" data-moeda type="number" min="0" step="50" value="200" inputmode="decimal"></label>
+          <label for="c-insumos"><span>Insumos de produtos ou serviços</span><input id="c-insumos" data-moeda type="number" min="0" step="50" value="1800" inputmode="decimal"></label>
         </div>
       </fieldset>
       <fieldset>
         <legend>Outros</legend>
         <div class="fields two">
-          <label for="c-outros"><span>Outros custos</span><input id="c-outros" type="number" min="0" step="50" value="0" inputmode="decimal"></label>
+          <label for="c-outros"><span>Outros custos</span><input id="c-outros" data-moeda type="number" min="0" step="50" value="0" inputmode="decimal"></label>
         </div>
       </fieldset>
       <fieldset class="sim-extras-fs" hidden>
@@ -1355,6 +1355,33 @@ body.adm-prev-on{overflow:hidden}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
+/* máscara de preço (R$): todo input com data-moeda mostra o valor como 1.234,56 e é digitado da direita para a esquerda (centavos).
+   Para o resto do código nada muda: input.value continua lendo e recebendo número simples ("1234.56"). */
+(function(){
+  var D=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  function fmt(n){return n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function num(t){t=String(t==null?'':t).replace(/R\$|\s/g,'');if(!t)return NaN;if(t.indexOf(',')>=0)t=t.replace(/\./g,'').replace(',','.');return parseFloat(t);}
+  function mascarar(inp){
+    if(inp.__moeda)return;inp.__moeda=true;
+    var n=num(D.get.call(inp));
+    inp.type='text';inp.inputMode='decimal';inp.autocomplete='off';inp.spellcheck=false;inp.removeAttribute('step');
+    Object.defineProperty(inp,'value',{configurable:true,
+      get:function(){var x=num(D.get.call(inp));return isFinite(x)?String(Math.round(x*100)/100):'';},
+      set:function(v){var x=typeof v==='number'?v:num(String(v==null?'':v).replace(/^(-?\d+)\.(\d+)$/,'$1,$2'));D.set.call(inp,isFinite(x)?fmt(x):'');}});
+    D.set.call(inp,isFinite(n)?fmt(n):'');
+    if(document.activeElement===inp)try{inp.select();}catch(x){}
+  }
+  /* digitação: só dígitos, sempre com 2 casas (15 → 0,15 → 1,50 ...) */
+  document.addEventListener('input',function(e){var i=e.target;if(!i||!i.__moeda)return;
+    var d=D.get.call(i).replace(/\D/g,'').replace(/^0+(?=\d)/,'');D.set.call(i,d?fmt(parseInt(d.slice(0,13),10)/100):'');
+    try{var L=D.get.call(i).length;i.setSelectionRange(L,L);}catch(x){}},true);
+  function varrer(r){if(r.matches&&r.matches('input[data-moeda]'))mascarar(r);if(r.querySelectorAll)r.querySelectorAll('input[data-moeda]').forEach(mascarar);}
+  varrer(document);
+  new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)varrer(n);});});}).observe(document.documentElement,{childList:true,subtree:true});
+  window.vgMoeda=varrer;
+})();
+</script>
+<script>
 (function(){
   var fmt=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
   var fmtPct=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
@@ -1437,7 +1464,7 @@ body.adm-prev-on{overflow:hidden}
     function abrir(){
       if(v.querySelector('input'))return;
       var atual=valores(parseFloat(num.value)||0)[k],inp=document.createElement('input'),feito=false;
-      inp.type='text';inp.inputMode='decimal';inp.className='v-in';inp.setAttribute('enterkeyhint','done');
+      inp.type='text';inp.inputMode='decimal';inp.className='v-in';inp.setAttribute('data-moeda','');inp.setAttribute('enterkeyhint','done');
       inp.setAttribute('aria-label',li.querySelector('b').textContent);
       inp.value=(Math.round(atual*100)/100).toFixed(2).replace('.',',');
       v.textContent='';v.appendChild(inp);inp.focus();inp.select();
@@ -1502,7 +1529,7 @@ body.adm-prev-on{overflow:hidden}
   /* cards do raio X do preço: custo total e meta também são editáveis; o novo valor é distribuído
      proporcionalmente entre os campos em reais (o número de pessoas fica como está) */
   function aplicarCusto(alvo,atual){
-    var lista=[].slice.call(document.querySelectorAll('#custos input[type=number]')).filter(function(i){
+    var lista=[].slice.call(document.querySelectorAll('#custos input[type=number],#custos input[data-moeda]')).filter(function(i){
       return i.id!=='c-pessoas'&&!i.readOnly&&!i.closest('.sim-campo-off');});
     if(atual>0){var f=alvo/atual;lista.forEach(function(i){var n=parseFloat(i.value);if(n>0)i.value=Math.round(n*f*100)/100;});}
     else{var o=document.getElementById('c-outros');if(o&&lista.indexOf(o)>=0)o.value=Math.round(alvo*100)/100;else if(lista[0])lista[0].value=Math.round(alvo*100)/100;}
@@ -1514,7 +1541,7 @@ body.adm-prev-on{overflow:hidden}
     function abrir(){
       if(b.querySelector('input'))return;
       var atual=lerValor(b.textContent)||0,inp=document.createElement('input'),feito=false;
-      inp.type='text';inp.inputMode='decimal';inp.className='v-in';inp.setAttribute('enterkeyhint','done');
+      inp.type='text';inp.inputMode='decimal';inp.className='v-in';inp.setAttribute('data-moeda','');inp.setAttribute('enterkeyhint','done');
       inp.setAttribute('aria-label',card.querySelector('small').textContent);
       inp.value=atual.toFixed(2).replace('.',',');b.textContent='';b.appendChild(inp);inp.focus();inp.select();
       function fechar(ok,teclado){
@@ -2833,7 +2860,7 @@ body.adm-prev-on{overflow:hidden}
         if(c.extra){
           l=document.createElement('label');var sp=document.createElement('span'),inp=document.createElement('input');
           l.setAttribute('data-extra','');l.htmlFor='x-'+id+'-'+c.id;sp.className='sim-rot';sp.textContent=c.rotulo;
-          inp.id='x-'+id+'-'+c.id;inp.dataset.id=c.id;inp.dataset.cod=cod(c);inp.type='number';inp.min='0';inp.step='any';inp.inputMode='decimal';inp.setAttribute('enterkeyhint','next');
+          inp.id='x-'+id+'-'+c.id;inp.dataset.id=c.id;inp.dataset.cod=cod(c);inp.type='number';inp.min='0';inp.step='any';inp.inputMode='decimal';inp.setAttribute('data-moeda','');inp.setAttribute('enterkeyhint','next');
           inp.value=ant[c.id]!=null?ant[c.id]:(c.valor||0);l.appendChild(sp);l.appendChild(inp);
         }else{
           var inp2=inputDe(id,c.id);l=inp2&&document.querySelector('label[for="'+inp2.id+'"]');if(!l)return;
@@ -2991,8 +3018,8 @@ body.adm-prev-on{overflow:hidden}
         '<div class="adm-simc-corpo"'+(fech?' hidden':'')+'>'+
         '<div class="fields adm-simc-topo"><label><span>Nome do simulador</span><input data-f="nome" maxlength="'+LIM.nome+'" value="'+esc(o.nome)+'"></label>'+
         '<div class="adm-esp"><label class="adm-ok"><input type="checkbox" data-f="especial"'+(o.especial?' checked':'')+'><span>Simulador especial<small>Marque para cobrar pelo uso deste simulador.</small></span></label>'+
-        '<div class="adm-esp-vals"'+(o.especial?'':' hidden')+'><label><span>Preço (R$)</span><input data-f="preco" type="number" min="0" step="0.01" inputmode="decimal" value="'+esc(o.preco||0)+'"></label>'+
-        '<label><span>Desconto (R$)</span><input data-f="desconto" type="number" min="0" step="0.01" inputmode="decimal" value="'+esc(o.desconto||0)+'"></label>'+
+        '<div class="adm-esp-vals"'+(o.especial?'':' hidden')+'><label><span>Preço (R$)</span><input data-f="preco" data-moeda type="number" min="0" step="0.01" inputmode="decimal" value="'+esc(o.preco||0)+'"></label>'+
+        '<label><span>Desconto (R$)</span><input data-f="desconto" data-moeda type="number" min="0" step="0.01" inputmode="decimal" value="'+esc(o.desconto||0)+'"></label>'+
         '<p class="msg" data-final></p></div></div>'+
         '<label><span>Descrição</span><input data-f="descricao" maxlength="'+LIM.descricao+'" value="'+esc(o.descricao)+'"></label>'+
         '<label><span>Instruções de uso</span><textarea data-f="instrucoes" maxlength="'+LIM.instrucoes+'">'+esc(o.instrucoes)+'</textarea></label></div>'+
@@ -3215,7 +3242,7 @@ body.adm-prev-on{overflow:hidden}
       var box=c.querySelector('[data-f="lin"]'),nv=c.querySelector('[data-f="nv"]'),addBtn=c.querySelector('[data-a="add"]');
       function n(){var x=parseInt(nv.value,10);return x>0?x:1;}
       function r2(x){return Math.round(x*100)/100;}
-      function inp(f,min,step,ph,lab,val){return '<input type="number" data-l="'+f+'" min="'+min+'" step="'+step+'" inputmode="decimal" placeholder="'+ph+'" aria-label="'+lab+'" value="'+(val==null?'':val)+'">';}
+      function inp(f,min,step,ph,lab,val){return '<input type="number"'+(f==='m'?'':' data-moeda')+' data-l="'+f+'" min="'+min+'" step="'+step+'" inputmode="decimal" placeholder="'+ph+'" aria-label="'+lab+'" value="'+(val==null?'':val)+'">';}
       function totalDe(row){var p=Number(row.querySelector('[data-l="p"]').value),m=Number(row.querySelector('[data-l="m"]').value);
         row.querySelector('[data-l="t"]').value=p>0&&m>0?r2(p*n()*m).toFixed(2):'';}
       function linha(l){var row=document.createElement('div');row.className='adm-lin-r';
@@ -3266,7 +3293,7 @@ body.adm-prev-on{overflow:hidden}
       c.innerHTML='<p class="msg">Todo selo exige pelo menos 1 apoio pago e não estornado. Os requisitos abaixo se somam a isso; 0 quer dizer sem exigência. O selo fica desbloqueado enquanto o apoiador cumpre todos, e o texto do requisito some do card.</p>'+
         '<div class="adm-tw adm-req"><table class="adm-t"><thead><tr><th>Ícone</th><th>Nome do selo</th><th>Tipo de meta</th><th>Valor investido (R$)</th><th>Vanguardistas apadrinhados</th><th>Convidados cadastrados</th><th>Meses de uso</th></tr></thead><tbody>'+
         sel.map(function(s,i){var r=cfg[s.id]||{},o=s.orig||s,cat=r.cat||o.cat,ops=TIPOS_META.indexOf(cat)<0?TIPOS_META.concat([cat]):TIPOS_META;
-          var nmr=function(k,step){var d=r[k]!=null?r[k]:(s.id==='powered'&&k==='meses'?180:0);return '<td><input data-k="'+k+'" type="number" min="0" step="'+step+'" inputmode="decimal" value="'+d+'"></td>';};
+          var nmr=function(k,step){var d=r[k]!=null?r[k]:(s.id==='powered'&&k==='meses'?180:0);return '<td><input data-k="'+k+'"'+(k==='valor'?' data-moeda':'')+' type="number" min="0" step="'+step+'" inputmode="decimal" value="'+d+'"></td>';};
           return '<tr data-i="'+i+'"><td class="sig"><input data-k="sigla" maxlength="6" value="'+esc(r.sigla||o.sigla)+'"></td><td class="nome"><input data-k="nome" maxlength="80" value="'+esc(r.nome||o.nome)+'"></td>'+
             '<td class="cat"><select data-k="cat">'+ops.map(function(t){return '<option'+(t===cat?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select></td>'+
             nmr('valor','0.01')+nmr('vanguardistas','1')+nmr('convidados','1')+nmr('meses','1')+'</tr>';}).join('')+
