@@ -63,7 +63,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .facts small{color:var(--muted);font-size:13px}
 
 section.band{border-top:1px solid var(--line)}
-section.band > .in{padding-block:64px;display:grid;gap:28px}
+section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço sobrando depois do último campo ou botão do bloco: a linha divisória vem logo abaixo, como no topo das páginas */
 .head{display:grid;gap:12px}
 
 /* raio x interativo */
@@ -315,7 +315,7 @@ details.opcional[open] summary{margin-bottom:12px}
 #pn-apoiar form>.btn,#pn-apoiar #ap-btn-so{justify-self:center;width:min(100%,360px);justify-content:center}
 #pn-apoiar>.in>.pn-acts{display:flex;justify-content:center}
 /* Minha conta: Apadrinhar vanguardistas e Usar os simuladores centralizados */
-[data-view="painel"] .pagehead .in{text-align:center}
+[data-view="painel"] .pagehead .in{text-align:left} /* título da Minha conta alinhado à esquerda, como as outras abas */
 #pn-perfil .pn-acts{justify-content:center;flex-direction:column}
 #pn-impacto .kpi{text-align:center;justify-items:center;align-content:center}
 #como-funciona-vanguardistas .head h2{text-wrap:wrap}
@@ -366,7 +366,7 @@ details.opcional[open] summary{margin-bottom:12px}
 .signup .nota-centro{text-align:center}
 #cd-btn{justify-self:center}
 .cadastro-vg{margin-top:48px;display:grid;gap:18px}
-.cadastro-vg .head,.cadastro-vg .signup{width:100%;max-width:760px;margin-inline:auto}
+.cadastro-vg .head,.cadastro-vg .signup{width:100%;max-width:none;margin-inline:0} /* alinhado à esquerda, como as outras abas */
 .cadastro-vg .signup{grid-template-columns:1fr}
 /* Apoiar: textos e campos ocupam toda a largura do conteúdo, como o topo e os passos */
 [data-view="apoiar"] #apoiar-cadastro{grid-template-columns:1fr;width:100%;max-width:none;margin-inline:0}
@@ -439,7 +439,7 @@ details.opcional[open] summary{margin-bottom:12px}
 .acc .wide{grid-column:1/-1}
 .acc .note{font-size:14px;color:var(--muted)}
 .acc .btn[type=submit]{justify-self:start}
-.entrar-band .in{padding-block:48px 64px}
+.entrar-band .in{padding-block:48px 8px}
 .entrar-painel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;margin-inline:auto;width:100%}
 .entrar-head{display:grid;gap:8px;margin-bottom:6px}
 .entrar-painel .btn[type=submit]{justify-self:center}
@@ -534,7 +534,7 @@ details.opcional[open] summary{margin-bottom:12px}
 .selo.dh .btn{margin-top:auto;align-self:stretch;padding:10px 14px;font-size:14px}
 /* botões do painel em linha, com a mesma largura e altura, ocupando a largura do quadro */
 [data-view="painel"] .pagehead .pn-acts,.mat-ctl .pn-acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;align-items:stretch}
-[data-view="painel"] .pagehead .pn-acts{max-width:720px;margin-inline:auto}
+[data-view="painel"] .pagehead .pn-acts{max-width:720px;margin-inline:0}
 [data-view="painel"] .pagehead .pn-acts .btn,.mat-ctl .pn-acts .btn{width:100%;min-height:46px;white-space:normal;text-align:center;line-height:1.25;padding:10px 12px}
 @media (max-width:460px){[data-view="painel"] .pagehead .pn-acts .btn,.mat-ctl .pn-acts .btn{font-size:14px;padding:8px 8px}}
 .mat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
@@ -562,8 +562,7 @@ details.opcional[open] summary{margin-bottom:12px}
 .grupo .pouco{color:var(--muted);font-size:14px}
 /* Aba Administrador */
 .adm-topo{margin-top:16px}
-.adm .in{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);max-width:none}
-[data-view="admin"] .pagehead .in{max-width:none}
+.adm .in{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)} /* mesma margem esquerda das outras abas (ex.: Vanguardistas da Minha conta) */
 .adm-p,.adm-c,.adm-tw{min-width:0}
 .adm-p{border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .adm-p>summary{cursor:pointer;list-style:none;padding:16px 18px;display:grid;gap:2px;position:relative;padding-right:48px}
@@ -625,7 +624,7 @@ details.opcional[open] summary{margin-bottom:12px}
 .adm-prev-pe{display:flex;justify-content:center;padding:16px 18px 22px;border-top:1px solid var(--line)}
 body.adm-prev-on{overflow:hidden}
 .sim-campo-off{display:none!important}
-#raio-x > .in{padding-bottom:36px}
+#raio-x > .in{padding-bottom:8px}
 #raio-x + #raio-x-preco > .in{padding-top:36px}
 /* nome de cada simulador em destaque: no título da seção vira uma etiqueta colorida; no texto corrido, negrito na cor do simulador */
 .sim-nome{font-weight:700}
@@ -664,6 +663,7 @@ body.adm-prev-on{overflow:hidden}
 .adm-simc h4{margin:0;font-family:var(--display);font-size:17px}
 .adm-simc textarea{width:100%;min-height:58px;resize:vertical;background:transparent;border:0;color:var(--fg);font:500 15px/1.4 var(--body);outline:none;padding:0}
 .adm-campo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,2fr) auto;gap:8px;align-items:end;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.adm-campo:not(:has(+ .adm-campo)){padding-bottom:0;border-bottom:0} /* o último campo da lista não leva linha nem espaço embaixo */
 .adm-campo.extra{grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,2fr) auto}
 @media (max-width:900px){.adm-campo,.adm-campo.extra{grid-template-columns:1fr 1fr}.adm-campo .adm-acts{grid-column:1/-1}}
 @media (max-width:560px){.adm-campo,.adm-campo.extra{grid-template-columns:1fr}}
