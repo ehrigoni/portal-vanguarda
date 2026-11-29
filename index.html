@@ -615,6 +615,15 @@ details.opcional[open] summary{margin-bottom:12px}
 .adm-ok{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .adm-ok input{width:18px;height:18px;margin-top:2px;accent-color:var(--amber)}
 .sim-off{display:none!important}
+/* preview do simulador (aba Administrador): janela por cima do painel */
+.adm-prev{position:fixed;inset:0;z-index:60;background:rgba(3,10,18,.78);overflow-y:auto;overscroll-behavior:contain;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+.adm-prev-box{max-width:1180px;margin:0 auto;background:var(--bg);border:1px solid var(--glow);border-radius:14px;overflow:hidden}
+.adm-prev-cab{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.adm-prev-cab b{font-family:var(--display);font-size:17px}
+.adm-prev-cab small{color:var(--muted);font-size:13px}
+.adm-prev-box > .band{border:0;margin:0}
+.adm-prev-pe{display:flex;justify-content:center;padding:16px 18px 22px;border-top:1px solid var(--line)}
+body.adm-prev-on{overflow:hidden}
 .sim-campo-off{display:none!important}
 #raio-x > .in{padding-bottom:36px}
 #raio-x + #raio-x-preco > .in{padding-top:36px}
@@ -2888,6 +2897,51 @@ details.opcional[open] summary{margin-bottom:12px}
 
   /* editor da aba Administrador */
   var ed=null,recolhido={};
+  /* o que precisa estar certo antes de salvar ou abrir o preview */
+  function faltaCampos(o){
+    if(!String(o.nome||'').trim())return 'Preencha o nome do simulador.';
+    for(var i=0;i<o.campos.length;i++){var x=o.campos[i];if(x.extra&&!String(x.rotulo).trim())return 'Dê um nome a cada campo novo ou exclua o campo.';}
+    return conferirCodigos(o.campos)||conferirFormulas(o.campos);
+  }
+  /* monta a configuração de um simulador no formato gravado em config_site.simuladores.<sim> */
+  function cfgSalvar(o,x){
+    return {visivel:!!o.visivel,nome:o.nome.trim().slice(0,LIM.nome),descricao:o.descricao.trim().slice(0,LIM.descricao),instrucoes:o.instrucoes.trim().slice(0,LIM.instrucoes),
+      passos:x.passos!=null?x.passos:String(o.passos||'').trim().slice(0,LIM.passos),
+      especial:!!o.especial,preco:o.especial?(x.preco||0):0,desconto:o.especial?(x.desconto||0):0,imagem:x.imagem!=null?x.imagem:(o.imagem||''),
+      comandos:x.comandos,
+      campos:o.campos.map(function(c){var y={id:c.id,codigo:cod(c),rotulo:String(c.rotulo).trim().slice(0,LIM.rotulo),descricao:String(c.descricao||'').trim().slice(0,LIM.campoDesc)};
+        var f=String(c.formula||'').trim().slice(0,LIM.formula);if(f)y.formula=f;
+        if(c.extra){y.extra=true;y.valor=Math.max(0,parseFloat(c.valor)||0);}else if(c.excluido)y.excluido=true;return y;})};
+  }
+  var prevAberto=null;
+  function abrirPreview(id,cfg,botao){
+    if(prevAberto)prevAberto.fechar();
+    var sec=$(id);if(!sec)return;
+    var salvo=cfgRaw,valores={};
+    sec.querySelectorAll('input').forEach(function(i){if(i.id)valores[i.id]=i.type==='checkbox'?i.checked:i.value;});
+    var tmp={};for(var k in salvo)tmp[k]=salvo[k];cfg.visivel=true;tmp[id]=cfg;cfgRaw=tmp;
+    var lugar=document.createComment('preview');sec.parentNode.insertBefore(lugar,sec);
+    var ov=document.createElement('div');ov.className='adm-prev';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Preview do simulador '+cfg.nome);
+    ov.innerHTML='<div class="adm-prev-box"><div class="adm-prev-cab"><b>Preview · '+esc(cfg.nome)+'</b><small>Teste com o que está na tela. Nada é salvo nem aparece para os usuários.</small></div>'+
+      '<div class="adm-prev-pe"><button type="button" class="btn go" data-fechar>Fechar simulação</button></div></div>';
+    var box=ov.firstChild;box.insertBefore(sec,box.querySelector('.adm-prev-pe'));
+    document.body.appendChild(ov);document.body.classList.add('adm-prev-on');
+    aplicarSims();recalcular();
+    function tecla(e){if(e.key==='Escape'){e.preventDefault();fechar();}}
+    function fechar(){
+      if(prevAberto!==api)return;prevAberto=null;
+      document.removeEventListener('keydown',tecla);window.removeEventListener('hashchange',fechar);
+      lugar.parentNode.insertBefore(sec,lugar);lugar.remove();ov.remove();document.body.classList.remove('adm-prev-on');
+      cfgRaw=salvo;aplicarSims();
+      sec.querySelectorAll('input').forEach(function(i){if(i.id&&valores[i.id]!==undefined){if(i.type==='checkbox')i.checked=valores[i.id];else i.value=valores[i.id];}});
+      recalcular();
+      if(botao&&document.body.contains(botao))botao.focus();
+    }
+    var api={fechar:fechar};prevAberto=api;
+    ov.querySelector('[data-fechar]').onclick=fechar;
+    document.addEventListener('keydown',tecla);window.addEventListener('hashchange',fechar); /* trocar de página fecha o preview */
+    var f=sec.querySelector('input:not([type=hidden]):not([readonly])');if(f)f.focus({preventScroll:true});ov.scrollTop=0;
+  }
   function pSim(c){
     ed={};SIMS.forEach(function(id){ed[id]=JSON.parse(JSON.stringify(cfgDe(id)));});
     desenhar(c,'');
@@ -2952,7 +3006,7 @@ details.opcional[open] summary{margin-bottom:12px}
         '<div class="fields"><label><span>Código gerador de imagens (opcional)</span><textarea data-f="codigoImg" class="adm-img" maxlength="'+LIM.codigoImg+'" spellcheck="false" placeholder="Cole aqui o código SVG (&lt;svg&gt;…&lt;/svg&gt;). Ao salvar, o portal gera a imagem e guarda só a imagem processada.">'+esc(o.codigoImg||'')+'</textarea></label></div>'+
         (o.imagem?'<div class="adm-img-prev"><img src="'+esc(o.imagem)+'" alt="Imagem processada de '+esc(o.nome)+'"><div><p class="msg">Imagem processada e salva. Cole um novo código acima para substituir.</p><button type="button" class="btn" data-rmimg="'+id+'">Remover imagem</button></div></div>':'')+
         '</div>'+
-        '<div class="adm-bar"><button type="button" class="btn go" data-salvar="'+id+'">Salvar '+esc(o.nome)+'</button></div>'+
+        '<div class="adm-bar"><button type="button" class="btn go" data-salvar="'+id+'">Salvar '+esc(o.nome)+'</button><button type="button" class="btn" data-prev="'+id+'" title="Abre o simulador com o que está na tela, sem salvar">Preview</button></div>'+
         '<p class="msg'+(id===alvo&&bad?' bad':'')+'" data-msg>'+(id===alvo?esc(msg):'')+'</p>'+
         '</div>';}).join('');
     function simDe(b){return b.closest('[data-simc]').dataset.simc;}
@@ -2994,13 +3048,15 @@ details.opcional[open] summary{margin-bottom:12px}
       if(o.campos.filter(function(x){return x.extra;}).length>=LIM.extras){desenhar(c,'Limite de '+LIM.extras+' campos novos por simulador.',true,b.dataset.add);return;}
       o.campos.push({id:novoCodigo(o),rotulo:'',descricao:'',formula:'',valor:0,extra:true});desenhar(c,'',false,b.dataset.add);
       var novos=c.querySelectorAll('[data-simc="'+b.dataset.add+'"] .adm-campo.extra [data-f="rotulo"]');if(novos.length)novos[novos.length-1].focus();};});
+    /* Preview: abre o simulador numa janela por cima do painel, com o que está na tela (sem salvar).
+       A própria seção do site é levada para a janela e volta ao lugar ao fechar; a configuração salva e os valores digitados são restaurados. */
+    c.querySelectorAll('[data-prev]').forEach(function(b){b.onclick=function(){
+      lerTela(c);var id=b.dataset.prev,o=ed[id],m=b.closest('[data-simc]').querySelector('[data-msg]'),falta=faltaCampos(o);
+      if(falta){m.className='msg bad';m.textContent='Preview indisponível: '+falta;return;}
+      m.className='msg';m.textContent='';abrirPreview(id,cfgSalvar(o,{}),b);};});
     /* cada painel salva só o próprio simulador; o outro fica como está salvo (e o que foi digitado nele continua na tela) */
     c.querySelectorAll('[data-salvar]').forEach(function(b){b.onclick=function(){
-      lerTela(c);var id=b.dataset.salvar,o=ed[id],m=b.closest('[data-simc]').querySelector('[data-msg]'),falta='',v={};
-      if(!o.nome.trim())falta='Preencha o nome do simulador.';
-      o.campos.forEach(function(x){if(!falta&&x.extra&&!String(x.rotulo).trim())falta='Dê um nome a cada campo novo ou exclua o campo.';});
-      if(!falta)falta=conferirCodigos(o.campos);
-      if(!falta)falta=conferirFormulas(o.campos);
+      lerTela(c);var id=b.dataset.salvar,o=ed[id],m=b.closest('[data-simc]').querySelector('[data-msg]'),falta=faltaCampos(o),v={};
       var preco=Math.round((parseFloat(String(o.preco).replace(',','.'))||0)*100)/100;
       if(!falta&&o.especial&&(preco<0||preco>LIM.preco))falta='Informe um preço entre R$ 0 e R$ '+LIM.preco.toLocaleString('pt-BR')+'.';
       if(!falta&&o.especial&&!(preco>0))falta='Informe o preço do simulador especial.';
@@ -3018,12 +3074,7 @@ details.opcional[open] summary{margin-bottom:12px}
           function(e){avisoCmd=' O passo a passo não foi interpretado ('+(e&&e.message||'erro')+'). Clique em Salvar de novo para tentar.';return img;});
       }).then(function(img){
       SIMS.forEach(function(k){if(k!==id&&cfgRaw[k]!==undefined)v[k]=cfgRaw[k];});
-      v[id]={visivel:!!o.visivel,nome:o.nome.trim().slice(0,LIM.nome),descricao:o.descricao.trim().slice(0,LIM.descricao),instrucoes:o.instrucoes.trim().slice(0,LIM.instrucoes),passos:passosTxt,
-        especial:!!o.especial,preco:o.especial?preco:0,desconto:o.especial?desconto:0,imagem:img,
-        comandos:cmds||undefined,
-        campos:o.campos.map(function(x){var y={id:x.id,codigo:cod(x),rotulo:String(x.rotulo).trim().slice(0,LIM.rotulo),descricao:String(x.descricao||'').trim().slice(0,LIM.campoDesc)};
-          var f=String(x.formula||'').trim().slice(0,LIM.formula);if(f)y.formula=f;
-          if(x.extra){y.extra=true;y.valor=Math.max(0,parseFloat(x.valor)||0);}else if(x.excluido)y.excluido=true;return y;})};
+      v[id]=cfgSalvar(o,{passos:passosTxt,preco:preco,desconto:desconto,imagem:img,comandos:cmds||undefined});
       m.textContent='Salvando...';
       return rpc('admin_config_salvar',{p_chave:'simuladores',p_valor:v}).then(function(){cfgRaw=v;aplicarSims();ed[id]=JSON.parse(JSON.stringify(cfgDe(id)));
           desenhar(c,'Salvo. A página de simuladores já mostra o que foi definido aqui.'+(codigo?' A imagem foi processada e guardada.':'')+(cmds&&passosTxt&&(mudouPassos||!antes.comandos)?' O passo a passo foi interpretado pelo Claude e os comandos foram guardados.':'')+avisoCmd,!!avisoCmd,id);},
