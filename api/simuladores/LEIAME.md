@@ -2,6 +2,8 @@
 
 No painel **Administrador > Simuladores**, ao clicar em **Salvar**, o texto "Passo a passo para executar o simulador" é enviado para `POST /api/simuladores/interpretar` (função da Vercel em `interpretar.js`). A função confere no Supabase que a sessão é de administrador (`rpc is_admin`), pede ao Claude os comandos em JSON e devolve. O painel grava os comandos junto com o simulador em `config_site.simuladores.<simulador>.comandos` e mostra a lista abaixo do passo a passo.
 
+O botão **Preview** ao lado de Salvar também interpreta o passo a passo antes de abrir o simulador e mostra os comandos no topo da janela de teste. Esses comandos ficam só na tela até você clicar em Salvar, que os reaproveita sem chamar o Claude de novo se o texto não mudou.
+
 A interpretação só roda quando o passo a passo muda (ou quando ainda não há comandos salvos). Se falhar, o resto do simulador é salvo mesmo assim e o painel avisa; clicar em Salvar de novo tenta outra vez.
 
 ## Configurar

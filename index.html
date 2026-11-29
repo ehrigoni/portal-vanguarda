@@ -624,6 +624,9 @@ details.opcional[open] summary{margin-bottom:12px}
 .adm-prev-box > .band{border:0;margin:0}
 .adm-prev-pe{display:flex;justify-content:center;padding:16px 18px 22px;border-top:1px solid var(--line)}
 body.adm-prev-on{overflow:hidden}
+.adm-prev-cmds{padding:14px 18px 0}
+.adm-prev-cmds .msg{font-size:14px;color:var(--muted)}
+.adm-prev-cmds .msg.bad{color:var(--amber)}
 .sim-campo-off{display:none!important}
 #raio-x > .in{padding-bottom:8px}
 #raio-x + #raio-x-preco > .in{padding-top:36px}
@@ -2915,7 +2918,7 @@ body.adm-prev-on{overflow:hidden}
         if(c.extra){y.extra=true;y.valor=Math.max(0,parseFloat(c.valor)||0);}else if(c.excluido)y.excluido=true;return y;})};
   }
   var prevAberto=null;
-  function abrirPreview(id,cfg,botao){
+  function abrirPreview(id,cfg,botao,extra,aoFechar){
     if(prevAberto)prevAberto.fechar();
     var sec=$(id);if(!sec)return;
     var salvo=cfgRaw,valores={};
@@ -2924,6 +2927,7 @@ body.adm-prev-on{overflow:hidden}
     var lugar=document.createComment('preview');sec.parentNode.insertBefore(lugar,sec);
     var ov=document.createElement('div');ov.className='adm-prev';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Preview do simulador '+cfg.nome);
     ov.innerHTML='<div class="adm-prev-box"><div class="adm-prev-cab"><b>Preview · '+esc(cfg.nome)+'</b><small>Teste com o que está na tela. Nada é salvo nem aparece para os usuários.</small></div>'+
+      (extra?'<div class="adm-prev-cmds">'+extra+'</div>':'')+
       '<div class="adm-prev-pe"><button type="button" class="btn go" data-fechar>Fechar simulação</button></div></div>';
     var box=ov.firstChild;box.insertBefore(sec,box.querySelector('.adm-prev-pe'));
     document.body.appendChild(ov);document.body.classList.add('adm-prev-on');
@@ -2936,7 +2940,8 @@ body.adm-prev-on{overflow:hidden}
       cfgRaw=salvo;aplicarSims();
       sec.querySelectorAll('input').forEach(function(i){if(i.id&&valores[i.id]!==undefined){if(i.type==='checkbox')i.checked=valores[i.id];else i.value=valores[i.id];}});
       recalcular();
-      if(botao&&document.body.contains(botao))botao.focus();
+      if(aoFechar)aoFechar();
+      else if(botao&&document.body.contains(botao))botao.focus();
     }
     var api={fechar:fechar};prevAberto=api;
     ov.querySelector('[data-fechar]').onclick=fechar;
@@ -3054,7 +3059,20 @@ body.adm-prev-on{overflow:hidden}
     c.querySelectorAll('[data-prev]').forEach(function(b){b.onclick=function(){
       lerTela(c);var id=b.dataset.prev,o=ed[id],m=b.closest('[data-simc]').querySelector('[data-msg]'),falta=faltaCampos(o);
       if(falta){m.className='msg bad';m.textContent='Preview indisponível: '+falta;return;}
-      m.className='msg';m.textContent='';abrirPreview(id,cfgSalvar(o,{}),b);};});
+      /* interpreta o passo a passo com o Claude antes de abrir (reaproveita se o texto não mudou desde a última interpretação) */
+      var passosTxt=String(o.passos||'').trim().slice(0,LIM.passos),antes=cfgRaw[id]&&typeof cfgRaw[id]==='object'?cfgRaw[id]:{};
+      var pronto=!passosTxt?null:o.comandosDe===passosTxt&&o.comandos?o.comandos:passosTxt===String(antes.passos||'').trim()&&antes.comandos?antes.comandos:null;
+      function abrir(aviso,novo,cmds){
+        var extra=passosTxt?(cmdsHtml({passos:passosTxt,comandos:cmds})||'')+(aviso?'<p class="msg bad">'+esc(aviso)+'</p>':''):'';
+        m.className='msg'+(aviso?' bad':'');m.textContent=aviso||'';b.disabled=false;
+        abrirPreview(id,cfgSalvar(o,{passos:passosTxt}),b,extra,novo?function(){
+          lerTela(c);desenhar(c,'Passo a passo interpretado no preview. Clique em Salvar para guardar os comandos no site.',false,id);
+          var bt=c.querySelector('[data-prev="'+id+'"]');if(bt)bt.focus();}:null);}
+      if(!passosTxt||pronto){if(pronto){o.comandos=pronto;o.comandosDe=passosTxt;}abrir('',false,pronto);return;}
+      m.className='msg';m.textContent='Interpretando o passo a passo com o Claude...';b.disabled=true;
+      interpretar(o,passosTxt).then(function(j){
+        o.comandos={resumo:j.resumo||'',comandos:j.comandos,duvidas:j.duvidas||[],modelo:j.modelo||'',gerado_em:j.gerado_em||new Date().toISOString()};o.comandosDe=passosTxt;abrir('',true,o.comandos);},
+        function(e){abrir('O passo a passo não foi interpretado ('+(e&&e.message||'erro')+'). Clique em Preview de novo para tentar.',false,null);});};});
     /* cada painel salva só o próprio simulador; o outro fica como está salvo (e o que foi digitado nele continua na tela) */
     c.querySelectorAll('[data-salvar]').forEach(function(b){b.onclick=function(){
       lerTela(c);var id=b.dataset.salvar,o=ed[id],m=b.closest('[data-simc]').querySelector('[data-msg]'),falta=faltaCampos(o),v={};
@@ -3068,6 +3086,7 @@ body.adm-prev-on{overflow:hidden}
       m.className='msg';m.textContent=codigo?'Processando a imagem...':'Salvando...';b.disabled=true;
       var passosTxt=String(o.passos||'').trim().slice(0,LIM.passos),antes=cfgRaw[id]&&typeof cfgRaw[id]==='object'?cfgRaw[id]:{},avisoCmd='';
       var mudouPassos=passosTxt!==String(antes.passos||'').trim(),cmds=passosTxt&&!mudouPassos?(antes.comandos||null):null;
+      if(!cmds&&passosTxt&&o.comandosDe===passosTxt&&o.comandos)cmds=o.comandos; /* já interpretado no preview */
       (codigo?processarImagem(codigo):Promise.resolve(o.imagem||'')).then(function(img){
         if(!passosTxt||cmds)return img;
         m.textContent='Interpretando o passo a passo com o Claude...';
