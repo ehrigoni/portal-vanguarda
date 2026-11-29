@@ -315,7 +315,7 @@ details.opcional[open] summary{margin-bottom:12px}
 #pn-apoiar form>.btn,#pn-apoiar #ap-btn-so{justify-self:center;width:min(100%,360px);justify-content:center}
 #pn-apoiar>.in>.pn-acts{display:flex;justify-content:center}
 /* Minha conta: Apadrinhar vanguardistas e Usar os simuladores centralizados */
-[data-view="painel"] .pagehead .in{text-align:center}
+[data-view="painel"] .pagehead .in{text-align:left} /* título da Minha conta alinhado à esquerda, como as outras abas */
 #pn-perfil .pn-acts{justify-content:center;flex-direction:column}
 #pn-impacto .kpi{text-align:center;justify-items:center;align-content:center}
 #como-funciona-vanguardistas .head h2{text-wrap:wrap}
@@ -366,7 +366,7 @@ details.opcional[open] summary{margin-bottom:12px}
 .signup .nota-centro{text-align:center}
 #cd-btn{justify-self:center}
 .cadastro-vg{margin-top:48px;display:grid;gap:18px}
-.cadastro-vg .head,.cadastro-vg .signup{width:100%;max-width:760px;margin-inline:auto}
+.cadastro-vg .head,.cadastro-vg .signup{width:100%;max-width:none;margin-inline:0} /* alinhado à esquerda, como as outras abas */
 .cadastro-vg .signup{grid-template-columns:1fr}
 /* Apoiar: textos e campos ocupam toda a largura do conteúdo, como o topo e os passos */
 [data-view="apoiar"] #apoiar-cadastro{grid-template-columns:1fr;width:100%;max-width:none;margin-inline:0}
@@ -534,7 +534,7 @@ details.opcional[open] summary{margin-bottom:12px}
 .selo.dh .btn{margin-top:auto;align-self:stretch;padding:10px 14px;font-size:14px}
 /* botões do painel em linha, com a mesma largura e altura, ocupando a largura do quadro */
 [data-view="painel"] .pagehead .pn-acts,.mat-ctl .pn-acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;align-items:stretch}
-[data-view="painel"] .pagehead .pn-acts{max-width:720px;margin-inline:auto}
+[data-view="painel"] .pagehead .pn-acts{max-width:720px;margin-inline:0}
 [data-view="painel"] .pagehead .pn-acts .btn,.mat-ctl .pn-acts .btn{width:100%;min-height:46px;white-space:normal;text-align:center;line-height:1.25;padding:10px 12px}
 @media (max-width:460px){[data-view="painel"] .pagehead .pn-acts .btn,.mat-ctl .pn-acts .btn{font-size:14px;padding:8px 8px}}
 .mat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
