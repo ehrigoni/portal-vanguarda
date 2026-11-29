@@ -72,7 +72,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .calc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;display:grid;gap:16px}
 .calc label{font-size:14px;color:var(--muted)}
 .price{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:30px;font-weight:600}
-.price input[type=number]{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--fg);font:inherit;padding:8px 12px}
+.price input{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--fg);font:inherit;padding:8px 12px}
 .calc input[type=range]{width:100%;accent-color:var(--glow)}
 .rule{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:14px;display:grid;gap:4px}
 .rule code{font-family:var(--mono);color:var(--fg);font-size:12.5px}
@@ -957,7 +957,7 @@ body.adm-prev-on{overflow:hidden}
   <div class="xr">
     <form class="calc" id="calc" onsubmit="return false">
       <label for="preco"><span class="sim-rot">Preço de venda</span></label>
-      <div class="price"><span>R$</span><input id="preco" type="number" min="1" step="0.5" value="15" inputmode="decimal"></div>
+      <div class="price"><input id="preco" type="number" min="1" step="0.5" value="15" inputmode="decimal"></div>
       <input id="preco-faixa" type="range" min="1" max="200" step="0.5" value="15" aria-label="Ajustar preço">
       <div class="fields sim-extras" data-extras="raio-x" hidden></div>
       <div class="rule" hidden>
@@ -1352,10 +1352,33 @@ body.adm-prev-on{overflow:hidden}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
+/* máscara de moeda (R$ 1.234,56) nos campos de preço: os dígitos entram pela direita (centavos primeiro).
+   O campo mostra o valor formatado, mas .value continua devolvendo o número puro ("1234.56" ou "" se vazio),
+   então o resto do código lê e grava valores como antes. Aceita gravar número, "15.5" ou "15,50". */
+window.vgMoeda=function(inp){
+  if(!inp||inp.dataset.moeda)return inp;inp.dataset.moeda='1';
+  var d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),bruto='';
+  var fmt=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+  function ler(v){if(typeof v==='number')return v;var t=String(v==null?'':v).replace(/R\$|\s|\u00a0/g,'');if(t==='')return NaN;
+    if(t.indexOf(',')>=0)t=t.replace(/\./g,'').replace(',','.');return parseFloat(t);}
+  function mostrar(n){if(!isFinite(n)){bruto='';d.set.call(inp,'');return;}n=Math.round(n*100)/100;bruto=String(n);d.set.call(inp,fmt.format(n));}
+  var ini=d.get.call(inp);
+  inp.type='text';inp.inputMode='numeric';inp.autocomplete='off';
+  Object.defineProperty(inp,'value',{configurable:true,get:function(){return bruto;},set:function(v){mostrar(ler(v));}});
+  /* digitando: só os dígitos contam, e os dois últimos são os centavos (roda antes dos outros ouvintes do campo) */
+  inp.addEventListener('input',function(){var g=d.get.call(inp).replace(/\D/g,'').replace(/^0+(?=\d)/,'').slice(0,13);
+    mostrar(g===''?NaN:parseInt(g,10)/100);try{var e=d.get.call(inp).length;inp.setSelectionRange(e,e);}catch(x){}},true);
+  mostrar(ler(ini));
+  return inp;
+};
+</script>
+<script>
 (function(){
   var fmt=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
   var fmtPct=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
   var num=document.getElementById('preco'), rng=document.getElementById('preco-faixa');
+  /* máscara de moeda no preço e nas despesas em reais (o número de pessoas fica sem máscara) */
+  ['preco','c-salario','c-aluguel','c-energia','c-agua','c-gas','c-cursos','c-insumos','c-outros'].forEach(function(id){vgMoeda(document.getElementById(id));});
   var svgV=document.querySelectorAll('.rx .lbl-v'), svgP=document.getElementById('rx-price');
   /* campos acrescentados pelo administrador (aba Administrador > Simuladores) */
   /* campos do administrador com o mesmo código de um card (price, cstdelivery, profit...) não são custo adicional */
@@ -1436,7 +1459,7 @@ body.adm-prev-on{overflow:hidden}
       var atual=valores(parseFloat(num.value)||0)[k],inp=document.createElement('input'),feito=false;
       inp.type='text';inp.inputMode='decimal';inp.className='v-in';inp.setAttribute('enterkeyhint','done');
       inp.setAttribute('aria-label',li.querySelector('b').textContent);
-      inp.value=(Math.round(atual*100)/100).toFixed(2).replace('.',',');
+      inp.value=(Math.round(atual*100)/100).toFixed(2).replace('.',',');vgMoeda(inp);
       v.textContent='';v.appendChild(inp);inp.focus();inp.select();
       function fechar(ok,teclado){
         if(feito)return;feito=true;
@@ -1499,7 +1522,7 @@ body.adm-prev-on{overflow:hidden}
   /* cards do raio X do preço: custo total e meta também são editáveis; o novo valor é distribuído
      proporcionalmente entre os campos em reais (o número de pessoas fica como está) */
   function aplicarCusto(alvo,atual){
-    var lista=[].slice.call(document.querySelectorAll('#custos input[type=number]')).filter(function(i){
+    var lista=[].slice.call(document.querySelectorAll('#custos input[type=number],#custos input[data-moeda]')).filter(function(i){
       return i.id!=='c-pessoas'&&!i.readOnly&&!i.closest('.sim-campo-off');});
     if(atual>0){var f=alvo/atual;lista.forEach(function(i){var n=parseFloat(i.value);if(n>0)i.value=Math.round(n*f*100)/100;});}
     else{var o=document.getElementById('c-outros');if(o&&lista.indexOf(o)>=0)o.value=Math.round(alvo*100)/100;else if(lista[0])lista[0].value=Math.round(alvo*100)/100;}
@@ -1513,7 +1536,7 @@ body.adm-prev-on{overflow:hidden}
       var atual=lerValor(b.textContent)||0,inp=document.createElement('input'),feito=false;
       inp.type='text';inp.inputMode='decimal';inp.className='v-in';inp.setAttribute('enterkeyhint','done');
       inp.setAttribute('aria-label',card.querySelector('small').textContent);
-      inp.value=atual.toFixed(2).replace('.',',');b.textContent='';b.appendChild(inp);inp.focus();inp.select();
+      inp.value=atual.toFixed(2).replace('.',',');vgMoeda(inp);b.textContent='';b.appendChild(inp);inp.focus();inp.select();
       function fechar(ok,teclado){
         if(feito)return;feito=true;var n=lerValor(inp.value);
         if(ok&&n>=0&&isFinite(n))aplicarCusto(ida(n),ida(atual));else custos();
@@ -2831,7 +2854,7 @@ body.adm-prev-on{overflow:hidden}
           l=document.createElement('label');var sp=document.createElement('span'),inp=document.createElement('input');
           l.setAttribute('data-extra','');l.htmlFor='x-'+id+'-'+c.id;sp.className='sim-rot';sp.textContent=c.rotulo;
           inp.id='x-'+id+'-'+c.id;inp.dataset.id=c.id;inp.dataset.cod=cod(c);inp.type='number';inp.min='0';inp.step='any';inp.inputMode='decimal';inp.setAttribute('enterkeyhint','next');
-          inp.value=ant[c.id]!=null?ant[c.id]:(c.valor||0);l.appendChild(sp);l.appendChild(inp);
+          inp.value=ant[c.id]!=null?ant[c.id]:(c.valor||0);window.vgMoeda(inp);l.appendChild(sp);l.appendChild(inp);
         }else{
           var inp2=inputDe(id,c.id);l=inp2&&document.querySelector('label[for="'+inp2.id+'"]');if(!l)return;
           var rot=l.querySelector('.sim-rot')||l.querySelector('span');if(rot)rot.textContent=c.rotulo;
@@ -3034,6 +3057,7 @@ body.adm-prev-on{overflow:hidden}
       b.textContent=recolhido[id]?'▸':'▾';b.setAttribute('aria-expanded',String(!recolhido[id]));b.title=(recolhido[id]?'Expandir':'Recolher')+' os campos';};});
     function valorFinal(box){var pr=parseFloat(box.querySelector('[data-f="preco"]').value)||0,de=parseFloat(box.querySelector('[data-f="desconto"]').value)||0;
       box.querySelector('[data-final]').textContent='Valor com desconto: '+brl(Math.max(0,pr-de))+'. O desconto vale para quem tem algum apoio.';}
+    c.querySelectorAll('.adm-esp [data-f="preco"],.adm-esp [data-f="desconto"]').forEach(window.vgMoeda);
     c.querySelectorAll('.adm-esp').forEach(function(box){valorFinal(box);box.querySelectorAll('[data-f="preco"],[data-f="desconto"]').forEach(function(i){i.oninput=function(){valorFinal(box);};});});
     c.querySelectorAll('[data-f="especial"]').forEach(function(ch){ch.onchange=function(){var box=ch.closest('.adm-esp');
       box.querySelector('.adm-esp-vals').hidden=!ch.checked;if(ch.checked)box.querySelector('[data-f="preco"]').focus();};});
@@ -3205,6 +3229,7 @@ body.adm-prev-on{overflow:hidden}
           '<label><span>Valor total</span>'+inp('t','0.01','0.01','R$','Valor total',null)+'</label>'+
           '<button type="button" class="btn" data-a="del" aria-label="Tirar esta linha">Tirar</button>';
         var p=row.querySelector('[data-l="p"]'),m=row.querySelector('[data-l="m"]'),t=row.querySelector('[data-l="t"]');
+        window.vgMoeda(p);window.vgMoeda(t);
         p.addEventListener('input',function(){totalDe(row);});
         m.addEventListener('input',function(){var pv=Number(p.value),tv=Number(t.value);if(!(pv>0)&&tv>0&&Number(m.value)>0)p.value=r2(tv/(n()*Number(m.value)));totalDe(row);});
         t.addEventListener('input',function(){var tv=Number(t.value),mv=Number(m.value);if(tv>0&&mv>0)p.value=r2(tv/(n()*mv));});
@@ -3253,6 +3278,7 @@ body.adm-prev-on{overflow:hidden}
             nmr('valor','0.01')+nmr('vanguardistas','1')+nmr('convidados','1')+nmr('meses','1')+'</tr>';}).join('')+
         '</tbody></table></div><p class="msg">Vanguardistas apadrinhados soma os apadrinhados de todos os apoios. Meses de uso é vanguardistas × meses, somando os apoios. Convidados são as pessoas que se cadastraram pelo link do selo do apoiador.</p>'+
         '<div class="adm-bar"><button type="button" class="btn go" data-a="ok">Salvar requisitos</button></div><p class="msg" data-f="msg"></p>';
+      c.querySelectorAll('[data-k="valor"]').forEach(window.vgMoeda); /* valor investido em R$: máscara de moeda */
       c.querySelector('[data-a="ok"]').onclick=function(){var m=c.querySelector('[data-f="msg"]'),out={},erro='';
         c.querySelectorAll('tr[data-i]').forEach(function(tr){var s=sel[+tr.dataset.i],o=s.orig||s,r={},g=function(k){return tr.querySelector('[data-k="'+k+'"]').value.trim();};
           ['valor','vanguardistas','convidados','meses'].forEach(function(k){var n=Number(g(k)||0);if(!(n>=0)||(k!=='valor'&&n%1))erro='Confira os números de '+o.nome+'.';r[k]=k==='valor'?Math.round(n*100)/100:n;});
