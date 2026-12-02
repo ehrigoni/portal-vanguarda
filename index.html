@@ -577,6 +577,10 @@ details.opcional[open] summary{margin-bottom:12px}
 .adm-c .msg{font-size:14px;color:var(--muted)}
 .adm-c .msg.bad{color:var(--amber)}
 .adm-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.adm-novo{margin-top:4px}
+.adm-novo .btn{width:100%;justify-content:center;border-style:dashed}
+.adm-excluir{margin-left:auto}
+.btn.bad{border-color:var(--amber);color:var(--amber)}
 .adm-bar input,.adm-bar select{min-width:0}
 .adm-bar.busca{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));align-items:end}
 .adm-tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
@@ -2741,7 +2745,18 @@ window.vgMoeda=function(inp){
       campos:[{id:'preco',rotulo:'Preço de venda',descricao:'',fixo:true}]},
     'raio-x-preco':{nome:'Raio X do Preço',descricao:'Quanto o seu negócio precisa faturar por mês',instrucoes:'Preencha as despesas mensais da operação. O simulador soma o custo operacional e mostra a meta de faturamento que cobre esses custos, as comissões e o lucro.',
       campos:PRECO_FIXOS.map(function(c){return {id:c[0],rotulo:c[1],descricao:''};})}};
-  var SIMS=['raio-x','raio-x-preco'];
+  var BASE=['raio-x','raio-x-preco'],SIMS=BASE.slice();
+  /* simuladores novos, incluídos pelo administrador (botão "Incluir novo simulador"): ficam em config_site.simuladores."sim-N"
+     junto com os outros; os campos são todos novos e os resultados vêm dos comandos que o Claude gera a partir do passo a passo */
+  var MAX_NOVOS=10;
+  function ehNovo(id){return /^sim-\d{1,3}$/.test(id);}
+  function defNovo(id){if(!DEF[id])DEF[id]={nome:'Novo simulador',descricao:'',instrucoes:'',passos:'',campos:[],novo:true};return DEF[id];}
+  function sincSims(){
+    var ids=Object.keys(cfgRaw||{}).filter(function(k){return ehNovo(k)&&cfgRaw[k]&&typeof cfgRaw[k]==='object';});
+    if(ed)Object.keys(ed).forEach(function(k){if(ehNovo(k)&&ids.indexOf(k)<0)ids.push(k);});
+    ids.sort(function(a,b){return +a.slice(4)-+b.slice(4);});ids.forEach(defNovo);
+    SIMS=BASE.concat(ids);
+  }
   var LIM={nome:60,descricao:140,instrucoes:400,rotulo:60,campoDesc:140,formula:200,passos:5000,extras:12,codigoImg:50000,imagemPx:800,imagemB:1500000,preco:100000};
   var cfgRaw={};
   function txt(v,n,d){v=typeof v==='string'?v.trim().slice(0,n):'';return v||d;}
@@ -2801,7 +2816,7 @@ window.vgMoeda=function(inp){
   function trocarCodigo(f,de,para){return String(f||'').replace(/[A-Za-z_][A-Za-z0-9_]*/g,function(w){return w.toLowerCase()===de?para:w;});}
   /* junta o que foi salvo com o padrão; aceita o formato antigo ({"raio-x": false}); respeita a ordem salva */
   function cfgDe(id){
-    var d=DEF[id],r=cfgRaw[id],o={visivel:r!==false,nome:d.nome,descricao:d.descricao,instrucoes:d.instrucoes,passos:d.passos||'',especial:false,preco:0,desconto:0,imagem:'',campos:[]};
+    var d=DEF[id]||defNovo(id),r=cfgRaw[id],o={visivel:d.novo?!!r&&r.visivel!==false:r!==false,nome:d.nome,descricao:d.descricao,instrucoes:d.instrucoes,passos:d.passos||'',especial:false,preco:0,desconto:0,imagem:'',campos:[]};
     if(r&&typeof r==='object'){o.visivel=r.visivel!==false;o.nome=txt(r.nome,LIM.nome,d.nome);o.descricao=txt(r.descricao,LIM.descricao,d.descricao);o.instrucoes=txt(r.instrucoes,LIM.instrucoes,d.instrucoes);o.passos=txt(r.passos,LIM.passos,'');
       o.comandos=r.comandos&&typeof r.comandos==='object'&&Array.isArray(r.comandos.comandos)?r.comandos:null;
       /* simulador 1 com o passo a passo antigo salvo: mostra o atual (Salvar grava e interpreta de novo) */
@@ -2844,12 +2859,45 @@ window.vgMoeda=function(inp){
       var l=x.i.closest('label');if(l)l.classList.add('sim-auto-l');});
     return comF.length>0;
   }
-  function recalcular(){SIMS.forEach(aplicarFormulas);if(typeof window.vgSimRecalc==='function')window.vgSimRecalc();}
+  /* seção do site de um simulador novo: campos digitados à esquerda e resultados à direita */
+  function secNovo(id){
+    var sec=$(id);if(sec)return sec;
+    var view=document.querySelector('[data-view="simuladores"]');if(!view)return null;
+    sec=document.createElement('section');sec.className='band sim-novo';sec.id=id;
+    sec.innerHTML='<div class="in"><div class="head"><p class="eyebrow">Simulador · <span class="sim-nome"></span></p><h2></h2><p class="lede"></p></div>'+
+      '<div class="pr"><form class="pr-in" onsubmit="return false"><div class="fields two sim-extras" data-extras="'+id+'"></div><p class="hint" data-vazio hidden>Este simulador ainda não tem campos.</p></form>'+
+      '<div class="pr-out" aria-live="polite" data-res></div></div></div>';
+    /* depois do último simulador (antes do "Gostou?") */
+    var ult=null;view.querySelectorAll('section.band[id]').forEach(function(x){if(SIMS.indexOf(x.id)>=0&&SIMS.indexOf(x.id)<SIMS.indexOf(id))ult=x;});
+    var ref=ult?ult.nextSibling:null;view.insertBefore(sec,ref);
+    sec.querySelector('form').addEventListener('input',function(e){if(!e.target.readOnly)recalcular();});
+    return sec;
+  }
+  function fmtNum(v){return isFinite(v)?Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—';}
+  /* resultados de um simulador novo: executa, na ordem, as fórmulas dos comandos que o Claude gerou do passo a passo */
+  function resultadosNovo(id){
+    var sec=$(id);if(!sec)return;var box=sec.querySelector('[data-res]');if(!box)return;
+    var o=cfgDe(id),val={},linhas=[];
+    o.campos.forEach(function(c){var i=inputDe(id,c.id),n=i?parseFloat(i.value):0;val[cod(c)]=n>0||n<0?n:0;});
+    var cm=o.comandos&&Array.isArray(o.comandos.comandos)?o.comandos.comandos.slice():[];
+    cm.sort(function(a,b){return (a&&a.ordem||0)-(b&&b.ordem||0);});
+    cm.forEach(function(x){if(!x||!x.formula||!x.resultado)return;var k=String(x.resultado).trim().toLowerCase(),v;
+      try{v=analisar(x.formula).calc(val);}catch(e){v=NaN;}
+      if(/^[a-z_][a-z0-9_]*$/.test(k))val[k]=isFinite(v)?v:0;
+      linhas.push({rot:x.descricao||k,cod:k,v:v});});
+    box.innerHTML=linhas.length?linhas.map(function(l){return '<div class="out-row"><small>'+esc(l.cod)+'</small><b class="mono">'+esc(fmtNum(l.v))+'</b><p>'+esc(l.rot)+'</p></div>';}).join(''):
+      '<div class="out-row"><small>Resultados</small><p>'+(admin()?'Escreva o passo a passo no Administrador e clique em Salvar: o Claude gera os cálculos e os resultados aparecem aqui.':'Em breve.')+'</p></div>';
+  }
+  function recalcular(){SIMS.forEach(aplicarFormulas);SIMS.forEach(function(id){if(ehNovo(id))resultadosNovo(id);});if(typeof window.vgSimRecalc==='function')window.vgSimRecalc();}
   ['calc','custos'].forEach(function(f){var form=$(f);if(form)form.addEventListener('input',function(e){if(!e.target.readOnly)recalcular();});});
 
   function aplicarSims(){
     var nenhum=true;
+    sincSims();
+    /* simulador novo só tem seção no site depois de salvo (ou durante o preview); excluído, a seção sai */
+    document.querySelectorAll('section.sim-novo').forEach(function(x){if(!(cfgRaw[x.id]&&typeof cfgRaw[x.id]==='object'))x.remove();});
     SIMS.forEach(function(id){
+      if(ehNovo(id)&&cfgRaw[id]&&typeof cfgRaw[id]==='object')secNovo(id);
       var o=cfgDe(id),sec=$(id);if(!sec)return;
       if(o.visivel)nenhum=false;
       sec.classList.toggle('sim-off',!o.visivel&&!admin());
@@ -2883,6 +2931,9 @@ window.vgMoeda=function(inp){
         var form=$('calc'),regra=form.querySelector('.rule'),grp=form.querySelector('.sim-grp');
         o.campos.forEach(function(c){var n=c.id==='preco'?grp:labels[c.id];if(n)form.insertBefore(n,regra);});
         box.hidden=true;
+      }else if(ehNovo(id)){
+        o.campos.forEach(function(c){if(labels[c.id])box.appendChild(labels[c.id]);});
+        box.hidden=!ex.length;sec.querySelector('[data-vazio]').hidden=!!ex.length;
       }else{
         var padrao=o.campos.filter(function(c){return !c.extra;}).map(function(c){return c.id;}).join()===PRECO_FIXOS.map(function(c){return c[0];}).join()
           &&o.campos.slice(-ex.length||o.campos.length).every(function(c){return ex.length?c.extra:true;});
@@ -2953,10 +3004,12 @@ window.vgMoeda=function(inp){
   var prevAberto=null;
   function abrirPreview(id,cfg,botao,extra,aoFechar){
     if(prevAberto)prevAberto.fechar();
-    var sec=$(id);if(!sec)return;
     var salvo=cfgRaw,valores={};
+    var tmp={};for(var k in salvo)tmp[k]=salvo[k];cfg.visivel=true;tmp[id]=cfg;
+    if(ehNovo(id)){cfgRaw=tmp;secNovo(id);} /* simulador novo ainda não salvo: a seção é criada só para o preview */
+    var sec=$(id);if(!sec){cfgRaw=salvo;return;}
     sec.querySelectorAll('input').forEach(function(i){if(i.id)valores[i.id]=i.type==='checkbox'?i.checked:i.value;});
-    var tmp={};for(var k in salvo)tmp[k]=salvo[k];cfg.visivel=true;tmp[id]=cfg;cfgRaw=tmp;
+    cfgRaw=tmp;
     var lugar=document.createComment('preview');sec.parentNode.insertBefore(lugar,sec);
     var ov=document.createElement('div');ov.className='adm-prev';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Preview do simulador '+cfg.nome);
     ov.innerHTML='<div class="adm-prev-box"><div class="adm-prev-cab"><b>Preview · '+esc(cfg.nome)+'</b><small>Teste com o que está na tela. Nada é salvo nem aparece para os usuários.</small></div>'+
@@ -2982,7 +3035,7 @@ window.vgMoeda=function(inp){
     var f=sec.querySelector('input:not([type=hidden]):not([readonly])');if(f)f.focus({preventScroll:true});ov.scrollTop=0;
   }
   function pSim(c){
-    ed={};SIMS.forEach(function(id){ed[id]=JSON.parse(JSON.stringify(cfgDe(id)));});
+    ed=null;sincSims();ed={};SIMS.forEach(function(id){ed[id]=JSON.parse(JSON.stringify(cfgDe(id)));});
     desenhar(c,'');
   }
   function lerTela(c){
@@ -3039,15 +3092,18 @@ window.vgMoeda=function(inp){
           (x.fixo?'<span class="msg">Principal</span>':'<button type="button" class="btn" data-del="'+esc(x.id)+'">Excluir</button>')+'</div></div>';}).join('')+
         (excl.length?'<div class="adm-excl">Campos excluídos: '+excl.map(function(x){return '<button type="button" class="btn" data-res="'+esc(x.id)+'">Restaurar '+esc(x.rotulo)+'</button>';}).join('')+'</div>':'')+
         '<div class="adm-bar"><button type="button" class="btn" data-add="'+id+'">Acrescentar campo</button></div>'+
-        '<p class="msg">'+(id==='raio-x'?'Campos novos são custos por venda: aparecem como "Custos relacionados à entrega do produto/valor" e são descontados do lucro.':'Campos novos são custos mensais: entram no custo operacional e na meta de faturamento.')+'</p>'+
+        '<p class="msg">'+(ehNovo(id)?'Campos que o usuário preenche (valores em reais). Os cálculos e resultados vêm do passo a passo abaixo, interpretado pelo Claude ao salvar.':id==='raio-x'?'Campos novos são custos por venda: aparecem como "Custos relacionados à entrega do produto/valor" e são descontados do lucro.':'Campos novos são custos mensais: entram no custo operacional e na meta de faturamento.')+'</p>'+
         '<div class="fields adm-passos"><label><span>Passo a passo para executar o simulador</span><textarea data-f="passos" maxlength="'+LIM.passos+'" placeholder="Descreva aqui, passo a passo, como o simulador deve funcionar.">'+esc(o.passos||'')+'</textarea></label></div>'+
         cmdsHtml(o)+
         '<div class="fields"><label><span>Código gerador de imagens (opcional)</span><textarea data-f="codigoImg" class="adm-img" maxlength="'+LIM.codigoImg+'" spellcheck="false" placeholder="Cole aqui o código SVG (&lt;svg&gt;…&lt;/svg&gt;). Ao salvar, o portal gera a imagem e guarda só a imagem processada.">'+esc(o.codigoImg||'')+'</textarea></label></div>'+
         (o.imagem?'<div class="adm-img-prev"><img src="'+esc(o.imagem)+'" alt="Imagem processada de '+esc(o.nome)+'"><div><p class="msg">Imagem processada e salva. Cole um novo código acima para substituir.</p><button type="button" class="btn" data-rmimg="'+id+'">Remover imagem</button></div></div>':'')+
         '</div>'+
-        '<div class="adm-bar"><button type="button" class="btn go" data-salvar="'+id+'">Salvar '+esc(o.nome)+'</button><button type="button" class="btn" data-prev="'+id+'" title="Abre o simulador com o que está na tela, sem salvar">Preview</button></div>'+
+        '<div class="adm-bar"><button type="button" class="btn go" data-salvar="'+id+'">Salvar '+esc(o.nome)+'</button><button type="button" class="btn" data-prev="'+id+'" title="Abre o simulador com o que está na tela, sem salvar">Preview</button>'+
+          (ehNovo(id)?'<button type="button" class="btn adm-excluir" data-exsim="'+id+'">Excluir simulador</button>':'')+'</div>'+
         '<p class="msg'+(id===alvo&&bad?' bad':'')+'" data-msg>'+(id===alvo?esc(msg):'')+'</p>'+
-        '</div>';}).join('');
+        '</div>';}).join('')+
+      /* depois do último simulador: inclui um simulador novo (só no painel até clicar em Salvar) */
+      '<div class="adm-bar adm-novo"><button type="button" class="btn" data-novo'+(SIMS.filter(ehNovo).length>=MAX_NOVOS?' disabled title="Limite de '+MAX_NOVOS+' simuladores novos"':'')+'>+ Incluir novo simulador</button></div>';
     function simDe(b){return b.closest('[data-simc]').dataset.simc;}
     function mover(b,dir){lerTela(c);var o=ed[simDe(b)],id=b.dataset.up||b.dataset.down;
       var vis=o.campos.filter(function(x){return !x.excluido;}),k=vis.findIndex(function(x){return x.id===id;}),alvo=vis[k+dir];if(!alvo)return;
@@ -3078,6 +3134,24 @@ window.vgMoeda=function(inp){
       box.querySelector('.adm-esp-vals').hidden=!ch.checked;if(ch.checked)box.querySelector('[data-f="preco"]').focus();};});
     c.querySelectorAll('[data-rmimg]').forEach(function(b){b.onclick=function(){lerTela(c);ed[b.dataset.rmimg].imagem='';
       desenhar(c,'Imagem removida. Clique em Salvar para aplicar.',false,b.dataset.rmimg);};});
+    var bn=c.querySelector('[data-novo]');if(bn)bn.onclick=function(){lerTela(c);
+      var n=3;while(SIMS.indexOf('sim-'+n)>=0||cfgRaw['sim-'+n]!==undefined)n++;
+      var id='sim-'+n,d=defNovo(id);d.nome='Novo simulador '+(SIMS.filter(ehNovo).length+1);
+      ed[id]={visivel:false,nome:d.nome,descricao:'',instrucoes:'',passos:'',especial:false,preco:0,desconto:0,imagem:'',campos:[],comandos:null};
+      sincSims();recolhido[id]=false;
+      desenhar(c,'Novo simulador incluído. Dê um nome, acrescente os campos, escreva o passo a passo e clique em Salvar. Ele só aparece no site depois de salvo e com "visível no site" marcado.',false,id);
+      var card=c.querySelector('[data-simc="'+id+'"]');if(card){card.scrollIntoView({block:'start',behavior:'smooth'});var nm=card.querySelector('[data-f="nome"]');if(nm){nm.focus({preventScroll:true});nm.select();}}};
+    /* excluir simulador novo: pede confirmação no próprio botão; se já estava salvo, grava sem ele */
+    c.querySelectorAll('[data-exsim]').forEach(function(b){b.onclick=function(){var id=b.dataset.exsim,m=b.closest('[data-simc]').querySelector('[data-msg]');
+      if(!b.dataset.conf){b.dataset.conf='1';b.textContent='Confirmar exclusão';b.classList.add('bad');m.className='msg bad';m.textContent='Clique em Confirmar exclusão para apagar este simulador. Não dá para desfazer.';return;}
+      lerTela(c);
+      function tirar(){delete ed[id];delete recolhido[id];sincSims();aplicarSims();desenhar(c,'');
+        var ult=c.querySelector('[data-novo]');if(ult)ult.focus();}
+      if(cfgRaw[id]===undefined){tirar();return;}
+      var v={};for(var k in cfgRaw)if(k!==id)v[k]=cfgRaw[k];
+      b.disabled=true;m.className='msg';m.textContent='Excluindo...';
+      rpc('admin_config_salvar',{p_chave:'simuladores',p_valor:v}).then(function(){cfgRaw=v;tirar();},
+        function(e){b.disabled=false;m.className='msg bad';m.textContent=/apenas administradores|42501/i.test(String(e&&e.message))?'Esta conta não tem acesso de administrador.':'Não foi possível excluir agora. Tente de novo.';});};});
     c.querySelectorAll('[data-up]').forEach(function(b){b.onclick=function(){mover(b,-1);};});
     c.querySelectorAll('[data-down]').forEach(function(b){b.onclick=function(){mover(b,1);};});
     c.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){lerTela(c);var o=ed[simDe(b)];
@@ -3099,7 +3173,7 @@ window.vgMoeda=function(inp){
       function abrir(aviso,novo,cmds){
         var extra=passosTxt?(cmdsHtml({passos:passosTxt,comandos:cmds})||'')+(aviso?'<p class="msg bad">'+esc(aviso)+'</p>':''):'';
         m.className='msg'+(aviso?' bad':'');m.textContent=aviso||'';b.disabled=false;
-        abrirPreview(id,cfgSalvar(o,{passos:passosTxt}),b,extra,novo?function(){
+        abrirPreview(id,cfgSalvar(o,{passos:passosTxt,comandos:cmds||undefined}),b,extra,novo?function(){
           lerTela(c);desenhar(c,'Passo a passo interpretado no preview. Clique em Salvar para guardar os comandos no site.',false,id);
           var bt=c.querySelector('[data-prev="'+id+'"]');if(bt)bt.focus();}:null);}
       if(!passosTxt||pronto){if(pronto){o.comandos=pronto;o.comandosDe=passosTxt;}abrir('',false,pronto);return;}
@@ -3127,7 +3201,7 @@ window.vgMoeda=function(inp){
         return interpretar(o,passosTxt).then(function(j){cmds={resumo:j.resumo||'',comandos:j.comandos,duvidas:j.duvidas||[],modelo:j.modelo||'',gerado_em:j.gerado_em||new Date().toISOString()};return img;},
           function(e){avisoCmd=' O passo a passo não foi interpretado ('+(e&&e.message||'erro')+'). Clique em Salvar de novo para tentar.';return img;});
       }).then(function(img){
-      SIMS.forEach(function(k){if(k!==id&&cfgRaw[k]!==undefined)v[k]=cfgRaw[k];});
+      for(var k in cfgRaw)if(k!==id&&cfgRaw[k]!==undefined)v[k]=cfgRaw[k]; /* os outros simuladores ficam como estão salvos */
       v[id]=cfgSalvar(o,{passos:passosTxt,preco:preco,desconto:desconto,imagem:img,comandos:cmds||undefined});
       m.textContent='Salvando...';
       return rpc('admin_config_salvar',{p_chave:'simuladores',p_valor:v}).then(function(){cfgRaw=v;aplicarSims();ed[id]=JSON.parse(JSON.stringify(cfgDe(id)));
