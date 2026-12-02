@@ -578,7 +578,8 @@ details.opcional[open] summary{margin-bottom:12px}
 .adm-c .msg.bad{color:var(--amber)}
 .adm-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
 .adm-novo{margin-top:4px}
-.adm-novo .btn{width:100%;justify-content:center;border-style:dashed}
+.adm-novo .btn{flex:1 1 220px;justify-content:center;border-style:dashed}
+.adm-link{background:none;border:0;padding:0;font:inherit;color:var(--glow);text-decoration:underline;cursor:pointer}
 .adm-excluir{margin-left:auto}
 .btn.bad{border-color:var(--amber);color:var(--amber)}
 .adm-bar input,.adm-bar select{min-width:0}
@@ -2757,7 +2758,7 @@ window.vgMoeda=function(inp){
     ids.sort(function(a,b){return +a.slice(4)-+b.slice(4);});ids.forEach(defNovo);
     SIMS=BASE.concat(ids);
   }
-  var LIM={nome:60,descricao:140,instrucoes:400,rotulo:60,campoDesc:140,formula:200,passos:5000,extras:12,codigoImg:50000,imagemPx:800,imagemB:1500000,preco:100000};
+  var LIM={nome:60,descricao:140,instrucoes:400,rotulo:60,campoDesc:140,formula:200,passos:5000,extras:12,codigoImg:50000,imagemPx:800,imagemB:1500000,preco:100000,arquivo:300000};
   var cfgRaw={};
   function txt(v,n,d){v=typeof v==='string'?v.trim().slice(0,n):'';return v||d;}
   function okId(id){return typeof id==='string'&&/^[a-z][a-z0-9_]{0,19}$/.test(id);}
@@ -2983,8 +2984,72 @@ window.vgMoeda=function(inp){
     });
   }
 
+  /* arquivo para preencher um simulador novo. Aceita JSON ou texto no formato do modelo:
+       Nome: ...  /  Descrição: ...  /  Instruções: ...  /  Especial: sim|não  /  Preço: 0  /  Desconto: 0  /  Visível: sim|não
+       Campos:  (uma linha por campo: "- Nome do campo | codigo | texto descritivo"; código e texto são opcionais)
+       Passo a passo:  (todas as linhas até a próxima seção)
+       Imagem:  (código SVG, opcional) */
+  var MODELO_SIM=['Nome: Raio X do Lucro','Descrição: Quanto sobra no fim do mês','Instruções: Preencha os custos mensais do seu negócio.',
+    'Especial: não','Preço: 0','Desconto: 0','','Campos:','- Aluguel | aluguel | Valor mensal do aluguel','- Energia | energia | Conta de luz do mês',
+    '','Passo a passo:','1. total = aluguel + energia','2. lucro = total x 0,1','','Imagem:',''].join('\n');
+  function baixarModelo(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([MODELO_SIM],{type:'text/plain;charset=utf-8'}));
+    a.download='modelo-simulador.txt';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);}
+  function semAcento(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+  function chaveArq(k){k=semAcento(k).replace(/[^a-z]/g,'');
+    return {nome:'nome',titulo:'nome',descricao:'descricao',instrucoes:'instrucoes',instrucoesdeuso:'instrucoes',passos:'passos',passoapasso:'passos',
+      especial:'especial',simuladorespecial:'especial',preco:'preco',desconto:'desconto',visivel:'visivel',visivelnosite:'visivel',
+      campos:'campos',imagem:'imagem',codigoimagem:'imagem',codigogeradordeimagens:'imagem',svg:'imagem'}[k]||'';}
+  function simNao(v){if(typeof v==='boolean')return v;v=semAcento(v);return /^(sim|s|true|1|yes|x)$/.test(v);}
+  function numArq(v){if(typeof v==='number')return v;var t=String(v||'').replace(/R\$|\s/g,'');if(t.indexOf(',')>=0)t=t.replace(/\./g,'').replace(',','.');return parseFloat(t)||0;}
+  function codigoDe(t){var k=semAcento(t).replace(/[^a-z0-9_]+/g,'_').replace(/^_+|_+$/g,'').replace(/^[0-9_]+/,'').slice(0,20).replace(/_+$/,'');return okId(k)?k:'';}
+  function lerArquivoSim(texto,nomeArq){
+    texto=texto.replace(/^\ufeff/,'');var r={},bruto=texto.trim();
+    if(!bruto)throw new Error('O arquivo está vazio.');
+    if(/\.json$/i.test(nomeArq||'')||/^[\[{]/.test(bruto)){
+      var j;try{j=JSON.parse(bruto);}catch(e){throw new Error('O arquivo JSON tem um erro de formato: '+e.message);}
+      if(Array.isArray(j))j=j[0];if(!j||typeof j!=='object')throw new Error('O JSON precisa ser um objeto com os campos do simulador.');
+      Object.keys(j).forEach(function(k){var c=chaveArq(k);if(c)r[c]=j[k];});
+      if(Array.isArray(r.passos))r.passos=r.passos.join('\n');
+      if(Array.isArray(r.campos))r.campos=r.campos.map(function(x){if(typeof x==='string')return {rotulo:x};x=x||{};var y={};
+        Object.keys(x).forEach(function(k){var kk=semAcento(k).replace(/[^a-z]/g,'');
+          if(/^(nome|rotulo|nomedocampo|campo)$/.test(kk))y.rotulo=x[k];else if(kk==='codigo')y.codigo=x[k];else if(/^(descricao|textodescritivo|texto)$/.test(kk))y.descricao=x[k];});return y;});
+    }else{
+      var sec='',multi={campos:[],passos:[],imagem:[],instrucoes:[],descricao:[]};
+      texto.split(/\r?\n/).forEach(function(lin){
+        var m=/^\s*([A-Za-zÀ-ÿ ]{3,40}?)\s*:\s*(.*)$/.exec(lin),c=m&&chaveArq(m[1]);
+        if(c&&!(sec==='imagem'&&!/^imagem$/.test(c))){sec=c;if(multi[c]){if(m[2].trim())multi[c].push(m[2]);}else r[c]=m[2].trim();return;}
+        if(multi[sec])multi[sec].push(lin);});
+      r.campos=multi.campos.map(function(l){l=l.replace(/^\s*[-*•]\s*|^\s*\d+[.)]\s*/,'').trim();if(!l)return null;var p=l.split('|').map(function(x){return x.trim();});
+        return {rotulo:p[0],codigo:p[1]||'',descricao:p.slice(2).join(' | ')};}).filter(Boolean);
+      ['passos','imagem','instrucoes','descricao'].forEach(function(k){var t=multi[k].join('\n').trim();if(t)r[k]=t;});
+      if(!r.campos.length)delete r.campos;
+    }
+    var pre=[];['nome','descricao','instrucoes','campos','passos','imagem','especial'].forEach(function(k){if(r[k]!=null&&r[k]!=='')pre.push({nome:'nome',descricao:'descrição',instrucoes:'instruções',campos:'campos',passos:'passo a passo',imagem:'imagem',especial:'simulador especial'}[k]);});
+    if(!pre.length)throw new Error('Não encontrei nenhum campo do simulador no arquivo. Baixe o modelo para ver o formato.');
+    r.preenchidos=pre;return r;
+  }
+  /* copia o que veio do arquivo para o simulador em edição; devolve um aviso se algo foi cortado */
+  function aplicarArquivo(o,r){var av=[];
+    function corta(v,n,rot){v=String(v==null?'':v).trim();if(v.length>n){av.push(rot+' cortado em '+n+' caracteres');v=v.slice(0,n);}return v;}
+    if(r.nome)o.nome=corta(r.nome,LIM.nome,'Nome');
+    if(r.descricao!=null)o.descricao=corta(r.descricao,LIM.descricao,'Descrição');
+    if(r.instrucoes!=null)o.instrucoes=corta(r.instrucoes,LIM.instrucoes,'Instruções');
+    if(r.passos!=null){o.passos=corta(r.passos,LIM.passos,'Passo a passo');o.comandos=null;}
+    if(r.imagem!=null&&String(r.imagem).trim())o.codigoImg=corta(r.imagem,LIM.codigoImg,'Imagem');
+    if(r.visivel!=null)o.visivel=simNao(r.visivel);
+    if(r.especial!=null)o.especial=simNao(r.especial);
+    if(r.preco!=null)o.preco=Math.min(LIM.preco,Math.max(0,numArq(r.preco)));
+    if(r.desconto!=null)o.desconto=Math.min(o.preco||0,Math.max(0,numArq(r.desconto)));
+    if(Array.isArray(r.campos)){var cs=r.campos.filter(function(x){return x&&String(x.rotulo||'').trim();});
+      if(cs.length>LIM.extras){av.push('só os '+LIM.extras+' primeiros campos foram usados');cs=cs.slice(0,LIM.extras);}
+      var usados={};o.campos=[];
+      cs.forEach(function(x){var k=codigoDe(x.codigo)||codigoDe(x.rotulo)||'campo';var b=k,i=2;while(usados[k]){k=(b.slice(0,17)+'_'+i);i++;}usados[k]=1;
+        o.campos.push({id:k,codigo:k,rotulo:String(x.rotulo).trim().slice(0,LIM.rotulo),descricao:String(x.descricao||'').trim().slice(0,LIM.campoDesc),formula:'',valor:0,extra:true});});}
+    return av.length?'Atenção: '+av.join('; ')+'.':'';
+  }
+
   /* editor da aba Administrador */
-  var ed=null,recolhido={};
+  var ed=null,recolhido={}; /* padrão: todos os simuladores com os campos contraídos (false = expandido pelo administrador) */
   /* o que precisa estar certo antes de salvar ou abrir o preview */
   function faltaCampos(o){
     if(!String(o.nome||'').trim())return 'Preencha o nome do simulador.';
@@ -3070,7 +3135,7 @@ window.vgMoeda=function(inp){
     alvo=alvo||SIMS[0];
     c.innerHTML=SIMS.map(function(id){var o=ed[id];
       var ativos=o.campos.filter(function(x){return !x.excluido;}),excl=o.campos.filter(function(x){return x.excluido;});
-      var fech=!!recolhido[id];
+      var fech=recolhido[id]!==false;
       return '<div class="adm-simc'+(fech?' fechado':'')+'" data-simc="'+id+'">'+
         '<div class="adm-simc-cab"><label class="adm-sim"><input type="checkbox" data-f="visivel"'+(o.visivel?' checked':'')+'><span><b>'+esc(o.nome)+'</b> visível no site<small>Desligado, o simulador não aparece para os usuários.</small></span></label>'+
         '<button type="button" class="btn adm-tog" data-tog="'+id+'" aria-expanded="'+(!fech)+'" title="'+(fech?'Expandir':'Recolher')+' os campos">'+(fech?'▸':'▾')+'</button></div>'+
@@ -3099,11 +3164,15 @@ window.vgMoeda=function(inp){
         (o.imagem?'<div class="adm-img-prev"><img src="'+esc(o.imagem)+'" alt="Imagem processada de '+esc(o.nome)+'"><div><p class="msg">Imagem processada e salva. Cole um novo código acima para substituir.</p><button type="button" class="btn" data-rmimg="'+id+'">Remover imagem</button></div></div>':'')+
         '</div>'+
         '<div class="adm-bar"><button type="button" class="btn go" data-salvar="'+id+'">Salvar '+esc(o.nome)+'</button><button type="button" class="btn" data-prev="'+id+'" title="Abre o simulador com o que está na tela, sem salvar">Preview</button>'+
+          (ehNovo(id)?'<button type="button" class="btn" data-arq="'+id+'" title="O que vier no arquivo substitui o que está neste card; nada é salvo até clicar em Salvar">Preencher com arquivo</button>':'')+
           (ehNovo(id)?'<button type="button" class="btn adm-excluir" data-exsim="'+id+'">Excluir simulador</button>':'')+'</div>'+
         '<p class="msg'+(id===alvo&&bad?' bad':'')+'" data-msg>'+(id===alvo?esc(msg):'')+'</p>'+
         '</div>';}).join('')+
       /* depois do último simulador: inclui um simulador novo (só no painel até clicar em Salvar) */
-      '<div class="adm-bar adm-novo"><button type="button" class="btn" data-novo'+(SIMS.filter(ehNovo).length>=MAX_NOVOS?' disabled title="Limite de '+MAX_NOVOS+' simuladores novos"':'')+'>+ Incluir novo simulador</button></div>';
+      '<div class="adm-bar adm-novo"><button type="button" class="btn" data-novo'+(SIMS.filter(ehNovo).length>=MAX_NOVOS?' disabled title="Limite de '+MAX_NOVOS+' simuladores novos"':'')+'>+ Incluir novo simulador</button>'+
+        '<button type="button" class="btn" data-novoarq'+(SIMS.filter(ehNovo).length>=MAX_NOVOS?' disabled':'')+'>+ Incluir a partir de arquivo</button></div>'+
+      '<p class="msg adm-arq-dica">O arquivo (.txt ou .json) traz nome, descrição, instruções, campos, passo a passo e imagem do simulador. <button type="button" class="adm-link" data-modelo>Baixar modelo do arquivo</button></p>'+
+      '<input type="file" data-arqin accept=".txt,.json,.md,text/plain,application/json" hidden>';
     function simDe(b){return b.closest('[data-simc]').dataset.simc;}
     function mover(b,dir){lerTela(c);var o=ed[simDe(b)],id=b.dataset.up||b.dataset.down;
       var vis=o.campos.filter(function(x){return !x.excluido;}),k=vis.findIndex(function(x){return x.id===id;}),alvo=vis[k+dir];if(!alvo)return;
@@ -3124,7 +3193,7 @@ window.vgMoeda=function(inp){
       cp.codigo=para;inp.value=para;inp.dataset.ant=para;
       m.className='msg';m.textContent='Código "'+de+'" renomeado para "'+para+'"'+(n?' e atualizado em '+n+(n>1?' fórmulas':' fórmula'):'')+'. Clique em Salvar para aplicar no site.';};});
     c.querySelectorAll('[data-tog]').forEach(function(b){b.onclick=function(){var id=b.dataset.tog,card=b.closest('[data-simc]'),corpo=card.querySelector('.adm-simc-corpo');
-      recolhido[id]=!recolhido[id];corpo.hidden=recolhido[id];card.classList.toggle('fechado',recolhido[id]);
+      recolhido[id]=!(recolhido[id]!==false);corpo.hidden=recolhido[id];card.classList.toggle('fechado',recolhido[id]);
       b.textContent=recolhido[id]?'▸':'▾';b.setAttribute('aria-expanded',String(!recolhido[id]));b.title=(recolhido[id]?'Expandir':'Recolher')+' os campos';};});
     function valorFinal(box){var pr=parseFloat(box.querySelector('[data-f="preco"]').value)||0,de=parseFloat(box.querySelector('[data-f="desconto"]').value)||0;
       box.querySelector('[data-final]').textContent='Valor com desconto: '+brl(Math.max(0,pr-de))+'. O desconto vale para quem tem algum apoio.';}
@@ -3134,13 +3203,34 @@ window.vgMoeda=function(inp){
       box.querySelector('.adm-esp-vals').hidden=!ch.checked;if(ch.checked)box.querySelector('[data-f="preco"]').focus();};});
     c.querySelectorAll('[data-rmimg]').forEach(function(b){b.onclick=function(){lerTela(c);ed[b.dataset.rmimg].imagem='';
       desenhar(c,'Imagem removida. Clique em Salvar para aplicar.',false,b.dataset.rmimg);};});
-    var bn=c.querySelector('[data-novo]');if(bn)bn.onclick=function(){lerTela(c);
+    function criarNovo(){
       var n=3;while(SIMS.indexOf('sim-'+n)>=0||cfgRaw['sim-'+n]!==undefined)n++;
       var id='sim-'+n,d=defNovo(id);d.nome='Novo simulador '+(SIMS.filter(ehNovo).length+1);
       ed[id]={visivel:false,nome:d.nome,descricao:'',instrucoes:'',passos:'',especial:false,preco:0,desconto:0,imagem:'',campos:[],comandos:null};
-      sincSims();recolhido[id]=false;
-      desenhar(c,'Novo simulador incluído. Dê um nome, acrescente os campos, escreva o passo a passo e clique em Salvar. Ele só aparece no site depois de salvo e com "visível no site" marcado.',false,id);
-      var card=c.querySelector('[data-simc="'+id+'"]');if(card){card.scrollIntoView({block:'start',behavior:'smooth'});var nm=card.querySelector('[data-f="nome"]');if(nm){nm.focus({preventScroll:true});nm.select();}}};
+      sincSims();return id;}
+    function irPara(id,foco){var card=c.querySelector('[data-simc="'+id+'"]');if(!card)return;card.scrollIntoView({block:'start',behavior:'smooth'});
+      var nm=card.querySelector('[data-f="'+(foco||'nome')+'"]');
+      if(nm&&!nm.closest('[hidden]')){nm.focus({preventScroll:true});if(!foco)nm.select();}else{var tg=card.querySelector('[data-tog]');if(tg)tg.focus({preventScroll:true});}}
+    var bn=c.querySelector('[data-novo]');if(bn)bn.onclick=function(){lerTela(c);var id=criarNovo();
+      desenhar(c,'Novo simulador incluído (contraído, como os outros: clique em ▸ para abrir). Dê um nome, acrescente os campos, escreva o passo a passo e clique em Salvar. Ele só aparece no site depois de salvo e com "visível no site" marcado.',false,id);irPara(id);};
+    /* upload: preenche o editor com um arquivo .txt ou .json (alvo = card existente, ou um simulador novo criado ao escolher o arquivo) */
+    var arqIn=c.querySelector('[data-arqin]'),arqAlvo=null;
+    function escolherArquivo(alvo){arqAlvo=alvo;arqIn.value='';arqIn.click();}
+    c.querySelectorAll('[data-arq]').forEach(function(b){b.onclick=function(){escolherArquivo(b.dataset.arq);};});
+    var bna=c.querySelector('[data-novoarq]');if(bna)bna.onclick=function(){escolherArquivo('');};
+    c.querySelectorAll('[data-modelo]').forEach(function(b){b.onclick=baixarModelo;});
+    if(arqIn)arqIn.onchange=function(){var f=arqIn.files&&arqIn.files[0];if(!f)return;
+      function erro(t){var card=arqAlvo&&c.querySelector('[data-simc="'+arqAlvo+'"]'),m=card?card.querySelector('[data-msg]'):null;
+        if(m){m.className='msg bad';m.textContent=t;}else desenhar(c,t,true,SIMS[SIMS.length-1]);}
+      if(f.size>LIM.arquivo){erro('O arquivo passa de '+Math.round(LIM.arquivo/1000)+' KB. Use um arquivo menor.');return;}
+      var rd=new FileReader();
+      rd.onerror=function(){erro('Não foi possível ler o arquivo.');};
+      rd.onload=function(){var r;try{r=lerArquivoSim(String(rd.result||''),f.name);}catch(e){erro(e.message);return;}
+        lerTela(c);var id=arqAlvo;
+        if(!id||!ed[id]){if(SIMS.filter(ehNovo).length>=MAX_NOVOS){erro('Limite de '+MAX_NOVOS+' simuladores novos.');return;}id=criarNovo();}
+        var aviso=aplicarArquivo(ed[id],r);
+        desenhar(c,'Arquivo "'+f.name+'" carregado: '+r.preenchidos.join(', ')+'. Confira e clique em Salvar (ou Preview para testar).'+(aviso?' '+aviso:''),!!aviso,id);irPara(id,'nome');};
+      rd.readAsText(f,'utf-8');};
     /* excluir simulador novo: pede confirmação no próprio botão; se já estava salvo, grava sem ele */
     c.querySelectorAll('[data-exsim]').forEach(function(b){b.onclick=function(){var id=b.dataset.exsim,m=b.closest('[data-simc]').querySelector('[data-msg]');
       if(!b.dataset.conf){b.dataset.conf='1';b.textContent='Confirmar exclusão';b.classList.add('bad');m.className='msg bad';m.textContent='Clique em Confirmar exclusão para apagar este simulador. Não dá para desfazer.';return;}
