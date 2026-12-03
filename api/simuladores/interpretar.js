@@ -132,7 +132,13 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) return res.status(429).json({ erro: "Muitas interpretações seguidas. Tente de novo em instantes." });
     if (e instanceof Anthropic.AuthenticationError) return res.status(503).json({ erro: "A chave da API do Claude não é válida.", codigo: "chave_invalida" });
-    if (e instanceof Anthropic.APIError) return res.status(502).json({ erro: "O Claude não respondeu agora. Tente de novo." });
-    return res.status(500).json({ erro: "Não foi possível interpretar agora." });
+    if (e instanceof Anthropic.APIError) {
+      // mostra no painel o motivo que a API devolveu (ex.: saldo de créditos, modelo indisponível), sem dados da chave
+      const msg = txt(e.error && e.error.error && e.error.error.message || e.message, 300);
+      console.error("interpretar: erro da API do Claude", e.status, msg);
+      return res.status(502).json({ erro: `A API do Claude recusou o pedido (${e.status || "sem status"}: ${msg || "sem detalhe"}).`, codigo: "api" });
+    }
+    console.error("interpretar: erro inesperado", e);
+    return res.status(500).json({ erro: "Não foi possível interpretar agora (" + txt(e && e.message, 200) + ")." });
   }
 };
