@@ -3141,7 +3141,7 @@ window.vgMoeda=function(inp){
     return sess.then(function(r){var t=r&&r.data&&r.data.session&&r.data.session.access_token;
       return fetch('/api/simuladores/interpretar',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(t||'')},
         body:JSON.stringify({nome:o.nome,passos:texto,campos:o.campos.filter(function(x){return !x.excluido;}).map(function(x){return {codigo:cod(x),rotulo:String(x.rotulo||'')};})})});
-    }).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||!Array.isArray(j.comandos))throw new Error(j.erro||'Não foi possível interpretar o passo a passo.');return j;});});
+    }).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||!Array.isArray(j.comandos))throw new Error(j.erro||(r.status===504?'o Claude demorou demais e a Vercel encerrou a função (504)':r.ok?'resposta sem comandos':'erro '+r.status+' na função de interpretação'));return j;});});
   }
   function novoCodigo(o){var n=1;while(o.campos.some(function(x){return x.id==='campo'+n||cod(x)==='campo'+n;}))n++;return 'campo'+n;}
   function desenhar(c,msg,bad,alvo){ /* msg aparece no painel alvo (o primeiro, se não indicado) */
