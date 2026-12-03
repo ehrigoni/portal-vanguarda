@@ -2,3 +2,5 @@ docs/
 *.code-workspace
 .DS_Store
 supabase/
+.claude/
+skills-lock.json
