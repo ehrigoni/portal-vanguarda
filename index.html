@@ -2770,7 +2770,7 @@ window.vgMoeda=function(inp){
       if(/\s/.test(c)){i++;continue;}
       if((m=/^\d+(?:[.,]\d+)?/.exec(s.slice(i)))){t.push({n:parseFloat(m[0].replace(',','.'))});i+=m[0].length;continue;}
       if((m=/^[A-Za-z_][A-Za-z0-9_]*/.exec(s.slice(i)))){t.push({id:m[0].toLowerCase()});i+=m[0].length;continue;}
-      if('+-*/()'.indexOf(c)>=0){t.push({op:c});i++;continue;}
+      if('+-*/%()'.indexOf(c)>=0){t.push({op:c});i++;continue;}
       throw new Error('Caractere inválido: '+c);}
     return t;
   }
@@ -2785,8 +2785,16 @@ window.vgMoeda=function(inp){
       if(k.op==='+')return prim();
       if(k.op==='('){var e=soma();if(!ver(')'))throw new Error('Falta fechar parênteses');p++;return e;}
       throw new Error('Fórmula incompleta');}
-    function mult(){var a=prim();while(ver('*')||ver('/')){var o=t[p++].op,b=prim(),x=a;a=o==='*'?function(v){return x(v)*b(v);}:function(v){var d=b(v);return d?x(v)/d:0;};}return a;}
-    function soma(){var a=mult();while(ver('+')||ver('-')){var o=t[p++].op,b=mult(),x=a;a=o==='+'?function(v){return x(v)+b(v);}:function(v){return x(v)-b(v);};}return a;}
+    /* % = resto da divisão: "vendas % 10" é o último dígito antes da vírgula somado aos centavos (1.234,56 → 4,56) */
+    /* cada operação guarda os próprios operandos (com var dentro do laço, "a / 5 * 2" ou "a + b + c" apontavam para o último e davam loop) */
+    function op2(o,x,y){
+      if(o==='*')return function(v){return x(v)*y(v);};
+      if(o==='/')return function(v){var d=y(v);return d?x(v)/d:0;};
+      if(o==='%')return function(v){var d=y(v);return d?Math.round(((x(v)+1e-9)%d)*100)/100:0;};
+      if(o==='+')return function(v){return x(v)+y(v);};
+      return function(v){return x(v)-y(v);};}
+    function mult(){var a=prim();while(ver('*')||ver('/')||ver('%')){var o=t[p++].op;a=op2(o,a,prim());}return a;}
+    function soma(){var a=mult();while(ver('+')||ver('-')){var o=t[p++].op;a=op2(o,a,mult());}return a;}
     var r=soma();if(p<t.length)throw new Error('Sobrou "'+(t[p].op||t[p].id||t[p].n)+'" na fórmula');
     return {ids:ids,calc:r};
   }
@@ -2882,9 +2890,14 @@ window.vgMoeda=function(inp){
     o.campos.forEach(function(c){var i=inputDe(id,c.id),n=i?parseFloat(i.value):0;val[cod(c)]=n>0||n<0?n:0;});
     var cm=o.comandos&&Array.isArray(o.comandos.comandos)?o.comandos.comandos.slice():[];
     cm.sort(function(a,b){return (a&&a.ordem||0)-(b&&b.ordem||0);});
+    var porCod={};o.campos.forEach(function(c){porCod[cod(c)]=c;});
     cm.forEach(function(x){if(!x||!x.formula||!x.resultado)return;var k=String(x.resultado).trim().toLowerCase(),v;
       try{v=analisar(x.formula).calc(val);}catch(e){v=NaN;}
+      if(isFinite(v))v=Math.round(v*100)/100;
       if(/^[a-z_][a-z0-9_]*$/.test(k))val[k]=isFinite(v)?v:0;
+      /* o resultado tem o código de um campo do simulador: o campo é preenchido na hora e fica como automático */
+      var c=porCod[k],i=c&&inputDe(id,c.id);
+      if(i&&i!==document.activeElement){i.value=isFinite(v)?v:0;i.readOnly=true;i.classList.add('sim-auto');var l=i.closest('label');if(l)l.classList.add('sim-auto-l');}
       linhas.push({rot:x.descricao||k,cod:k,v:v});});
     box.innerHTML=linhas.length?linhas.map(function(l){return '<div class="out-row"><small>'+esc(l.cod)+'</small><b class="mono">'+esc(fmtNum(l.v))+'</b><p>'+esc(l.rot)+'</p></div>';}).join(''):
       '<div class="out-row"><small>Resultados</small><p>'+(admin()?'Escreva o passo a passo no Administrador e clique em Salvar: o Claude gera os cálculos e os resultados aparecem aqui.':'Em breve.')+'</p></div>';
