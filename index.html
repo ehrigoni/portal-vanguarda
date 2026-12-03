@@ -128,6 +128,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 /* raio x do preço */
 .pr{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}
 @media (max-width:860px){.pr{grid-template-columns:1fr}}
+.pr.sem-res{grid-template-columns:1fr}
 .pr-in{display:grid;gap:18px}
 .pr-in fieldset{border:0;margin:0;padding:0;display:grid;gap:10px;min-width:0}
 .pr-in legend{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:0;margin-bottom:10px}
@@ -2927,7 +2928,12 @@ window.vgMoeda=function(inp){
       /* o resultado tem o código de um campo do simulador: o campo é preenchido na hora e fica como automático */
       var c=porCod[k],i=c&&inputDe(id,c.id);
       if(i&&i!==document.activeElement){i.value=isFinite(v)?v:0;i.readOnly=true;i.classList.add('sim-auto');var l=i.closest('label');if(l)l.classList.add('sim-auto-l');}
-      linhas.push({rot:x.descricao||k,cod:k,v:v});});
+      linhas.push({rot:x.descricao||k,cod:k,v:v,campo:!!c});});
+    /* resultados que já aparecem num campo do simulador não se repetem na coluna da direita;
+       se todos estão nos campos, a coluna some e os campos ocupam a largura toda */
+    var soCampos=linhas.length&&linhas.every(function(l){return l.campo;});
+    box.hidden=!!soCampos;var pr=box.closest('.pr');if(pr)pr.classList.toggle('sem-res',!!soCampos);
+    linhas=linhas.filter(function(l){return !l.campo;}).length?linhas.filter(function(l){return !l.campo;}):linhas;
     box.innerHTML=linhas.length?linhas.map(function(l){return '<div class="out-row"><small>'+esc(l.cod)+'</small><b class="mono">'+esc(fmtNum(l.v))+'</b><p>'+esc(l.rot)+'</p></div>';}).join(''):
       '<div class="out-row"><small>Resultados</small><p>'+(admin()?'Escreva o passo a passo no Administrador e clique em Salvar: o Claude gera os cálculos e os resultados aparecem aqui.':'Em breve.')+'</p></div>';
   }
