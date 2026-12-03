@@ -674,13 +674,20 @@ body.adm-prev-on{overflow:hidden}
 .adm-campo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,2fr) auto;gap:8px;align-items:end;padding-bottom:8px;border-bottom:1px dashed var(--line)}
 .adm-campo:not(:has(+ .adm-campo)){padding-bottom:0;border-bottom:0} /* o último campo da lista não leva linha nem espaço embaixo */
 .adm-campo.extra{grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,2fr) auto}
-@media (max-width:900px){.adm-campo,.adm-campo.extra{grid-template-columns:1fr 1fr}.adm-campo .adm-acts{grid-column:1/-1}}
-@media (max-width:560px){.adm-campo,.adm-campo.extra{grid-template-columns:1fr}}
+.adm-campo.extra:has([data-f="painel"]){grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,1.6fr) minmax(0,.8fr) auto}
+@media (max-width:900px){.adm-campo,.adm-campo.extra,.adm-campo.extra:has([data-f="painel"]){grid-template-columns:1fr 1fr}.adm-campo .adm-acts{grid-column:1/-1}}
+@media (max-width:560px){.adm-campo,.adm-campo.extra,.adm-campo.extra:has([data-f="painel"]){grid-template-columns:1fr}}
 .adm-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .adm-acts .btn[disabled]{opacity:.35;cursor:default}
 .adm-campo code,.adm-simc .msg code{font-family:var(--mono);font-size:12px;color:var(--fg)}
 .sim-auto{opacity:.85}
 .sim-auto-l{border-style:dashed!important}
+/* simulador novo: campos agrupados num painel (Administrador > Simuladores > Painel) */
+.sim-painel{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);display:grid;gap:10px;min-width:0}
+.sim-painel-nome{margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sim-painel-campos{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.sim-painel .fields label{background:var(--bg)}
+@media (max-width:560px){.sim-painel-campos{grid-template-columns:1fr}}
 .adm-campo .btn{padding:8px 12px;font-size:13px}
 .adm-campo [data-f="codigo"]{font-family:var(--mono)}
 .adm-excl{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -2758,7 +2765,7 @@ window.vgMoeda=function(inp){
     ids.sort(function(a,b){return +a.slice(4)-+b.slice(4);});ids.forEach(defNovo);
     SIMS=BASE.concat(ids);
   }
-  var LIM={nome:60,descricao:140,instrucoes:400,rotulo:60,campoDesc:140,formula:200,passos:5000,extras:12,codigoImg:50000,imagemPx:800,imagemB:1500000,preco:100000,arquivo:300000};
+  var LIM={nome:60,descricao:140,instrucoes:400,rotulo:60,campoDesc:140,painel:40,formula:200,passos:5000,extras:12,codigoImg:50000,imagemPx:800,imagemB:1500000,preco:100000,arquivo:300000};
   var cfgRaw={};
   function txt(v,n,d){v=typeof v==='string'?v.trim().slice(0,n):'';return v||d;}
   function okId(id){return typeof id==='string'&&/^[a-z][a-z0-9_]{0,19}$/.test(id);}
@@ -2837,7 +2844,7 @@ window.vgMoeda=function(inp){
     d.campos.forEach(function(c,k){var x=salvos.filter(function(y){return y&&y.id===c.id&&!y.extra;})[0]||{};
       o.campos.push({id:c.id,codigo:okId(x.codigo)?x.codigo:c.id,rotulo:txt(x.rotulo,LIM.rotulo,c.rotulo),descricao:txt(x.descricao,LIM.campoDesc,''),formula:txt(x.formula,LIM.formula,''),excluido:!c.fixo&&x.excluido===true,fixo:!!c.fixo,_o:pos[c.id]!=null?pos[c.id]:1000+k});});
     salvos.forEach(function(y,k){if(y&&y.extra&&okId(y.id)&&o.campos.filter(function(c){return c.extra;}).length<LIM.extras&&!o.campos.some(function(c){return c.id===y.id;}))
-      o.campos.push({id:y.id,codigo:okId(y.codigo)?y.codigo:y.id,rotulo:txt(y.rotulo,LIM.rotulo,'Campo'),descricao:txt(y.descricao,LIM.campoDesc,''),formula:txt(y.formula,LIM.formula,''),valor:Math.max(0,parseFloat(y.valor)||0),extra:true,_o:k});});
+      o.campos.push({id:y.id,codigo:okId(y.codigo)?y.codigo:y.id,rotulo:txt(y.rotulo,LIM.rotulo,'Campo'),descricao:txt(y.descricao,LIM.campoDesc,''),formula:txt(y.formula,LIM.formula,''),painel:txt(y.painel,LIM.painel,''),valor:Math.max(0,parseFloat(y.valor)||0),extra:true,_o:k});});
     o.campos.sort(function(a,b){return a._o-b._o;});o.campos.forEach(function(c){delete c._o;});
     if(conferirCodigos(o.campos))o.campos.forEach(function(c){c.codigo=c.id;}); /* códigos repetidos: volta aos originais */
     if(conferirFormulas(o.campos))o.campos.forEach(function(c){c.formula='';}); /* configuração inválida: ignora as fórmulas */
@@ -2965,7 +2972,16 @@ window.vgMoeda=function(inp){
         o.campos.forEach(function(c){var n=c.id==='preco'?grp:labels[c.id];if(n)form.insertBefore(n,regra);});
         box.hidden=true;
       }else if(ehNovo(id)){
-        o.campos.forEach(function(c){if(labels[c.id])box.appendChild(labels[c.id]);});
+        /* campos com o mesmo "Painel" ficam juntos num painel só, no lugar do primeiro deles */
+        box.querySelectorAll('.sim-painel').forEach(function(p){p.remove();});
+        var grupos={};
+        o.campos.forEach(function(c){var l=labels[c.id];if(!l)return;
+          var pn=String(c.painel||'').trim(),k=semAcento(pn).toLowerCase().replace(/\s+/g,' ');
+          if(!k||c.excluido){box.appendChild(l);return;}
+          if(!grupos[k]){var g=document.createElement('div');g.className='sim-painel';g.setAttribute('role','group');
+            var t=document.createElement('p');t.className='sim-painel-nome';t.id='pn-'+id+'-'+Object.keys(grupos).length;t.textContent=pn;g.setAttribute('aria-labelledby',t.id);
+            var gf=document.createElement('div');gf.className='fields sim-painel-campos';g.appendChild(t);g.appendChild(gf);box.appendChild(g);grupos[k]=gf;}
+          grupos[k].appendChild(l);});
         box.hidden=!ex.length;sec.querySelector('[data-vazio]').hidden=!!ex.length;
       }else{
         var padrao=o.campos.filter(function(c){return !c.extra;}).map(function(c){return c.id;}).join()===PRECO_FIXOS.map(function(c){return c[0];}).join()
@@ -3044,7 +3060,7 @@ window.vgMoeda=function(inp){
       if(Array.isArray(r.passos))r.passos=r.passos.join('\n');
       if(Array.isArray(r.campos))r.campos=r.campos.map(function(x){if(typeof x==='string')return {rotulo:x};x=x||{};var y={};
         Object.keys(x).forEach(function(k){var kk=semAcento(k).replace(/[^a-z]/g,'');
-          if(/^(nome|rotulo|nomedocampo|campo)$/.test(kk))y.rotulo=x[k];else if(kk==='codigo')y.codigo=x[k];else if(/^(descricao|textodescritivo|texto)$/.test(kk))y.descricao=x[k];});return y;});
+          if(/^(nome|rotulo|nomedocampo|campo)$/.test(kk))y.rotulo=x[k];else if(kk==='codigo')y.codigo=x[k];else if(/^(descricao|textodescritivo|texto)$/.test(kk))y.descricao=x[k];else if(/^(painel|grupo)$/.test(kk))y.painel=x[k];});return y;});
     }else{
       var sec='',multi={campos:[],passos:[],imagem:[],instrucoes:[],descricao:[]};
       texto.split(/\r?\n/).forEach(function(lin){
@@ -3076,7 +3092,7 @@ window.vgMoeda=function(inp){
       if(cs.length>LIM.extras){av.push('só os '+LIM.extras+' primeiros campos foram usados');cs=cs.slice(0,LIM.extras);}
       var usados={};o.campos=[];
       cs.forEach(function(x){var k=codigoDe(x.codigo)||codigoDe(x.rotulo)||'campo';var b=k,i=2;while(usados[k]){k=(b.slice(0,17)+'_'+i);i++;}usados[k]=1;
-        o.campos.push({id:k,codigo:k,rotulo:String(x.rotulo).trim().slice(0,LIM.rotulo),descricao:String(x.descricao||'').trim().slice(0,LIM.campoDesc),formula:'',valor:0,extra:true});});}
+        o.campos.push({id:k,codigo:k,rotulo:String(x.rotulo).trim().slice(0,LIM.rotulo),descricao:String(x.descricao||'').trim().slice(0,LIM.campoDesc),formula:'',painel:String(x.painel||'').trim().slice(0,LIM.painel),valor:0,extra:true});});}
     return av.length?'Atenção: '+av.join('; ')+'.':'';
   }
 
@@ -3096,7 +3112,7 @@ window.vgMoeda=function(inp){
       comandos:x.comandos,
       campos:o.campos.map(function(c){var y={id:c.id,codigo:cod(c),rotulo:String(c.rotulo).trim().slice(0,LIM.rotulo),descricao:String(c.descricao||'').trim().slice(0,LIM.campoDesc)};
         var f=String(c.formula||'').trim().slice(0,LIM.formula);if(f)y.formula=f;
-        if(c.extra){y.extra=true;y.valor=Math.max(0,parseFloat(c.valor)||0);}else if(c.excluido)y.excluido=true;return y;})};
+        if(c.extra){y.extra=true;y.valor=Math.max(0,parseFloat(c.valor)||0);var pn=String(c.painel||'').trim().slice(0,LIM.painel);if(pn)y.painel=pn;}else if(c.excluido)y.excluido=true;return y;})};
   }
   var prevAberto=null;
   function abrirPreview(id,cfg,botao,extra,aoFechar){
@@ -3145,7 +3161,8 @@ window.vgMoeda=function(inp){
         cp.rotulo=row.querySelector('[data-f="rotulo"]').value;cp.descricao=row.querySelector('[data-f="descricao"]').value;
         var ff=row.querySelector('[data-f="formula"]');if(ff)cp.formula=ff.value; /* sem campo na tela: mantém o que já estava salvo */
         var cc=row.querySelector('[data-f="codigo"]');if(cc)cp.codigo=cc.value.trim().toLowerCase();
-        var vv=row.querySelector('[data-f="valor"]');if(vv)cp.valor=vv.value;});});
+        var vv=row.querySelector('[data-f="valor"]');if(vv)cp.valor=vv.value;
+        var pp=row.querySelector('[data-f="painel"]');if(pp)cp.painel=pp.value;});});
   }
   /* comandos interpretados pelo Claude a partir do passo a passo (gravados em config_site.simuladores.<sim>.comandos) */
   var ACAO={entrada:'Entrada',calculo:'Cálculo',exibicao:'Exibição',condicao:'Condição',outro:'Outro'};
@@ -3184,12 +3201,14 @@ window.vgMoeda=function(inp){
           '<label><span>Nome do campo'+(x.extra?' (novo)':'')+'</span><input data-f="rotulo" maxlength="'+LIM.rotulo+'" value="'+esc(x.rotulo)+'"></label>'+
           '<label><span>Código</span><input data-f="codigo" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" value="'+esc(cod(x))+'" data-ant="'+esc(cod(x))+'"></label>'+
           '<label><span title="Aparece embaixo do campo">Texto descritivo</span><input data-f="descricao" maxlength="'+LIM.campoDesc+'" value="'+esc(x.descricao)+'"></label>'+
+          (ehNovo(id)&&x.extra?'<label><span title="Campos com o mesmo nome de painel aparecem juntos no mesmo painel do site">Painel (opcional)</span><input data-f="painel" maxlength="'+LIM.painel+'" list="adm-paineis-'+id+'" value="'+esc(x.painel||'')+'"></label>':'')+
           '<div class="adm-acts"><button type="button" class="btn" data-up="'+esc(x.id)+'" aria-label="Subir campo"'+(k===0?' disabled':'')+'>↑</button>'+
           '<button type="button" class="btn" data-down="'+esc(x.id)+'" aria-label="Descer campo"'+(k===ativos.length-1?' disabled':'')+'>↓</button>'+
           (x.fixo?'<span class="msg">Principal</span>':'<button type="button" class="btn" data-del="'+esc(x.id)+'">Excluir</button>')+'</div></div>';}).join('')+
+        (ehNovo(id)?'<datalist id="adm-paineis-'+id+'">'+ativos.map(function(x){return String(x.painel||'').trim();}).filter(function(v,k,a){return v&&a.indexOf(v)===k;}).map(function(v){return '<option value="'+esc(v)+'">';}).join('')+'</datalist>':'')+
         (excl.length?'<div class="adm-excl">Campos excluídos: '+excl.map(function(x){return '<button type="button" class="btn" data-res="'+esc(x.id)+'">Restaurar '+esc(x.rotulo)+'</button>';}).join('')+'</div>':'')+
         '<div class="adm-bar"><button type="button" class="btn" data-add="'+id+'">Acrescentar campo</button></div>'+
-        '<p class="msg">'+(ehNovo(id)?'Campos que o usuário preenche (valores em reais). Os cálculos e resultados vêm do passo a passo abaixo, interpretado pelo Claude ao salvar.':id==='raio-x'?'Campos novos são custos por venda: aparecem como "Custos relacionados à entrega do produto/valor" e são descontados do lucro.':'Campos novos são custos mensais: entram no custo operacional e na meta de faturamento.')+'</p>'+
+        '<p class="msg">'+(ehNovo(id)?'Campos que o usuário preenche (valores em reais). Os cálculos e resultados vêm do passo a passo abaixo, interpretado pelo Claude ao salvar. Campos com o mesmo nome em "Painel" aparecem juntos num só painel do site.':id==='raio-x'?'Campos novos são custos por venda: aparecem como "Custos relacionados à entrega do produto/valor" e são descontados do lucro.':'Campos novos são custos mensais: entram no custo operacional e na meta de faturamento.')+'</p>'+
         '<div class="fields adm-passos"><label><span>Passo a passo para executar o simulador</span><textarea data-f="passos" maxlength="'+LIM.passos+'" placeholder="Descreva aqui, passo a passo, como o simulador deve funcionar.">'+esc(o.passos||'')+'</textarea></label></div>'+
         cmdsHtml(o)+
         '<div class="fields"><label><span>Código gerador de imagens (opcional)</span><textarea data-f="codigoImg" class="adm-img" maxlength="'+LIM.codigoImg+'" spellcheck="false" placeholder="Cole aqui o código SVG (&lt;svg&gt;…&lt;/svg&gt;). Ao salvar, o portal gera a imagem e guarda só a imagem processada.">'+esc(o.codigoImg||'')+'</textarea></label></div>'+
