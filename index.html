@@ -2883,12 +2883,31 @@ window.vgMoeda=function(inp){
     return sec;
   }
   function fmtNum(v){return isFinite(v)?Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—';}
+  /* leitura local do passo a passo, usada enquanto não há comandos interpretados pelo Claude.
+     Aceita linhas como "3. remuneracao = (vendas − energiaentrega) × 0,1" ou "energiaentrega recebe ...";
+     "último dígito ... decimais/centavos" de um campo vira "campo % 10". Linhas que não viram fórmula são ignoradas. */
+  function semAcento(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+  function comandosLocais(o){
+    var cods={};o.campos.forEach(function(c){cods[cod(c)]=1;});
+    var out=[];
+    String(o.passos||'').split(/\n+/).forEach(function(l,n){
+      l=semAcento(l).trim().replace(/^\d+\s*[.)\-]\s*/,'').replace(/[.;]\s*$/,'');
+      var m=/^([A-Za-z_][A-Za-z0-9_]*)\s*(?:=|\brecebe\b|:)\s*(.+)$/i.exec(l);if(!m)return;
+      var k=m[1].toLowerCase(),f=m[2].trim();
+      if(/ultimo\s+digito/i.test(f)){var ref=(f.match(/[A-Za-z_][A-Za-z0-9_]*/g)||[]).map(function(w){return w.toLowerCase();}).filter(function(w){return cods[w]&&w!==k;})[0];
+        if(!ref)return;f=ref+' % 10';}
+      f=f.replace(/\s[xX]\s/g,' * ');
+      try{var a=analisar(f);if(!a.ids.length&&!/\d/.test(f))return;}catch(e){return;}
+      out.push({ordem:n+1,acao:'calculo',descricao:k,campos:[],formula:f,resultado:k});});
+    return out;
+  }
   /* resultados de um simulador novo: executa, na ordem, as fórmulas dos comandos que o Claude gerou do passo a passo */
   function resultadosNovo(id){
     var sec=$(id);if(!sec)return;var box=sec.querySelector('[data-res]');if(!box)return;
     var o=cfgDe(id),val={},linhas=[];
     o.campos.forEach(function(c){var i=inputDe(id,c.id),n=i?parseFloat(i.value):0;val[cod(c)]=n>0||n<0?n:0;});
     var cm=o.comandos&&Array.isArray(o.comandos.comandos)?o.comandos.comandos.slice():[];
+    if(!cm.length)cm=comandosLocais(o); /* sem comandos do Claude: lê as linhas "código = fórmula" do próprio passo a passo */
     cm.sort(function(a,b){return (a&&a.ordem||0)-(b&&b.ordem||0);});
     var porCod={};o.campos.forEach(function(c){porCod[cod(c)]=c;});
     cm.forEach(function(x){if(!x||!x.formula||!x.resultado)return;var k=String(x.resultado).trim().toLowerCase(),v;
