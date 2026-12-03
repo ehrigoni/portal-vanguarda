@@ -1,5 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "redirects": [{ "source": "/admin/", "destination": "/admin", "permanent": false }],
-  "rewrites": [{ "source": "/admin", "destination": "/index.html" }]
+  "redirects": [
+    {
+      "source": "/admin/",
+      "destination": "/admin",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    }
+  ],
+  "functions": {
+    "api/simuladores/interpretar.js": {
+      "maxDuration": 120
+    }
+  }
 }
