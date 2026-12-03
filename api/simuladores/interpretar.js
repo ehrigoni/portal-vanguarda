@@ -108,15 +108,23 @@ module.exports = async function handler(req, res) {
 
   try {
     const client = new Anthropic();
-    const r = await client.beta.messages.create({
+    const base = {
       model: MODELO,
       max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
       output_config: { effort: "medium", format: { type: "json_schema", schema: ESQUEMA } },
       system: SISTEMA,
       messages: [{ role: "user", content: pedido }],
-    });
+    };
+    let r;
+    try {
+      // com o modelo reserva do servidor, se o primeiro recusar
+      r = await client.beta.messages.create({ ...base, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
+    } catch (e) {
+      // pedido recusado pela API (ex.: conta sem acesso ao recurso beta): tenta de novo sem o modelo reserva
+      if (!(e instanceof Anthropic.BadRequestError || e instanceof Anthropic.NotFoundError || e instanceof Anthropic.PermissionDeniedError)) throw e;
+      console.error("interpretar: tentando sem fallbacks", e.status, e.message);
+      r = await client.messages.create(base);
+    }
     if (r.stop_reason === "refusal") return res.status(422).json({ erro: "O Claude não aceitou interpretar este texto.", codigo: "recusa" });
     if (r.stop_reason === "max_tokens") return res.status(422).json({ erro: "O passo a passo ficou longo demais para interpretar.", codigo: "longo" });
     const texto = r.content.filter((c) => c.type === "text").map((c) => c.text).join("");
