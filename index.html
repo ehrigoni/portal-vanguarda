@@ -1879,7 +1879,7 @@ window.vgMoeda=function(inp){
     if(!v){target=document.getElementById(h);v=target&&target.closest('[data-view]');}
     if(!v)v=views[0];
     views.forEach(function(x){x.hidden=(x!==v);});
-    var aviso=document.getElementById('aviso');if(aviso)aviso.hidden=v.getAttribute('data-view')==='admin'; /* o aviso do rodapé não aparece na aba Administrador */
+    var aviso=document.getElementById('aviso');if(aviso)aviso.hidden=/^(admin|simuladores)$/.test(v.getAttribute('data-view')); /* o aviso do rodapé não aparece nas abas Administrador e Simuladores */
     var name=v.getAttribute('data-view');
     document.querySelectorAll('[data-nav]').forEach(function(a){if(a.dataset.nav===name)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     if(name==='simuladores'&&typeof window.vgSimCarregar==='function')window.vgSimCarregar(); /* painel dos simuladores: cards recalculados na carga */
