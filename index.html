@@ -323,11 +323,6 @@ details.opcional[open] summary{margin-bottom:12px}
 #pn-perfil .pn-acts{justify-content:center;flex-direction:column}
 #pn-impacto .kpi{text-align:center;justify-items:center;align-content:center}
 #como-funciona-vanguardistas .head h2{text-wrap:wrap}
-.sim-nota{--alerta:#ff6a3d;font-size:15px;padding:14px 16px;border:2px solid var(--alerta);box-shadow:0 0 0 3px color-mix(in srgb,var(--alerta) 22%,transparent);background:color-mix(in srgb,var(--alerta) 8%,transparent)}
-.sim-nota b{color:var(--alerta)}
-.sim-nota .btn{grid-column:1/-1;justify-self:center;padding:8px 22px;font-size:14px}
-.sim-nota.visto{font-size:13px;padding:10px 12px;border-width:1px;border-style:dashed;box-shadow:none}
-.sim-nota.visto .btn{display:none}
 @media (min-width:861px){#como-funciona .head h2{font-size:clamp(22px,2.6vw,34px)}}
 .doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media (max-width:860px){.doors{grid-template-columns:1fr}}
@@ -965,7 +960,6 @@ body.adm-prev-on{overflow:hidden}
   <p class="eyebrow">Simuladores · grátis</p>
   <h1>Dois raios X para decidir preço e meta</h1>
   <p class="lede">O primeiro mostra para onde vai cada real de uma venda. O segundo mostra quanto o negócio precisa faturar por mês.</p>
-  <div class="notice sim-nota" id="sim-nota"><b>Importante</b><span>Os simuladores fornecem valores que não contemplam impostos e que visam uma estrutura de organização ideal. Cada negócio pode divergir e cabe ao usuário a decisão final de empregar os valores apresentados nos simuladores.</span><button type="button" class="btn go" id="sim-nota-ok">Entendi</button></div>
 </div></section>
 <section class="band" id="raio-x"><div class="in">
   <div class="head">
@@ -1885,7 +1879,7 @@ window.vgMoeda=function(inp){
     if(!v){target=document.getElementById(h);v=target&&target.closest('[data-view]');}
     if(!v)v=views[0];
     views.forEach(function(x){x.hidden=(x!==v);});
-    var aviso=document.getElementById('aviso');if(aviso)aviso.hidden=v.getAttribute('data-view')==='admin'; /* o aviso do rodapé não aparece na aba Administrador */
+    var aviso=document.getElementById('aviso');if(aviso)aviso.hidden=/^(admin|simuladores)$/.test(v.getAttribute('data-view')); /* o aviso do rodapé não aparece nas abas Administrador e Simuladores */
     var name=v.getAttribute('data-view');
     document.querySelectorAll('[data-nav]').forEach(function(a){if(a.dataset.nav===name)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     if(name==='simuladores'&&typeof window.vgSimCarregar==='function')window.vgSimCarregar(); /* painel dos simuladores: cards recalculados na carga */
@@ -2100,11 +2094,6 @@ window.vgMoeda=function(inp){
   (function(){var a=document.getElementById('indicar');if(!a)return;
     a.addEventListener('click',function(e){var p=window.VG&&window.VG.perfil&&window.VG.perfil();
       if(p&&p.tipo==='apoiador'){e.preventDefault();location.hash='pn-material';}});
-  })();
-  /* nota dos simuladores: em destaque até a pessoa clicar em Entendi; depois fica discreta */
-  (function(){var n=document.getElementById('sim-nota'),ok=document.getElementById('sim-nota-ok');if(!n||!ok)return;
-    var K='vg-sim-nota-vista';try{if(localStorage.getItem(K))n.classList.add('visto');}catch(e){}
-    ok.addEventListener('click',function(){n.classList.add('visto');try{localStorage.setItem(K,'1');}catch(e){}});
   })();
   window.vgSimCarregar();
 })();
