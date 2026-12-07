@@ -672,7 +672,7 @@ body.adm-prev-on{overflow:hidden}
 .adm-img-prev img{max-width:min(240px,100%);height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 .adm-img-prev .msg{margin:0 0 8px}
 .adm-img{font-family:var(--mono)!important;font-size:13px!important;min-height:110px!important}
-.adm-passos textarea{min-height:160px}
+.adm-simc .adm-passos textarea{min-height:clamp(320px,55vh,560px);line-height:1.5} /* área grande para escrever o passo a passo (desktop e celular); continua podendo esticar */
 .adm-cmds{border:1px dashed var(--line);border-radius:10px;padding:10px 14px;display:grid;gap:6px}
 .adm-cmds ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px}
 .adm-cmds p{margin:0}
@@ -3230,7 +3230,7 @@ window.vgMoeda=function(inp){
           (x.fixo?'<span class="msg">Principal</span>':'<button type="button" class="btn" data-del="'+esc(x.id)+'">Excluir</button>')+'</div></div>';}).join('')+
         (ehNovo(id)?'<datalist id="adm-paineis-'+id+'">'+ativos.map(function(x){return String(x.painel||'').trim();}).filter(function(v,k,a){return v&&a.indexOf(v)===k;}).map(function(v){return '<option value="'+esc(v)+'">';}).join('')+'</datalist>':'')+
         (excl.length?'<div class="adm-excl">Campos excluídos: '+excl.map(function(x){return '<button type="button" class="btn" data-res="'+esc(x.id)+'">Restaurar '+esc(x.rotulo)+'</button>';}).join('')+'</div>':'')+
-        '<div class="adm-bar"><button type="button" class="btn" data-add="'+id+'">Acrescentar campo</button></div>'+
+        '<div class="adm-bar"><button type="button" class="btn go" data-add="'+id+'">Acrescentar campo</button></div>'+
         '<p class="msg">'+(ehNovo(id)?'Campos que o usuário preenche (valores em reais). Os cálculos e resultados vêm do passo a passo abaixo, interpretado pelo Claude ao salvar. Campos com o mesmo nome em "Painel" aparecem juntos num só painel do site.':id==='raio-x'?'Campos novos são custos por venda: aparecem como "Custos relacionados à entrega do produto/valor" e são descontados do lucro.':'Campos novos são custos mensais: entram no custo operacional e na meta de faturamento.')+'</p>'+
         '<div class="fields adm-passos"><label><span>Passo a passo para executar o simulador</span><textarea data-f="passos" maxlength="'+LIM.passos+'" placeholder="Descreva aqui, passo a passo, como o simulador deve funcionar.">'+esc(o.passos||'')+'</textarea></label></div>'+
         cmdsHtml(o)+
