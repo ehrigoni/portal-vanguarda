@@ -695,6 +695,12 @@ body.adm-prev-on{overflow:hidden}
 .sim-painel-campos{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .sim-painel .fields label{background:var(--bg)}
 @media (max-width:560px){.sim-painel-campos{grid-template-columns:1fr}}
+/* simulador novo com campo "vendas" (Estimativa da produção): o campo das vendas em destaque âmbar, como a Cabeça do Raio X da Venda;
+   os demais campos com o contorno azul do card Custo de entrega (borda contínua, sem tracejado) */
+.sim-novo:has(input[data-cod="vendas"]) .fields label{border:1px solid var(--glow)!important}
+.sim-novo .fields label:has(input[data-cod="vendas"]){border:2px solid var(--amber)!important;background:color-mix(in srgb,var(--amber) 9%,var(--bg))}
+.sim-novo .fields label:has(input[data-cod="vendas"]) .sim-rot,.sim-novo .fields label:has(input[data-cod="vendas"]) input{color:var(--amber)}
+.sim-novo .fields label:has(input[data-cod="vendas"]):focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 25%,transparent)}
 .adm-campo .btn{padding:8px 12px;font-size:13px}
 .adm-campo [data-f="codigo"]{font-family:var(--mono)}
 .adm-excl{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
