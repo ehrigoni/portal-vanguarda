@@ -243,7 +243,6 @@ footer .in{padding-block:28px;display:flex;justify-content:space-between;gap:12p
 /* aviso */
 .notice{border:1px dashed var(--amber);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--fg);background:color-mix(in srgb,var(--amber) 8%,transparent);display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
 .notice b{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);padding-top:2px}
-footer .notice{flex-basis:100%}
 
 /* páginas */
 .top nav a[aria-current="page"]{color:var(--fg);text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:6px}
@@ -1358,7 +1357,6 @@ body.adm-prev-on{overflow:hidden}
 </main>
 
 <footer><div class="in">
-  <p class="notice" id="aviso"><b>Aviso</b><span>Portal em fase de estruturação: ainda não realizamos vendas, cobranças nem emissão de notas fiscais. Valores e planos são referências e podem mudar; nenhum pagamento deve ser feito até o lançamento oficial. O cadastro registra apenas interesse, sem criar contrato. Os simuladores são educativos e não substituem orientação contábil, fiscal ou jurídica.</span></p>
   <nav class="footnav" aria-label="Rodapé"><a href="#simuladores">Simuladores</a><a href="#vanguardistas">Vanguardistas</a><a href="#apoiar">Apoiar</a><a href="#sobre">Sobre</a></nav>
   <span>WhatsApp (51) 99291-0038 · contato@vanguarda.social.br</span>
 </div></footer>
@@ -1879,7 +1877,6 @@ window.vgMoeda=function(inp){
     if(!v){target=document.getElementById(h);v=target&&target.closest('[data-view]');}
     if(!v)v=views[0];
     views.forEach(function(x){x.hidden=(x!==v);});
-    var aviso=document.getElementById('aviso');if(aviso)aviso.hidden=/^(admin|simuladores)$/.test(v.getAttribute('data-view')); /* o aviso do rodapé não aparece nas abas Administrador e Simuladores */
     var name=v.getAttribute('data-view');
     document.querySelectorAll('[data-nav]').forEach(function(a){if(a.dataset.nav===name)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     if(name==='simuladores'&&typeof window.vgSimCarregar==='function')window.vgSimCarregar(); /* painel dos simuladores: cards recalculados na carga */
