@@ -2815,7 +2815,7 @@ window.vgMoeda=function(inp){
     function op2(o,x,y){
       if(o==='*')return function(v){return x(v)*y(v);};
       if(o==='/')return function(v){var d=y(v);return d?x(v)/d:0;};
-      if(o==='%')return function(v){var d=y(v);return d?Math.round(((x(v)+1e-9)%d)*100)/100:0;};
+      if(o==='%')return function(v){var d=y(v);return d?limpo(x(v)%d):0;};
       if(o==='+')return function(v){return x(v)+y(v);};
       return function(v){return x(v)-y(v);};}
     function mult(){var a=prim();while(ver('*')||ver('/')||ver('%')){var o=t[p++].op;a=op2(o,a,prim());}return a;}
@@ -2837,6 +2837,11 @@ window.vgMoeda=function(inp){
   }
 
   function cod(c){return c.codigo||c.id;}
+  /* sem arredondamento: as contas seguem com todas as casas. limpo() só tira o ruído do ponto flutuante
+     (1234,56 % 10 dá 4,5599999999999 no computador; aqui volta a 4,56). duas() corta, sem arredondar,
+     nas duas casas depois da vírgula, só para mostrar (1.118,1818... aparece como 1.118,18). */
+  function limpo(v){return isFinite(v)?parseFloat(Number(v).toPrecision(12)):v;}
+  function duas(v){return isFinite(v)?Math.trunc(limpo(v*100))/100:v;}
   /* códigos: letras minúsculas sem acento, números e _, começando por letra; sem repetir no mesmo simulador */
   function conferirCodigos(campos){
     var vistos={};
@@ -2904,10 +2909,10 @@ window.vgMoeda=function(inp){
     /* depois do último simulador (antes do "Gostou?") */
     var ult=null;view.querySelectorAll('section.band[id]').forEach(function(x){if(SIMS.indexOf(x.id)>=0&&SIMS.indexOf(x.id)<SIMS.indexOf(id))ult=x;});
     var ref=ult?ult.nextSibling:null;view.insertBefore(sec,ref);
-    sec.querySelector('form').addEventListener('input',function(e){if(!e.target.readOnly)recalcular();});
+    sec.querySelector('form').addEventListener('input',function(e){if(!e.target.readOnly){recalcular();agendarHistorico(id);}});
     return sec;
   }
-  function fmtNum(v){return isFinite(v)?Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—';}
+  function fmtNum(v){return isFinite(v)?Number(duas(v)).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—';}
   /* leitura local do passo a passo, usada enquanto não há comandos interpretados pelo Claude.
      Aceita linhas como "3. remuneracao = (vendas − energiaentrega) × 0,1" ou "energiaentrega recebe ...";
      "último dígito ... decimais/centavos" de um campo vira "campo % 10". Linhas que não viram fórmula são ignoradas. */
@@ -2935,14 +2940,18 @@ window.vgMoeda=function(inp){
     if(!cm.length)cm=comandosLocais(o); /* sem comandos do Claude: lê as linhas "código = fórmula" do próprio passo a passo */
     cm.sort(function(a,b){return (a&&a.ordem||0)-(b&&b.ordem||0);});
     var porCod={};o.campos.forEach(function(c){porCod[cod(c)]=c;});
+    var saidas={};cm.forEach(function(x){if(x&&x.formula&&x.resultado)saidas[String(x.resultado).trim().toLowerCase()]=1;});
+    var entradas={};o.campos.forEach(function(c){var k=cod(c);if(!saidas[k]&&!c.excluido)entradas[k]=val[k];});
     cm.forEach(function(x){if(!x||!x.formula||!x.resultado)return;var k=String(x.resultado).trim().toLowerCase(),v;
       try{v=analisar(x.formula).calc(val);}catch(e){v=NaN;}
-      if(isFinite(v))v=Math.round(v*100)/100;
+      /* sem arredondar: o próximo passo usa o valor com todas as casas */
       if(/^[a-z_][a-z0-9_]*$/.test(k))val[k]=isFinite(v)?v:0;
       /* o resultado tem o código de um campo do simulador: o campo é preenchido na hora e fica como automático */
       var c=porCod[k],i=c&&inputDe(id,c.id);
-      if(i&&i!==document.activeElement){i.value=isFinite(v)?v:0;i.readOnly=true;i.classList.add('sim-auto');var l=i.closest('label');if(l)l.classList.add('sim-auto-l');}
+      if(i&&i!==document.activeElement){i.value=isFinite(v)?duas(v):0;i.readOnly=true;i.classList.add('sim-auto');var l=i.closest('label');if(l)l.classList.add('sim-auto-l');}
       linhas.push({rot:x.descricao||k,cod:k,v:v,campo:!!c});});
+    var res={};linhas.forEach(function(l){if(isFinite(l.v))res[l.cod]=l.v;});
+    ultimaSim[id]={nome:o.nome,entradas:entradas,resultados:res};
     /* resultados que já aparecem num campo do simulador não se repetem na coluna da direita;
        se todos estão nos campos, a coluna some e os campos ocupam a largura toda */
     var soCampos=linhas.length&&linhas.every(function(l){return l.campo;});
@@ -2950,6 +2959,20 @@ window.vgMoeda=function(inp){
     linhas=linhas.filter(function(l){return !l.campo;}).length?linhas.filter(function(l){return !l.campo;}):linhas;
     box.innerHTML=linhas.length?linhas.map(function(l){return '<div class="out-row"><small>'+esc(l.cod)+'</small><b class="mono">'+esc(fmtNum(l.v))+'</b><p>'+esc(l.rot)+'</p></div>';}).join(''):
       '<div class="out-row"><small>Resultados</small><p>'+(admin()?'Escreva o passo a passo no Administrador e clique em Salvar: o Claude gera os cálculos e os resultados aparecem aqui.':'Em breve.')+'</p></div>';
+  }
+  /* histórico das simulações (supabase/simulacoes-2026-12.sql): depois que a pessoa para de digitar,
+     a simulação é gravada com todas as casas. Logado: no histórico da própria conta. Sem conta: na base geral
+     do portal, sem nenhum dado pessoal. Só grava com algum valor digitado maior que zero e se mudou desde a última. */
+  var ultimaSim={},gravada={},esperaSim={};
+  function agendarHistorico(id){clearTimeout(esperaSim[id]);esperaSim[id]=setTimeout(function(){gravarHistorico(id);},1500);}
+  function gravarHistorico(id){
+    var s=ultimaSim[id];if(!sb||!s)return;
+    var vals=Object.keys(s.entradas).map(function(k){return s.entradas[k];});
+    if(!vals.some(function(v){return isFinite(v)&&v>0;})||vals.some(function(v){return !isFinite(v)||v<0;}))return;
+    var chave=JSON.stringify(s.entradas);if(gravada[id]===chave)return;gravada[id]=chave;
+    sb.auth.getSession().then(function(r){var u=r&&r.data&&r.data.session&&r.data.session.user;
+      return sb.from('simulacoes').insert({user_id:u?u.id:null,simulador:id,nome:String(s.nome||'').slice(0,60),entradas:s.entradas,resultados:s.resultados});
+    }).then(function(r){if(r&&r.error)gravada[id]=null;},function(){gravada[id]=null;});
   }
   function recalcular(){SIMS.forEach(aplicarFormulas);SIMS.forEach(function(id){if(ehNovo(id))resultadosNovo(id);});if(typeof window.vgSimRecalc==='function')window.vgSimRecalc();}
   ['calc','custos'].forEach(function(f){var form=$(f);if(form)form.addEventListener('input',function(e){if(!e.target.readOnly)recalcular();});});
