@@ -119,6 +119,8 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 #raio-x-preco .fields label,#raio-x-preco .out-row{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg);display:grid;gap:4px;align-content:start;min-width:0}
 #raio-x-preco .fields input{color:var(--glow);font-size:20px;font-weight:400}
 #raio-x-preco .fields input.sim-auto{color:var(--fg)}
+/* campos dos simuladores novos (como o 3) com letras do mesmo tamanho dos outros simuladores: 20px, sem negrito */
+.sim-novo .fields input{font-size:20px;font-weight:400}
 #raio-x-preco .out-row b{font-size:20px;color:var(--glow);font-family:var(--mono);font-weight:400}
 #raio-x-preco .out-row p{font-size:13px}
 #raio-x-preco .out-row{grid-column:span 2;order:-1}
@@ -274,6 +276,8 @@ section.band#apoiadores > .in{padding-top:48px}
 /* simuladores novos: descrição e instruções ocupam toda a largura, em linhas corridas */
 .sim-novo .head h2,.sim-novo .head .lede{max-width:none}
 .sim-novo .head h2{text-wrap:wrap}
+/* instruções de uso de todos os simuladores: cada linha escrita no Administrador (1., 2., 3. ...) aparece numa linha própria, um passo embaixo do outro */
+[data-view="simuladores"] .band[id] .head .lede{white-space:pre-line}
 /* simuladores novos: botão Salvar simulação e histórico da conta (× à esquerda de cada simulação) */
 .sim-salvar{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-top:18px}
 .sim-salvar .hint{margin:0}
