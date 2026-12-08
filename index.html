@@ -274,6 +274,8 @@ section.band#apoiadores > .in{padding-top:48px}
 /* simuladores novos: descrição e instruções ocupam toda a largura, em linhas corridas */
 .sim-novo .head h2,.sim-novo .head .lede{max-width:none}
 .sim-novo .head h2{text-wrap:wrap}
+/* instruções de uso de todos os simuladores: cada linha escrita no Administrador (1., 2., 3. ...) aparece numa linha própria, um passo embaixo do outro */
+[data-view="simuladores"] .band[id] .head .lede{white-space:pre-line}
 /* simuladores novos: botão Salvar simulação e histórico da conta (× à esquerda de cada simulação) */
 .sim-salvar{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-top:18px}
 .sim-salvar .hint{margin:0}
