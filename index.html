@@ -93,11 +93,11 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .rc-out small{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .rc-out b{font-family:var(--mono);font-size:22px;font-weight:400;color:var(--glow);overflow-wrap:anywhere}
 .rc-num{position:relative;display:grid;justify-items:center}
-.rc-out b{cursor:help;justify-self:center;border-radius:6px;padding:0 6px;outline:none}
-.rc-out b:hover,.rc-out b:focus-visible,.rc-out b:focus{background:color-mix(in srgb,var(--glow) 12%,transparent)}
+.rc-num b{cursor:help;justify-self:center;border-radius:6px;padding:0 6px;outline:none}
+.rc-num b:hover,.rc-num b:focus-visible,.rc-num b:focus{background:color-mix(in srgb,var(--glow) 12%,transparent)}
 /* fórmula escondida: aparece ao passar o cursor (ou tocar) no número */
-.rc-out p{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);width:max-content;max-width:min(280px,90vw);z-index:5;margin:0;padding:8px 12px;border:1px solid var(--glow);border-radius:8px;background:var(--panel);color:var(--fg);font-size:13px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.45);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s}
-.rc-out b:hover+p,.rc-out b:focus+p{opacity:1;visibility:visible}
+.rc-num p{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);width:max-content;max-width:min(280px,90vw);z-index:5;margin:0;padding:8px 12px;border:1px solid var(--glow);border-radius:8px;background:var(--panel);color:var(--fg);font-size:13px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.45);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s}
+.rc-num b:hover+p,.rc-num b:focus+p{opacity:1;visibility:visible}
 .rc-out li.rc-venda{grid-column:1/-1;border:2px solid var(--glow)}
 @media (max-width:640px){.rc-out{grid-template-columns:1fr}}
 /* raio x interativo */
@@ -1199,8 +1199,8 @@ body.adm-prev-on{overflow:hidden}
           <li><b>10</b><small>Remuneração do entregador</small></li>
           <li><b>9</b><small>Energia para realizar entregas</small></li>
           <li><b>119</b><small>Unidade de venda</small></li>
-          <li><b>4</b><small>Vendas necessárias para realizar o custeio da operação</small></li>
-          <li><b>476</b><small>Total captado (4 × Unidade de venda)</small></li>
+          <li><b>4</b><small>Vendas necessárias para custeio da operação</small></li>
+          <li><span class="rc-num"><b tabindex="0" aria-describedby="rc-total-f">476</b><p id="rc-total-f" role="tooltip">4 × Unidade de venda</p></span><small>Total captado</small></li>
         </ul>
         <label class="rc-in" for="rc-recursos"><span>Entre com o número de recursos captados</span><input id="rc-recursos" type="text" inputmode="decimal" autocomplete="off" value="476"></label>
         <p class="rc-tit">Distribua os recursos captados em</p>
