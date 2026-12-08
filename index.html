@@ -80,7 +80,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .rc-sim h3{font-size:18px}
 .rc-sim .rc-tit{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
 .rc-ref{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
-.rc-ref li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);display:grid;gap:4px;text-align:center;align-content:start}
+.rc-ref li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);display:grid;gap:4px;text-align:center;align-content:space-between}
 .rc-ref b{font-family:var(--mono);font-size:20px;font-weight:400;color:var(--fg)}
 .rc-ref small{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.5}
 @media (max-width:560px){.rc-ref{grid-template-columns:1fr}}
@@ -1195,12 +1195,12 @@ body.adm-prev-on{overflow:hidden}
       <div class="rc-sim" id="rc-sim">
         <p class="rc-tit">Recursos (valores de referência)</p>
         <ul class="rc-ref">
-          <li><b>100</b><small>Entrega de valor</small></li>
-          <li><b>10</b><small>Remuneração do entregador</small></li>
-          <li><b>9</b><small>Energia para realizar entregas</small></li>
-          <li><b>119</b><small>Unidade de venda</small></li>
-          <li><b>4</b><small>Vendas necessárias para custeio da operação</small></li>
-          <li><span class="rc-num"><b tabindex="0" aria-describedby="rc-total-f">476</b><p id="rc-total-f" role="tooltip">4 × Unidade de venda</p></span><small>Total captado</small></li>
+          <li><small>Entrega de valor</small><b>100</b></li>
+          <li><small>Remuneração do entregador</small><b>10</b></li>
+          <li><small>Energia para realizar entregas</small><b>9</b></li>
+          <li><small>Unidade de venda</small><b>119</b></li>
+          <li><small>Vendas necessárias para custeio da operação</small><b>4</b></li>
+          <li><small>Total captado</small><span class="rc-num"><b tabindex="0" aria-describedby="rc-total-f">476</b><p id="rc-total-f" role="tooltip">4 × Unidade de venda</p></span></li>
         </ul>
         <label class="rc-in" for="rc-recursos"><span>Entre com o número de recursos captados</span><input id="rc-recursos" type="text" inputmode="decimal" autocomplete="off" value="476"></label>
         <p class="rc-tit">Distribua os recursos captados em</p>
