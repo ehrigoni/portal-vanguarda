@@ -275,10 +275,11 @@ section.band#apoiadores > .in{padding-top:48px}
 .sim-novo .head h2,.sim-novo .head .lede{max-width:none}
 .sim-novo .head h2{text-wrap:wrap}
 /* simuladores novos: botão Salvar simulação e histórico da conta (× à esquerda de cada simulação) */
-.sim-salvar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:18px}
+.sim-salvar{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-top:18px}
+.sim-salvar .hint{margin:0}
 .sim-salvar [data-msg]:empty{display:none}
 .sim-salvar [data-msg].bad{color:var(--amber)}
-.sim-salvar .sim-aviso{flex-basis:100%;margin:0;max-width:none}
+.sim-salvar .sim-aviso{max-width:70ch}
 .sim-hist{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
 .sim-hist-tit{margin:0 0 8px;font-family:var(--display);font-size:16px}
 .sim-hist ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
