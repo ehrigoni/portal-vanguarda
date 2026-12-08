@@ -84,10 +84,10 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .rc-ref b{font-family:var(--mono);font-size:20px;font-weight:400;color:var(--fg)}
 .rc-ref small{font-size:13px;color:var(--muted);line-height:1.35}
 @media (max-width:560px){.rc-ref{grid-template-columns:1fr}}
-.rc-in{display:grid;gap:6px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg);text-align:center}
-.rc-in:focus-within{border-color:var(--glow)}
-.rc-in span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.rc-in input{width:100%;min-width:0;background:transparent;border:0;color:var(--glow);font-family:var(--mono);font-size:24px;text-align:center;padding:0;outline:none}
+.rc-in{display:grid;gap:6px;border:2px solid var(--amber);border-radius:10px;padding:14px 16px;background:color-mix(in srgb,var(--amber) 9%,var(--bg));text-align:center}
+.rc-in:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 25%,transparent)}
+.rc-in span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.rc-in input{width:100%;min-width:0;background:transparent;border:0;color:var(--amber);font-family:var(--mono);font-size:24px;text-align:center;padding:0;outline:none}
 .rc-out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
 .rc-out li{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg);display:grid;gap:4px;text-align:center;align-content:start;min-width:0}
 .rc-out small{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -1201,7 +1201,7 @@ body.adm-prev-on{overflow:hidden}
         <label class="rc-in" for="rc-recursos"><span>Entre com o número de recursos captados</span><input id="rc-recursos" type="text" inputmode="decimal" autocomplete="off" value="476"></label>
         <p class="rc-tit">Distribua os recursos captados em</p>
         <ul class="rc-out" aria-live="polite">
-          <li class="rc-venda"><small>Valor de cada venda</small><b id="rc-venda">476</b><p>(Recursos ÷ 4) × 4</p></li>
+          <li class="rc-venda"><small>Valor de cada venda</small><b id="rc-venda">119</b><p>Recursos ÷ 4</p></li>
           <li><small>Valor da entrega</small><b id="rc-entrega">400</b><p>((Valor de cada venda − energia de entrega) ÷ 1,1) × 4</p></li>
           <li><small>Remuneração do entregador</small><b id="rc-remun">40</b><p>(Valor de cada venda − (energia de entrega + valor da entrega)) × 4</p></li>
           <li><small>Energia de entrega</small><b id="rc-energia">36</b><p>Último dígito do valor de cada venda, com os decimais, × 4</p></li>
@@ -3727,7 +3727,7 @@ window.vgMoeda=function(inp){
     var e=v-Math.floor(v/10)*10;
     var en=(v-e)/1.1;
     var rm=v-(e+en);
-    var venda=r2(v*4),energia=r2(e*4),entrega=r2(en*4),remun=r2(rm*4);
+    var venda=r2(v),energia=r2(e*4),entrega=r2(en*4),remun=r2(rm*4);
     document.getElementById('rc-venda').textContent=nf(venda);
     document.getElementById('rc-entrega').textContent=nf(entrega);
     document.getElementById('rc-remun').textContent=nf(remun);
