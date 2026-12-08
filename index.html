@@ -671,7 +671,7 @@ body.adm-prev-on{overflow:hidden}
 .adm-simc .adm-simc-topo label{border-color:color-mix(in srgb,var(--sim-cor) 55%,var(--line));background:color-mix(in srgb,var(--sim-cor) 12%,var(--panel))}
 .adm-simc .adm-simc-topo label span{color:var(--sim-cor)}
 .adm-simc-cab{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
-.adm-simc-cab .adm-sim{flex:1;min-width:0}
+.adm-simc-cab .adm-sim{flex:0 1 auto;min-width:0;margin-left:auto} /* checkbox de visível à direita, ícone de expansão à esquerda */
 .adm-tog{padding:6px 12px;font-size:16px;line-height:1;border-color:var(--sim-cor,var(--glow));color:var(--sim-cor,var(--glow))} /* contorno na cor do simulador: âmbar ou azul */
 .adm-tog:hover,.adm-tog:focus-visible{border-color:var(--sim-cor,var(--glow));background:color-mix(in srgb,var(--sim-cor,var(--glow)) 14%,transparent)}
 .adm-simc-corpo{display:grid;gap:12px}
@@ -3296,8 +3296,9 @@ window.vgMoeda=function(inp){
       var ativos=o.campos.filter(function(x){return !x.excluido;}),excl=o.campos.filter(function(x){return x.excluido;});
       var fech=recolhido[id]!==false;
       return '<div class="adm-simc'+(fech?' fechado':'')+'" data-simc="'+id+'">'+
-        '<div class="adm-simc-cab"><label class="adm-sim"><input type="checkbox" data-f="visivel"'+(o.visivel?' checked':'')+'><span><b>'+esc(o.nome)+'</b> visível no site<small>Desligado, o simulador não aparece para os usuários.</small></span></label>'+
-        '<button type="button" class="btn adm-tog" data-tog="'+id+'" aria-expanded="'+(!fech)+'" title="'+(fech?'Expandir':'Recolher')+' os campos">'+(fech?'▸':'▾')+'</button></div>'+
+        '<div class="adm-simc-cab">'+
+        '<button type="button" class="btn adm-tog" data-tog="'+id+'" aria-expanded="'+(!fech)+'" title="'+(fech?'Expandir':'Recolher')+' os campos">'+(fech?'▸':'▾')+'</button>'+
+        '<label class="adm-sim"><input type="checkbox" data-f="visivel"'+(o.visivel?' checked':'')+'><span><b>'+esc(o.nome)+'</b> visível no site<small>Desligado, o simulador não aparece para os usuários.</small></span></label></div>'+
         '<div class="adm-simc-corpo"'+(fech?' hidden':'')+'>'+
         '<div class="fields adm-simc-topo"><label><span>Nome do simulador</span><input data-f="nome" maxlength="'+LIM.nome+'" value="'+esc(o.nome)+'"></label>'+
         '<div class="adm-esp"><label class="adm-ok"><input type="checkbox" data-f="especial"'+(o.especial?' checked':'')+'><span>Simulador especial<small>Marque para cobrar pelo uso deste simulador.</small></span></label>'+
