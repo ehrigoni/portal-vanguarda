@@ -92,7 +92,12 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .rc-out li{border:1px solid var(--glow);border-radius:10px;padding:14px 16px;background:var(--bg);display:grid;gap:4px;text-align:center;align-content:start;min-width:0}
 .rc-out small{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .rc-out b{font-family:var(--mono);font-size:22px;font-weight:400;color:var(--glow);overflow-wrap:anywhere}
-.rc-out p{font-size:13px;color:var(--muted);margin:0}
+.rc-num{position:relative;display:grid;justify-items:center}
+.rc-out b{cursor:help;justify-self:center;border-radius:6px;padding:0 6px;outline:none}
+.rc-out b:hover,.rc-out b:focus-visible,.rc-out b:focus{background:color-mix(in srgb,var(--glow) 12%,transparent)}
+/* fórmula escondida: aparece ao passar o cursor (ou tocar) no número */
+.rc-out p{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);width:max-content;max-width:min(280px,90vw);z-index:5;margin:0;padding:8px 12px;border:1px solid var(--glow);border-radius:8px;background:var(--panel);color:var(--fg);font-size:13px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.45);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s}
+.rc-out b:hover+p,.rc-out b:focus+p{opacity:1;visibility:visible}
 .rc-out li.rc-venda{grid-column:1/-1;border:2px solid var(--glow)}
 @media (max-width:640px){.rc-out{grid-template-columns:1fr}}
 /* raio x interativo */
@@ -1200,10 +1205,10 @@ body.adm-prev-on{overflow:hidden}
         <label class="rc-in" for="rc-recursos"><span>Entre com o número de recursos captados</span><input id="rc-recursos" type="text" inputmode="decimal" autocomplete="off" value="476"></label>
         <p class="rc-tit">Distribua os recursos captados em</p>
         <ul class="rc-out" aria-live="polite">
-          <li class="rc-venda"><small>Valor de cada venda</small><b id="rc-venda">119</b><p>Recursos ÷ 4</p></li>
-          <li><small>Valor da entrega</small><b id="rc-entrega">400</b><p>((Valor de cada venda − energia de entrega) ÷ 1,1) × 4</p></li>
-          <li><small>Remuneração do entregador</small><b id="rc-remun">40</b><p>(Valor de cada venda − (energia de entrega + valor da entrega)) × 4</p></li>
-          <li><small>Energia de entrega</small><b id="rc-energia">36</b><p>Último dígito do valor de cada venda, com os decimais, × 4</p></li>
+          <li class="rc-venda"><small>Valor de cada venda</small><span class="rc-num"><b id="rc-venda" tabindex="0" aria-describedby="rc-venda-f">119</b><p id="rc-venda-f" role="tooltip">Recursos ÷ 4</p></span></li>
+          <li><small>Valor da entrega</small><span class="rc-num"><b id="rc-entrega" tabindex="0" aria-describedby="rc-entrega-f">400</b><p id="rc-entrega-f" role="tooltip">((Valor de cada venda − energia de entrega) ÷ 1,1) × 4</p></span></li>
+          <li><small>Remuneração do entregador</small><span class="rc-num"><b id="rc-remun" tabindex="0" aria-describedby="rc-remun-f">40</b><p id="rc-remun-f" role="tooltip">(Valor de cada venda − (energia de entrega + valor da entrega)) × 4</p></span></li>
+          <li><small>Energia de entrega</small><span class="rc-num"><b id="rc-energia" tabindex="0" aria-describedby="rc-energia-f">36</b><p id="rc-energia-f" role="tooltip">Último dígito do valor de cada venda, com os decimais, × 4</p></span></li>
         </ul>
       </div>
     </div>
