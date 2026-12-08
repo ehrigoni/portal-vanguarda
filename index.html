@@ -82,7 +82,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .rc-ref{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
 .rc-ref li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);display:grid;gap:4px;text-align:center;align-content:start}
 .rc-ref b{font-family:var(--mono);font-size:20px;font-weight:400;color:var(--fg)}
-.rc-ref small{font-size:13px;color:var(--muted);line-height:1.35}
+.rc-ref small{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.5}
 @media (max-width:560px){.rc-ref{grid-template-columns:1fr}}
 .rc-in{display:grid;gap:6px;border:2px solid var(--amber);border-radius:10px;padding:14px 16px;background:color-mix(in srgb,var(--amber) 9%,var(--bg));text-align:center}
 .rc-in:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 25%,transparent)}
@@ -1200,7 +1200,7 @@ body.adm-prev-on{overflow:hidden}
           <li><b>9</b><small>Energia para realizar entregas</small></li>
           <li><b>119</b><small>Unidade de venda</small></li>
           <li><b>4</b><small>Vendas necessárias para realizar o custeio da operação</small></li>
-          <li><b>476</b><small>Total captado (4 × 119)</small></li>
+          <li><b>476</b><small>Total captado (4 × Unidade de venda)</small></li>
         </ul>
         <label class="rc-in" for="rc-recursos"><span>Entre com o número de recursos captados</span><input id="rc-recursos" type="text" inputmode="decimal" autocomplete="off" value="476"></label>
         <p class="rc-tit">Distribua os recursos captados em</p>
