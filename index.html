@@ -274,6 +274,18 @@ section.band#apoiadores > .in{padding-top:48px}
 /* simuladores novos: descrição e instruções ocupam toda a largura, em linhas corridas */
 .sim-novo .head h2,.sim-novo .head .lede{max-width:none}
 .sim-novo .head h2{text-wrap:wrap}
+/* simuladores novos: botão Salvar simulação e histórico da conta (× à esquerda de cada simulação) */
+.sim-salvar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:18px}
+.sim-salvar [data-msg]:empty{display:none}
+.sim-salvar [data-msg].bad{color:var(--amber)}
+.sim-salvar .sim-aviso{flex-basis:100%;margin:0;max-width:none}
+.sim-hist{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.sim-hist-tit{margin:0 0 8px;font-family:var(--display);font-size:16px}
+.sim-hist ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sim-hist li{display:flex;align-items:flex-start;gap:10px;font-size:14px}
+.sim-hist-x{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--fg);font-size:18px;line-height:1;cursor:pointer}
+.sim-hist-x:hover,.sim-hist-x:focus-visible{border-color:var(--amber);color:var(--amber)}
+.sim-hist-txt small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 /* Vanguardistas e Sobre: textos ocupam toda a largura da tela */
 #como-funciona-vanguardistas .head h2,#sobre .head h2,#sobre .head .lede{max-width:none}
 .guardar{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer;margin:4px 0}
@@ -2905,11 +2917,15 @@ window.vgMoeda=function(inp){
     sec=document.createElement('section');sec.className='band sim-novo';sec.id=id;
     sec.innerHTML='<div class="in"><div class="head"><p class="eyebrow">Simulador · <span class="sim-nome"></span></p><h2></h2><p class="lede"></p></div>'+
       '<div class="pr"><form class="pr-in" onsubmit="return false"><div class="fields two sim-extras" data-extras="'+id+'"></div><p class="hint" data-vazio hidden>Este simulador ainda não tem campos.</p></form>'+
-      '<div class="pr-out" aria-live="polite" data-res></div></div></div>';
+      '<div class="pr-out" aria-live="polite" data-res></div></div>'+
+      '<div class="sim-salvar"><button type="button" class="btn go" data-salvar>Salvar simulação</button><p class="hint" data-msg role="status"></p><p class="hint sim-aviso" data-aviso></p></div>'+
+      '<div class="sim-hist" data-hist hidden><p class="sim-hist-tit">Minhas simulações salvas</p><ul></ul></div></div>';
     /* depois do último simulador (antes do "Gostou?") */
     var ult=null;view.querySelectorAll('section.band[id]').forEach(function(x){if(SIMS.indexOf(x.id)>=0&&SIMS.indexOf(x.id)<SIMS.indexOf(id))ult=x;});
     var ref=ult?ult.nextSibling:null;view.insertBefore(sec,ref);
-    sec.querySelector('form').addEventListener('input',function(e){if(!e.target.readOnly){recalcular();agendarHistorico(id);}});
+    sec.querySelector('form').addEventListener('input',function(e){if(!e.target.readOnly){recalcular();msgSim(id,'');}});
+    sec.querySelector('[data-salvar]').addEventListener('click',function(){salvarSimulacao(id);});
+    atualizarHistorico(id);
     return sec;
   }
   function fmtNum(v){return isFinite(v)?Number(duas(v)).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—';}
@@ -2951,7 +2967,9 @@ window.vgMoeda=function(inp){
       if(i&&i!==document.activeElement){i.value=isFinite(v)?duas(v):0;i.readOnly=true;i.classList.add('sim-auto');var l=i.closest('label');if(l)l.classList.add('sim-auto-l');}
       linhas.push({rot:x.descricao||k,cod:k,v:v,campo:!!c});});
     var res={};linhas.forEach(function(l){if(isFinite(l.v))res[l.cod]=l.v;});
-    ultimaSim[id]={nome:o.nome,entradas:entradas,resultados:res};
+    ultimaSim[id]={nome:o.nome,entradas:entradas,resultados:res,
+      formulas:cm.filter(function(x){return x&&x.formula&&x.resultado;}).map(function(x){return {ordem:x.ordem||0,resultado:String(x.resultado).trim().toLowerCase(),formula:String(x.formula).slice(0,200)};}),
+      rotulos:o.campos.reduce(function(a,c){a[cod(c)]=c.rotulo;return a;},{})};
     /* resultados que já aparecem num campo do simulador não se repetem na coluna da direita;
        se todos estão nos campos, a coluna some e os campos ocupam a largura toda */
     var soCampos=linhas.length&&linhas.every(function(l){return l.campo;});
@@ -2960,19 +2978,56 @@ window.vgMoeda=function(inp){
     box.innerHTML=linhas.length?linhas.map(function(l){return '<div class="out-row"><small>'+esc(l.cod)+'</small><b class="mono">'+esc(fmtNum(l.v))+'</b><p>'+esc(l.rot)+'</p></div>';}).join(''):
       '<div class="out-row"><small>Resultados</small><p>'+(admin()?'Escreva o passo a passo no Administrador e clique em Salvar: o Claude gera os cálculos e os resultados aparecem aqui.':'Em breve.')+'</p></div>';
   }
-  /* histórico das simulações (supabase/simulacoes-2026-12.sql): depois que a pessoa para de digitar,
-     a simulação é gravada com todas as casas. Logado: no histórico da própria conta. Sem conta: na base geral
-     do portal, sem nenhum dado pessoal. Só grava com algum valor digitado maior que zero e se mudou desde a última. */
-  var ultimaSim={},gravada={},esperaSim={};
-  function agendarHistorico(id){clearTimeout(esperaSim[id]);esperaSim[id]=setTimeout(function(){gravarHistorico(id);},1500);}
-  function gravarHistorico(id){
-    var s=ultimaSim[id];if(!sb||!s)return;
+  /* histórico das simulações (supabase/simulacoes-2026-12.sql). Só grava quando a pessoa clica em "Salvar simulação".
+     Grava tudo: simulador, entradas e resultados com todas as casas, fórmulas usadas, data e hora (no banco) e a conta.
+     Logado: no histórico da própria conta, que só a pessoa vê e pode excluir (botão × à esquerda de cada linha).
+     Sem conta: na base geral do portal, anônima (sem nenhum dado pessoal), que ninguém lê pelo site e o banco apaga após 24 meses. */
+  var ultimaSim={},usuarioSim=null;
+  var AVISO_CONTA='A simulação fica no histórico da sua conta, com data e hora, até você excluir (botão × ao lado de cada uma). Só você vê. Se excluir a conta, o histórico sai junto.',
+      AVISO_ANON='Sem conta, a simulação é guardada de forma anônima na base geral do portal: só os valores, a data e a hora, sem nenhum dado pessoal, para melhorar os simuladores. Ninguém vê as simulações de outra pessoa e o portal apaga esses registros depois de 24 meses. Como não fica ligada a você, não dá para excluir depois. Para ter um histórico que você pode excluir, entre na sua conta.';
+  function msgSim(id,t,ruim){var sec=$(id),m=sec&&sec.querySelector('[data-msg]');if(!m)return;m.textContent=t;m.classList.toggle('bad',!!ruim);}
+  function dataHora(v){var d=new Date(v);return isNaN(d)?'':d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+  function salvarSimulacao(id){
+    var s=ultimaSim[id],sec=$(id),b=sec&&sec.querySelector('[data-salvar]');if(!s||!b)return;
+    if(!sb){msgSim(id,'Não foi possível salvar agora. Tente de novo mais tarde.',true);return;}
     var vals=Object.keys(s.entradas).map(function(k){return s.entradas[k];});
-    if(!vals.some(function(v){return isFinite(v)&&v>0;})||vals.some(function(v){return !isFinite(v)||v<0;}))return;
-    var chave=JSON.stringify(s.entradas);if(gravada[id]===chave)return;gravada[id]=chave;
-    sb.auth.getSession().then(function(r){var u=r&&r.data&&r.data.session&&r.data.session.user;
-      return sb.from('simulacoes').insert({user_id:u?u.id:null,simulador:id,nome:String(s.nome||'').slice(0,60),entradas:s.entradas,resultados:s.resultados});
-    }).then(function(r){if(r&&r.error)gravada[id]=null;},function(){gravada[id]=null;});
+    if(!vals.some(function(v){return isFinite(v)&&v>0;})||vals.some(function(v){return !isFinite(v)||v<0;})){msgSim(id,'Digite as vendas, um valor maior que zero, antes de salvar.',true);return;}
+    b.disabled=true;msgSim(id,'Salvando...');
+    var reg={user_id:usuarioSim?usuarioSim.id:null,simulador:id,nome:String(s.nome||'').slice(0,60),entradas:s.entradas,resultados:s.resultados,formulas:s.formulas};
+    var q=sb.from('simulacoes').insert(reg);
+    if(usuarioSim)q=q.select('id,criado_em,entradas,resultados'); /* sem conta não há leitura: o registro é anônimo */
+    q.then(function(r){b.disabled=false;
+      if(r.error){msgSim(id,'Não foi possível salvar a simulação. Tente de novo.',true);return;}
+      msgSim(id,usuarioSim?'Simulação salva no seu histórico.':'Simulação salva de forma anônima na base geral do portal.');
+      if(usuarioSim)atualizarHistorico(id);
+    },function(){b.disabled=false;msgSim(id,'Não foi possível salvar a simulação. Tente de novo.',true);});
+  }
+  function linhaHist(id,x,rot){
+    var li=document.createElement('li'),bx=document.createElement('button'),tx=document.createElement('div');
+    bx.type='button';bx.className='sim-hist-x';bx.textContent='×';bx.setAttribute('aria-label','Excluir a simulação de '+dataHora(x.criado_em));
+    bx.addEventListener('click',function(){bx.disabled=true;
+      sb.from('simulacoes').delete().eq('id',x.id).then(function(r){if(r.error){bx.disabled=false;msgSim(id,'Não foi possível excluir. Tente de novo.',true);return;}
+        var ul=li.parentNode;li.remove();msgSim(id,'Simulação excluída.');if(ul&&!ul.children.length)ul.closest('[data-hist]').hidden=true;},function(){bx.disabled=false;});});
+    var e=x.entradas||{},r=x.resultados||{};
+    var ent=Object.keys(e).map(function(k){return (rot[k]||k)+' '+fmtNum(e[k]);}).join(' · ');
+    var res=Object.keys(r).filter(function(k){return !(k in e);}).map(function(k){return (rot[k]||k)+' '+fmtNum(r[k]);}).join(' · ');
+    tx.className='sim-hist-txt';tx.innerHTML='<b>'+esc(dataHora(x.criado_em))+'</b> · '+esc(ent)+(res?'<small>'+esc(res)+'</small>':'');
+    li.appendChild(bx);li.appendChild(tx);return li;
+  }
+  function atualizarHistorico(id){
+    var sec=$(id);if(!sec)return;var box=sec.querySelector('[data-hist]'),av=sec.querySelector('[data-aviso]');if(!box)return;
+    if(av)av.textContent=usuarioSim?AVISO_CONTA:AVISO_ANON;
+    if(!sb||!usuarioSim){box.hidden=true;box.querySelector('ul').innerHTML='';return;}
+    var rot=cfgDe(id).campos.reduce(function(a,c){a[cod(c)]=c.rotulo;return a;},{});
+    sb.from('simulacoes').select('id,criado_em,entradas,resultados').eq('simulador',id).eq('user_id',usuarioSim.id).order('criado_em',{ascending:false}).limit(50).then(function(r){
+      var ul=box.querySelector('ul');ul.innerHTML='';
+      (r.data||[]).forEach(function(x){ul.appendChild(linhaHist(id,x,rot));});
+      box.hidden=!ul.children.length;
+    },function(){box.hidden=true;});
+  }
+  if(sb&&sb.auth){
+    sb.auth.getSession().then(function(r){usuarioSim=r&&r.data&&r.data.session&&r.data.session.user||null;SIMS.forEach(function(id){if(ehNovo(id))atualizarHistorico(id);});});
+    sb.auth.onAuthStateChange(function(ev,sess){var u=sess&&sess.user||null;if((u&&u.id)===(usuarioSim&&usuarioSim.id))return;usuarioSim=u;SIMS.forEach(function(id){if(ehNovo(id))atualizarHistorico(id);});});
   }
   function recalcular(){SIMS.forEach(aplicarFormulas);SIMS.forEach(function(id){if(ehNovo(id))resultadosNovo(id);});if(typeof window.vgSimRecalc==='function')window.vgSimRecalc();}
   ['calc','custos'].forEach(function(f){var form=$(f);if(form)form.addEventListener('input',function(e){if(!e.target.readOnly)recalcular();});});
