@@ -2924,7 +2924,7 @@ window.vgMoeda=function(inp){
     sec.innerHTML='<div class="in"><div class="head"><p class="eyebrow">Simulador · <span class="sim-nome"></span></p><h2></h2><p class="lede"></p></div>'+
       '<div class="pr"><form class="pr-in" onsubmit="return false"><div class="fields two sim-extras" data-extras="'+id+'"></div><p class="hint" data-vazio hidden>Este simulador ainda não tem campos.</p></form>'+
       '<div class="pr-out" aria-live="polite" data-res></div></div>'+
-      '<div class="sim-salvar"><button type="button" class="btn go" data-salvar>Salvar simulação</button><p class="hint" data-msg role="status"></p><p class="hint sim-aviso" data-aviso></p></div>'+
+      '<div class="sim-salvar"><button type="button" class="btn go" data-salvar hidden>Salvar simulação</button><a class="btn go" href="#cadastro" data-cadastre hidden>Cadastre-se para salvar</a><p class="hint" data-msg role="status"></p><p class="hint sim-aviso" data-aviso></p></div>'+
       '<div class="sim-hist" data-hist hidden><p class="sim-hist-tit">Minhas simulações salvas</p><ul></ul></div></div>';
     /* depois do último simulador (antes do "Gostou?") */
     var ult=null;view.querySelectorAll('section.band[id]').forEach(function(x){if(SIMS.indexOf(x.id)>=0&&SIMS.indexOf(x.id)<SIMS.indexOf(id))ult=x;});
@@ -2964,13 +2964,15 @@ window.vgMoeda=function(inp){
     var porCod={};o.campos.forEach(function(c){porCod[cod(c)]=c;});
     var saidas={};cm.forEach(function(x){if(x&&x.formula&&x.resultado)saidas[String(x.resultado).trim().toLowerCase()]=1;});
     var entradas={};o.campos.forEach(function(c){var k=cod(c);if(!saidas[k]&&!c.excluido)entradas[k]=val[k];});
+    /* com as vendas (as entradas) em zero ou vazias, a conta não acontece: os campos calculados ficam em branco */
+    var semConta=!Object.keys(entradas).some(function(k){return entradas[k]>0;});
     cm.forEach(function(x){if(!x||!x.formula||!x.resultado)return;var k=String(x.resultado).trim().toLowerCase(),v;
-      try{v=analisar(x.formula).calc(val);}catch(e){v=NaN;}
+      if(semConta)v=NaN;else try{v=analisar(x.formula).calc(val);}catch(e){v=NaN;}
       /* sem arredondar: o próximo passo usa o valor com todas as casas */
       if(/^[a-z_][a-z0-9_]*$/.test(k))val[k]=isFinite(v)?v:0;
       /* o resultado tem o código de um campo do simulador: o campo é preenchido na hora e fica como automático */
       var c=porCod[k],i=c&&inputDe(id,c.id);
-      if(i&&i!==document.activeElement){i.value=isFinite(v)?duas(v):0;i.readOnly=true;i.classList.add('sim-auto');var l=i.closest('label');if(l)l.classList.add('sim-auto-l');}
+      if(i&&i!==document.activeElement){i.value=semConta?'':isFinite(v)?duas(v):0;i.readOnly=true;i.tabIndex=-1;i.classList.add('sim-auto');var l=i.closest('label');if(l)l.classList.add('sim-auto-l');}
       linhas.push({rot:x.descricao||k,cod:k,v:v,campo:!!c});});
     var res={};linhas.forEach(function(l){if(isFinite(l.v))res[l.cod]=l.v;});
     ultimaSim[id]={nome:o.nome,entradas:entradas,resultados:res,
@@ -2986,26 +2988,23 @@ window.vgMoeda=function(inp){
   }
   /* histórico das simulações (supabase/simulacoes-2026-12.sql). Só grava quando a pessoa clica em "Salvar simulação".
      Grava tudo: simulador, entradas e resultados com todas as casas, fórmulas usadas, data e hora (no banco) e a conta.
-     Logado: no histórico da própria conta, que só a pessoa vê e pode excluir (botão × à esquerda de cada linha).
-     Sem conta: na base geral do portal, anônima (sem nenhum dado pessoal), que ninguém lê pelo site e o banco apaga após 24 meses. */
+     Só para quem tem conta: fica no histórico da própria conta, que só a pessoa vê; o × à esquerda apaga só aquela simulação.
+     Sem conta, o botão vira "Cadastre-se para salvar" e nada é gravado. */
   var ultimaSim={},usuarioSim=null;
   var AVISO_CONTA='A simulação fica no histórico da sua conta, com data e hora, até você excluir (botão × ao lado de cada uma). Só você vê. Se excluir a conta, o histórico sai junto.',
-      AVISO_ANON='Sem conta, a simulação é guardada de forma anônima na base geral do portal: só os valores, a data e a hora, sem nenhum dado pessoal, para melhorar os simuladores. Ninguém vê as simulações de outra pessoa e o portal apaga esses registros depois de 24 meses. Como não fica ligada a você, não dá para excluir depois. Para ter um histórico que você pode excluir, entre na sua conta.';
+      AVISO_ANON='Salvar o histórico de simulações é só para quem tem conta. Sem conta, nada é guardado: o simulador calcula aqui na tela e pronto. Já tem conta? Entre para salvar.';
   function msgSim(id,t,ruim){var sec=$(id),m=sec&&sec.querySelector('[data-msg]');if(!m)return;m.textContent=t;m.classList.toggle('bad',!!ruim);}
   function dataHora(v){var d=new Date(v);return isNaN(d)?'':d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
   function salvarSimulacao(id){
     var s=ultimaSim[id],sec=$(id),b=sec&&sec.querySelector('[data-salvar]');if(!s||!b)return;
-    if(!sb){msgSim(id,'Não foi possível salvar agora. Tente de novo mais tarde.',true);return;}
+    if(!sb||!usuarioSim){msgSim(id,'Entre na sua conta ou cadastre-se para salvar simulações.',true);return;}
     var vals=Object.keys(s.entradas).map(function(k){return s.entradas[k];});
     if(!vals.some(function(v){return isFinite(v)&&v>0;})||vals.some(function(v){return !isFinite(v)||v<0;})){msgSim(id,'Digite as vendas, um valor maior que zero, antes de salvar.',true);return;}
     b.disabled=true;msgSim(id,'Salvando...');
-    var reg={user_id:usuarioSim?usuarioSim.id:null,simulador:id,nome:String(s.nome||'').slice(0,60),entradas:s.entradas,resultados:s.resultados,formulas:s.formulas};
-    var q=sb.from('simulacoes').insert(reg);
-    if(usuarioSim)q=q.select('id,criado_em,entradas,resultados'); /* sem conta não há leitura: o registro é anônimo */
-    q.then(function(r){b.disabled=false;
+    var reg={user_id:usuarioSim.id,simulador:id,nome:String(s.nome||'').slice(0,60),entradas:s.entradas,resultados:s.resultados,formulas:s.formulas};
+    sb.from('simulacoes').insert(reg).select('id,criado_em,entradas,resultados').then(function(r){b.disabled=false;
       if(r.error){msgSim(id,'Não foi possível salvar a simulação. Tente de novo.',true);return;}
-      msgSim(id,usuarioSim?'Simulação salva no seu histórico.':'Simulação salva de forma anônima na base geral do portal.');
-      if(usuarioSim)atualizarHistorico(id);
+      msgSim(id,'Simulação salva no seu histórico.');atualizarHistorico(id);
     },function(){b.disabled=false;msgSim(id,'Não foi possível salvar a simulação. Tente de novo.',true);});
   }
   function linhaHist(id,x,rot){
@@ -3023,6 +3022,7 @@ window.vgMoeda=function(inp){
   function atualizarHistorico(id){
     var sec=$(id);if(!sec)return;var box=sec.querySelector('[data-hist]'),av=sec.querySelector('[data-aviso]');if(!box)return;
     if(av)av.textContent=usuarioSim?AVISO_CONTA:AVISO_ANON;
+    var bs=sec.querySelector('[data-salvar]'),bc=sec.querySelector('[data-cadastre]');if(bs)bs.hidden=!usuarioSim;if(bc)bc.hidden=!!usuarioSim;
     if(!sb||!usuarioSim){box.hidden=true;box.querySelector('ul').innerHTML='';return;}
     var rot=cfgDe(id).campos.reduce(function(a,c){a[cod(c)]=c.rotulo;return a;},{});
     sb.from('simulacoes').select('id,criado_em,entradas,resultados').eq('simulador',id).eq('user_id',usuarioSim.id).order('criado_em',{ascending:false}).limit(50).then(function(r){
