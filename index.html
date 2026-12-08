@@ -1201,10 +1201,10 @@ body.adm-prev-on{overflow:hidden}
         <label class="rc-in" for="rc-recursos"><span>Entre com o número de recursos captados</span><input id="rc-recursos" type="text" inputmode="decimal" autocomplete="off" value="476"></label>
         <p class="rc-tit">Distribua os recursos captados em</p>
         <ul class="rc-out" aria-live="polite">
-          <li class="rc-venda"><small>Valor de cada venda</small><b id="rc-venda">119</b><p>Recursos ÷ 4</p></li>
-          <li><small>Valor da entrega</small><b id="rc-entrega">100</b><p>(Valor de cada venda − energia de entrega) ÷ 1,1</p></li>
-          <li><small>Remuneração do entregador</small><b id="rc-remun">10</b><p>Valor de cada venda − (energia de entrega + valor da entrega)</p></li>
-          <li><small>Energia de entrega</small><b id="rc-energia">9</b><p>Último dígito do valor de cada venda, com os decimais</p></li>
+          <li class="rc-venda"><small>Valor de cada venda</small><b id="rc-venda">476</b><p>(Recursos ÷ 4) × 4</p></li>
+          <li><small>Valor da entrega</small><b id="rc-entrega">400</b><p>((Valor de cada venda − energia de entrega) ÷ 1,1) × 4</p></li>
+          <li><small>Remuneração do entregador</small><b id="rc-remun">40</b><p>(Valor de cada venda − (energia de entrega + valor da entrega)) × 4</p></li>
+          <li><small>Energia de entrega</small><b id="rc-energia">36</b><p>Último dígito do valor de cada venda, com os decimais, × 4</p></li>
         </ul>
       </div>
     </div>
@@ -3722,10 +3722,12 @@ window.vgMoeda=function(inp){
   var r2=function(v){return Math.round(v*100)/100;};
   function calc(){
     var rec=ler(inp.value);
-    var venda=r2(rec/4);
-    var energia=r2(venda-Math.floor(venda/10)*10);
-    var entrega=r2((venda-energia)/1.1);
-    var remun=r2(venda-(energia+entrega));
+    /* calcula por venda e multiplica por 4 no fim */
+    var v=rec/4;
+    var e=v-Math.floor(v/10)*10;
+    var en=(v-e)/1.1;
+    var rm=v-(e+en);
+    var venda=r2(v*4),energia=r2(e*4),entrega=r2(en*4),remun=r2(rm*4);
     document.getElementById('rc-venda').textContent=nf(venda);
     document.getElementById('rc-entrega').textContent=nf(entrega);
     document.getElementById('rc-remun').textContent=nf(remun);
