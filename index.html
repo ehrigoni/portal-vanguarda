@@ -1202,8 +1202,8 @@ body.adm-prev-on{overflow:hidden}
         <p class="rc-tit">Distribua os recursos captados em</p>
         <ul class="rc-out" aria-live="polite">
           <li class="rc-venda"><small>Valor de cada venda</small><b id="rc-venda">119</b><p>Recursos ÷ 4</p></li>
-          <li><small>Valor da entrega</small><b id="rc-entrega">98,10</b><p>Valor de cada venda − (remuneração do entregador + energia de entrega)</p></li>
-          <li><small>Remuneração do entregador</small><b id="rc-remun">11,90</b><p>(Valor de cada venda × 1,1) − valor de cada venda</p></li>
+          <li><small>Valor da entrega</small><b id="rc-entrega">100</b><p>(Valor de cada venda − energia de entrega) ÷ 1,1</p></li>
+          <li><small>Remuneração do entregador</small><b id="rc-remun">10</b><p>Valor de cada venda − (energia de entrega + valor da entrega)</p></li>
           <li><small>Energia de entrega</small><b id="rc-energia">9</b><p>Último dígito do valor de cada venda, com os decimais</p></li>
         </ul>
       </div>
@@ -3723,9 +3723,9 @@ window.vgMoeda=function(inp){
   function calc(){
     var rec=ler(inp.value);
     var venda=r2(rec/4);
-    var remun=r2(venda*1.1-venda);
     var energia=r2(venda-Math.floor(venda/10)*10);
-    var entrega=r2(venda-(remun+energia));
+    var entrega=r2((venda-energia)/1.1);
+    var remun=r2(venda-(energia+entrega));
     document.getElementById('rc-venda').textContent=nf(venda);
     document.getElementById('rc-entrega').textContent=nf(entrega);
     document.getElementById('rc-remun').textContent=nf(remun);
