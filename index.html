@@ -105,6 +105,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .rc-ref-in{width:100%;min-width:0;box-sizing:border-box;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--fg);font-family:var(--mono);font-size:20px;text-align:center;padding:4px 8px;outline:none}
 .rc-ref-in:hover{border-color:var(--muted)}
 .rc-ref-in:focus{border-color:var(--glow)}
+.rc-in[hidden],.rc-out li[hidden]{display:none}
 .rc-out li.rc-venda{grid-column:1/-1;border:2px solid var(--glow)}
 @media (max-width:640px){.rc-out{grid-template-columns:1fr}}
 /* raio x interativo */
@@ -1209,10 +1210,10 @@ body.adm-prev-on{overflow:hidden}
           <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-vendas-f">Vendas para custeio da operação</small><p id="rc-ref-vendas-f" role="tooltip">Valor de referência: 4</p></span><input id="rc-ref-vendas" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="4" aria-label="Vendas para custeio da operação"></li>
           <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-total-f">Total captado</small><p id="rc-total-f" role="tooltip">Vendas para custeio da operação × Unidade de venda</p></span><b id="rc-total" aria-live="polite">476</b></li>
         </ul>
-        <label class="rc-in" for="rc-recursos"><span>Entre com o número de recursos captados</span><input id="rc-recursos" type="text" inputmode="text" autocomplete="off" value="476" aria-describedby="rc-expr"><small id="rc-expr" class="rc-expr" aria-live="polite"></small></label>
+        <label class="rc-in" for="rc-recursos" hidden><span>Entre com o número de recursos captados</span><input id="rc-recursos" type="text" inputmode="text" autocomplete="off" value="476" aria-describedby="rc-expr"><small id="rc-expr" class="rc-expr" aria-live="polite"></small></label>
         <p class="rc-tit">Distribua os recursos captados em</p>
         <ul class="rc-out" aria-live="polite">
-          <li class="rc-venda"><small>Valor de cada venda</small><span class="rc-num"><b id="rc-venda" tabindex="0" aria-describedby="rc-venda-f">119</b><p id="rc-venda-f" role="tooltip">Recursos ÷ 4</p></span></li>
+          <li class="rc-venda" hidden><small>Valor de cada venda</small><span class="rc-num"><b id="rc-venda" tabindex="0" aria-describedby="rc-venda-f">119</b><p id="rc-venda-f" role="tooltip">Recursos ÷ 4</p></span></li>
           <li><small>Valor da entrega</small><span class="rc-num"><b id="rc-entrega" tabindex="0" aria-describedby="rc-entrega-f">400</b><p id="rc-entrega-f" role="tooltip">((Valor de cada venda − energia de entrega) ÷ 1,1) × 4</p></span></li>
           <li><small>Remuneração do entregador</small><span class="rc-num"><b id="rc-remun" tabindex="0" aria-describedby="rc-remun-f">40</b><p id="rc-remun-f" role="tooltip">(Valor de cada venda − (energia de entrega + valor da entrega)) × 4</p></span></li>
           <li><small>Energia de entrega</small><span class="rc-num"><b id="rc-energia" tabindex="0" aria-describedby="rc-energia-f">36</b><p id="rc-energia-f" role="tooltip">Último dígito do valor de cada venda, com os decimais, × 4</p></span></li>
@@ -3774,7 +3775,10 @@ window.vgMoeda=function(inp){
     /* Unidade de venda = entrega de valor + remuneração do entregador + energia para realizar entregas */
     var unidade=r2(val('rc-ref-entrega')+val('rc-ref-remun')+val('rc-ref-energia'));
     document.getElementById('rc-ref-unidade').textContent=nf(unidade);
-    document.getElementById('rc-total').textContent=nf(r2(val('rc-ref-vendas')*unidade));
+    var tot=r2(val('rc-ref-vendas')*unidade);
+    document.getElementById('rc-total').textContent=nf(tot);
+    /* o campo de recursos fica oculto: os resultados usam o Total captado */
+    inp.value=String(tot);calc();
   }
   ['rc-ref-entrega','rc-ref-remun','rc-ref-energia','rc-ref-vendas'].forEach(function(id){document.getElementById(id).addEventListener('input',total);});total();
 })();
