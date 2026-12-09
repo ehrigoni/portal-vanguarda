@@ -99,7 +99,12 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .rc-num b:hover,.rc-num b:focus-visible,.rc-num b:focus{background:color-mix(in srgb,var(--glow) 12%,transparent)}
 /* fórmula escondida: aparece ao passar o cursor (ou tocar) no número */
 .rc-num p{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);width:max-content;max-width:min(280px,90vw);z-index:5;margin:0;padding:8px 12px;border:1px solid var(--glow);border-radius:8px;background:var(--panel);color:var(--fg);font-size:13px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.45);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s}
-.rc-num b:hover+p,.rc-num b:focus+p{opacity:1;visibility:visible}
+.rc-num b:hover+p,.rc-num b:focus+p,.rc-num small:hover+p,.rc-num small:focus+p{opacity:1;visibility:visible}
+.rc-ref .rc-num small{cursor:help;border-radius:6px;padding:2px 6px;outline:none}
+.rc-ref .rc-num small:hover,.rc-ref .rc-num small:focus{background:color-mix(in srgb,var(--glow) 12%,transparent);color:var(--fg)}
+.rc-ref-in{width:100%;min-width:0;box-sizing:border-box;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--fg);font-family:var(--mono);font-size:20px;text-align:center;padding:4px 8px;outline:none}
+.rc-ref-in:hover{border-color:var(--muted)}
+.rc-ref-in:focus{border-color:var(--glow)}
 .rc-out li.rc-venda{grid-column:1/-1;border:2px solid var(--glow)}
 @media (max-width:640px){.rc-out{grid-template-columns:1fr}}
 /* raio x interativo */
@@ -1197,12 +1202,12 @@ body.adm-prev-on{overflow:hidden}
       <div class="rc-sim" id="rc-sim">
         <p class="rc-tit">Recursos (valores de referência)</p>
         <ul class="rc-ref">
-          <li><small>Entrega de valor</small><b>100</b></li>
-          <li><small>Remuneração do entregador</small><b>10</b></li>
-          <li><small>Energia para realizar entregas</small><b>9</b></li>
-          <li><small>Unidade de venda</small><b>119</b></li>
-          <li><small>Vendas para custeio da operação</small><b>4</b></li>
-          <li><small>Total captado</small><span class="rc-num"><b tabindex="0" aria-describedby="rc-total-f">476</b><p id="rc-total-f" role="tooltip">4 × Unidade de venda</p></span></li>
+          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-entrega-f">Entrega de valor</small><p id="rc-ref-entrega-f" role="tooltip">Valor de referência: 100</p></span><input id="rc-ref-entrega" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="100" aria-label="Entrega de valor"></li>
+          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-remun-f">Remuneração do entregador</small><p id="rc-ref-remun-f" role="tooltip">Valor de referência: 10</p></span><input id="rc-ref-remun" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="10" aria-label="Remuneração do entregador"></li>
+          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-energia-f">Energia para realizar entregas</small><p id="rc-ref-energia-f" role="tooltip">Valor de referência: 9</p></span><input id="rc-ref-energia" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="9" aria-label="Energia para realizar entregas"></li>
+          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-unidade-f">Unidade de venda</small><p id="rc-ref-unidade-f" role="tooltip">Valor de referência: 119</p></span><input id="rc-ref-unidade" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="119" aria-label="Unidade de venda"></li>
+          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-vendas-f">Vendas para custeio da operação</small><p id="rc-ref-vendas-f" role="tooltip">Valor de referência: 4</p></span><input id="rc-ref-vendas" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="4" aria-label="Vendas para custeio da operação"></li>
+          <li><small>Total captado</small><span class="rc-num"><b id="rc-total" tabindex="0" aria-describedby="rc-total-f">476</b><p id="rc-total-f" role="tooltip">Vendas para custeio da operação × Unidade de venda</p></span></li>
         </ul>
         <label class="rc-in" for="rc-recursos"><span>Entre com o número de recursos captados</span><input id="rc-recursos" type="text" inputmode="text" autocomplete="off" value="476" aria-describedby="rc-expr"><small id="rc-expr" class="rc-expr" aria-live="polite"></small></label>
         <p class="rc-tit">Distribua os recursos captados em</p>
@@ -3763,6 +3768,12 @@ window.vgMoeda=function(inp){
     document.getElementById('rc-energia').textContent=nf(energia);
   }
   inp.addEventListener('input',calc);calc();
+  /* painel de referência: números editáveis; Total captado = vendas para custeio × unidade de venda */
+  function total(){
+    var val=function(id){try{return avaliar(document.getElementById(id).value);}catch(_){return 0;}};
+    document.getElementById('rc-total').textContent=nf(r2(val('rc-ref-vendas')*val('rc-ref-unidade')));
+  }
+  ['rc-ref-unidade','rc-ref-vendas'].forEach(function(id){document.getElementById(id).addEventListener('input',total);});total();
 })();
 </script>
 </body>
