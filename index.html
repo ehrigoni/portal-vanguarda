@@ -107,9 +107,9 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .rc-expr{font-family:var(--mono);font-size:13px;color:var(--amber);min-height:1em}
 .rc-expr.rc-erro{color:#ff8a80}
 .rc-out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
-.rc-out li{border:1px solid var(--glow);border-radius:10px;padding:14px 16px;background:var(--bg);display:grid;gap:4px;text-align:center;grid-template-rows:1fr auto;align-items:center;min-width:0}
+.rc-out li{border:1px solid var(--glow);border-radius:10px;padding:8px 12px;background:var(--bg);display:grid;gap:4px;text-align:center;grid-template-rows:1fr auto;align-items:center;min-width:0}
 .rc-out small{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.rc-out b{font-family:var(--mono);font-size:22px;font-weight:400;color:var(--glow);overflow-wrap:anywhere}
+.rc-out b{font-family:var(--mono);font-size:22px;font-weight:400;color:var(--glow);overflow-wrap:anywhere;line-height:1.25}
 .rc-num{position:relative;display:grid;justify-items:center}
 .rc-num b{cursor:help;justify-self:center;border-radius:6px;padding:0 6px;outline:none}
 .rc-num b:hover,.rc-num b:focus-visible,.rc-num b:focus{background:color-mix(in srgb,var(--glow) 12%,transparent)}
@@ -123,6 +123,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .rc-ref-in:focus{border-color:var(--glow)}
 /* Unidade de venda e Total captado em azul, como os resultados */
 .rc-ref li.rc-azul{border-color:var(--glow)}
+.rc-ref li.rc-azul small{color:var(--fg);font-weight:700}
 .rc-ref li.rc-azul b{color:var(--glow);display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:4px 8px;line-height:normal}
 .rc-in[hidden],.rc-out li[hidden]{display:none}
 .rc-out li.rc-venda{grid-column:1/-1;border:2px solid var(--glow)}
@@ -1217,8 +1218,8 @@ body.adm-prev-on{overflow:hidden}
       <p class="eyebrow">Conteúdo · Pilar Recursos</p>
       <h2 class="rc-h2"><a href="#figura-1" title="Ver a figura 1: os quatro pilares">Mini simulador: captação de recursos</a></h2>
       <ol class="lede rc-passos">
-        <li><span>1.</span> Determine a <strong>unidade de vendas</strong> somando a entrega de valor, a remuneração do entregador e soma da energia de entrega.</li>
-        <li><span>2.</span> Determine o <strong>total captado</strong> multiplicando a unidade de vendas pela quantidade de vendas.</li>
+        <li><span>1.</span> Determine a <strong>unidade de venda</strong> somando a entrega de valor, a remuneração do entregador e soma da energia de entrega.</li>
+        <li><span>2.</span> Determine o <strong>total captado</strong> multiplicando a unidade de venda pela quantidade de vendas.</li>
       </ol>
     </div>
     <div class="ct-corpo">
