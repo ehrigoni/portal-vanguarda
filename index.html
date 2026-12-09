@@ -1236,8 +1236,8 @@ body.adm-prev-on{overflow:hidden}
           <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-remun-f">Remuneração do entregador</small><p id="rc-ref-remun-f" role="tooltip">Valor de referência: 10</p></span><input id="rc-ref-remun" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="10" aria-label="Remuneração do entregador"></li>
           <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-energia-f">Energia para realizar entregas</small><p id="rc-ref-energia-f" role="tooltip">Valor de referência: 9</p></span><input id="rc-ref-energia" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="9" aria-label="Energia para realizar entregas"></li>
           <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-unidade-f">Unidade de venda</small><p id="rc-ref-unidade-f" role="tooltip">Entrega de valor + Remuneração do entregador + Energia para realizar entregas<br>Valor de referência: 119</p></span><b id="rc-ref-unidade" aria-live="polite">119</b></li>
-          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-vendas-f">Vendas para custeio da operação</small><p id="rc-ref-vendas-f" role="tooltip">Valor de referência: 4</p></span><input id="rc-ref-vendas" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="4" aria-label="Vendas para custeio da operação"></li>
-          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="rc-total-f">Total captado</small><p id="rc-total-f" role="tooltip">Vendas para custeio da operação × Unidade de venda</p></span><b id="rc-total" aria-live="polite">476</b></li>
+          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-vendas-f">Quantidade de vendas</small><p id="rc-ref-vendas-f" role="tooltip">Valor de referência: 4</p></span><input id="rc-ref-vendas" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="4" aria-label="Quantidade de vendas"></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="rc-total-f">Total captado</small><p id="rc-total-f" role="tooltip">Unidade de venda × Quantidade de vendas</p></span><b id="rc-total" aria-live="polite">476</b></li>
         </ul>
         <label class="rc-in" for="rc-recursos" hidden><span>Entre com o número de recursos captados</span><input id="rc-recursos" type="text" inputmode="text" autocomplete="off" value="476" aria-describedby="rc-expr"><small id="rc-expr" class="rc-expr" aria-live="polite"></small></label>
         <p class="rc-tit">Distribuição dos recursos captados</p>
@@ -3798,13 +3798,13 @@ window.vgMoeda=function(inp){
     document.getElementById('rc-energia').textContent=nf(energia);
   }
   inp.addEventListener('input',calc);calc();
-  /* painel de referência: números editáveis; Total captado = vendas para custeio × unidade de venda */
+  /* painel de referência: números editáveis; Total captado = unidade de venda × quantidade de vendas */
   function total(){
     var val=function(id){try{return avaliar(document.getElementById(id).value);}catch(_){return 0;}};
     /* Unidade de venda = entrega de valor + remuneração do entregador + energia para realizar entregas */
     var unidade=r2(val('rc-ref-entrega')+val('rc-ref-remun')+val('rc-ref-energia'));
     document.getElementById('rc-ref-unidade').textContent=nf(unidade);
-    var tot=r2(val('rc-ref-vendas')*unidade);
+    var tot=r2(unidade*val('rc-ref-vendas'));
     document.getElementById('rc-total').textContent=nf(tot);
     /* o campo de recursos fica oculto: os resultados usam o Total captado */
     inp.value=String(tot);calc();
