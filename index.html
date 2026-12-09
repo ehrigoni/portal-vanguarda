@@ -80,7 +80,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .rc-sim h3{font-size:18px}
 .rc-sim .rc-tit{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
 .rc-ref{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
-.rc-ref li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);display:grid;gap:4px;text-align:center;align-content:space-between}
+.rc-ref li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);display:grid;gap:4px;text-align:center;grid-template-rows:1fr auto;align-items:center}
 .rc-ref b{font-family:var(--mono);font-size:20px;font-weight:400;color:var(--fg)}
 .rc-ref small{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.5}
 @media (max-width:560px){.rc-ref{grid-template-columns:1fr}}
@@ -89,7 +89,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .rc-in span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
 .rc-in input{width:100%;min-width:0;background:transparent;border:0;color:var(--amber);font-family:var(--mono);font-size:24px;text-align:center;padding:0;outline:none}
 .rc-out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
-.rc-out li{border:1px solid var(--glow);border-radius:10px;padding:14px 16px;background:var(--bg);display:grid;gap:4px;text-align:center;align-content:start;min-width:0}
+.rc-out li{border:1px solid var(--glow);border-radius:10px;padding:14px 16px;background:var(--bg);display:grid;gap:4px;text-align:center;grid-template-rows:1fr auto;align-items:center;min-width:0}
 .rc-out small{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .rc-out b{font-family:var(--mono);font-size:22px;font-weight:400;color:var(--glow);overflow-wrap:anywhere}
 .rc-num{position:relative;display:grid;justify-items:center}
