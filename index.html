@@ -77,8 +77,10 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .ct-fig figcaption b{color:var(--fg);font-weight:700}
 /* figura dos pilares: o ponto Recursos leva ao mini simulador */
 .pilares .pil-link{cursor:pointer}
-.pilares .pil-link:hover circle[stroke],.pilares .pil-link:focus-visible circle[stroke]{fill:#7fd3f0}
-.pilares .pil-link:hover text,.pilares .pil-link:focus-visible text{fill:#7fd3f0}
+.pilares .pil-link circle[stroke]{stroke:var(--amber)}
+.pilares .pil-link text{fill:var(--amber)}
+.pilares .pil-link:hover circle[stroke],.pilares .pil-link:focus-visible circle[stroke]{fill:var(--amber)}
+.pilares .pil-link:hover text,.pilares .pil-link:focus-visible text{text-decoration:underline}
 #recursos-simulador{scroll-margin-top:80px}
 /* Conteúdo: mini simulador do pilar Recursos */
 .rc-sim{width:100%;max-width:680px;justify-self:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:18px}
