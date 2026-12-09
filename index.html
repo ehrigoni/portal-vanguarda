@@ -105,6 +105,9 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .rc-ref-in{width:100%;min-width:0;box-sizing:border-box;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--fg);font-family:var(--mono);font-size:20px;text-align:center;padding:4px 8px;outline:none}
 .rc-ref-in:hover{border-color:var(--muted)}
 .rc-ref-in:focus{border-color:var(--glow)}
+/* Unidade de venda e Total captado em âmbar */
+.rc-ref li.rc-amb{border:2px solid var(--amber);background:color-mix(in srgb,var(--amber) 9%,var(--bg))}
+.rc-ref li.rc-amb small,.rc-ref li.rc-amb b{color:var(--amber)}
 .rc-in[hidden],.rc-out li[hidden]{display:none}
 .rc-out li.rc-venda{grid-column:1/-1;border:2px solid var(--glow)}
 @media (max-width:640px){.rc-out{grid-template-columns:1fr}}
@@ -1206,9 +1209,9 @@ body.adm-prev-on{overflow:hidden}
           <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-entrega-f">Entrega de valor</small><p id="rc-ref-entrega-f" role="tooltip">Valor de referência: 100</p></span><input id="rc-ref-entrega" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="100" aria-label="Entrega de valor"></li>
           <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-remun-f">Remuneração do entregador</small><p id="rc-ref-remun-f" role="tooltip">Valor de referência: 10</p></span><input id="rc-ref-remun" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="10" aria-label="Remuneração do entregador"></li>
           <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-energia-f">Energia para realizar entregas</small><p id="rc-ref-energia-f" role="tooltip">Valor de referência: 9</p></span><input id="rc-ref-energia" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="9" aria-label="Energia para realizar entregas"></li>
-          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-unidade-f">Unidade de venda</small><p id="rc-ref-unidade-f" role="tooltip">Entrega de valor + Remuneração do entregador + Energia para realizar entregas<br>Valor de referência: 119</p></span><b id="rc-ref-unidade" aria-live="polite">119</b></li>
+          <li class="rc-amb"><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-unidade-f">Unidade de venda</small><p id="rc-ref-unidade-f" role="tooltip">Entrega de valor + Remuneração do entregador + Energia para realizar entregas<br>Valor de referência: 119</p></span><b id="rc-ref-unidade" aria-live="polite">119</b></li>
           <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-vendas-f">Vendas para custeio da operação</small><p id="rc-ref-vendas-f" role="tooltip">Valor de referência: 4</p></span><input id="rc-ref-vendas" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="4" aria-label="Vendas para custeio da operação"></li>
-          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-total-f">Total captado</small><p id="rc-total-f" role="tooltip">Vendas para custeio da operação × Unidade de venda</p></span><b id="rc-total" aria-live="polite">476</b></li>
+          <li class="rc-amb"><span class="rc-num"><small tabindex="0" aria-describedby="rc-total-f">Total captado</small><p id="rc-total-f" role="tooltip">Vendas para custeio da operação × Unidade de venda</p></span><b id="rc-total" aria-live="polite">476</b></li>
         </ul>
         <label class="rc-in" for="rc-recursos" hidden><span>Entre com o número de recursos captados</span><input id="rc-recursos" type="text" inputmode="text" autocomplete="off" value="476" aria-describedby="rc-expr"><small id="rc-expr" class="rc-expr" aria-live="polite"></small></label>
         <p class="rc-tit">Distribua os recursos captados em</p>
