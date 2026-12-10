@@ -810,7 +810,7 @@ body.adm-prev-on{overflow:hidden}
 <header class="top"><div class="in">
   <a class="brand" href="#inicio">Portal <span>Vanguarda</span></a>
   <nav aria-label="Páginas">
-    <a href="#inicio" data-nav="inicio">Início</a><a class="hl" href="#simuladores" data-nav="simuladores">Simuladores</a><a href="#simuladores-pagos" data-nav="simuladores-pagos">Simuladores pagos</a><a href="#vanguardistas" data-nav="vanguardistas">Vanguardistas</a><a href="#apoiar" data-nav="apoiar">Apoiar</a><a href="#conteudo" data-nav="conteudo">Conteúdo</a><a href="#painel" data-nav="painel" data-conta hidden>Minha conta</a><a href="/admin" data-nav="admin" data-admin hidden>Administrador</a>
+    <a href="#inicio" data-nav="inicio">Início</a><a class="hl" href="#simuladores" data-nav="simuladores">Simuladores</a><a href="#simuladores-pagos" data-nav="simuladores-pagos" data-admin hidden>Simuladores pagos</a><a href="#vanguardistas" data-nav="vanguardistas">Vanguardistas</a><a href="#apoiar" data-nav="apoiar">Apoiar</a><a href="#conteudo" data-nav="conteudo">Conteúdo</a><a href="#painel" data-nav="painel" data-conta hidden>Minha conta</a><a href="/admin" data-nav="admin" data-admin hidden>Administrador</a>
   </nav>
   <div class="acc-top">
     <a class="btn go" href="#entrar" data-guest>Entrar</a>
@@ -1143,8 +1143,10 @@ body.adm-prev-on{overflow:hidden}
   <p class="eyebrow">Simuladores pagos · para quem empreende</p>
   <h1>Simuladores pagos</h1>
   <p class="lede">Mini simuladores para aplicar os Pilares ao seu negócio.</p>
+  <div class="notice" data-nao-admin><b>Acesso restrito</b><span>Esta aba é só para administradores. <span data-guest>Se você é administrador, entre com o login de administrador.</span><span data-user hidden>A conta que está logada não é de administrador.</span></span></div>
+  <div class="adm-fora-acts" data-nao-admin><a class="btn go" href="#entrar" data-guest>Entrar</a><a class="btn" href="#inicio">Voltar ao início</a></div>
 </div></section>
-<section class="band" id="recursos-simulador"><div class="in">
+<section class="band" id="recursos-simulador" data-admin hidden><div class="in">
   <article class="conteudo">
     <div class="head">
       <p class="eyebrow">Simuladores pagos · Pilar Recursos</p>
@@ -1917,6 +1919,7 @@ window.vgMoeda=function(inp){
     document.querySelectorAll('[data-user]').forEach(function(el){el.hidden=!c;});
     document.querySelectorAll('[data-apoiador]').forEach(function(el){el.hidden=!(c&&c.tipo==='apoiador');});
     document.querySelectorAll('[data-admin]').forEach(function(el){el.hidden=!(c&&(c.tipo==='admin'||c.admin));});
+    document.querySelectorAll('[data-nao-admin]').forEach(function(el){el.hidden=!!(c&&(c.tipo==='admin'||c.admin));});
     document.querySelectorAll('[data-conta]').forEach(function(el){el.hidden=!(c&&c.tipo!=='admin');});
     document.querySelectorAll('.excluir').forEach(function(el){el.hidden=!c||c.tipo==='admin'||!!c.admin;});
     try{document.dispatchEvent(new CustomEvent('vg:perfil',{detail:c}));}catch(e){}
