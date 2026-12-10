@@ -1193,6 +1193,21 @@ body.adm-prev-on{overflow:hidden}
           <li><small>Valor logístico</small><input id="cu-log" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="9" aria-label="Valor logístico"></li>
           <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="cu-total-t">Valor total para custeio</small><p id="cu-total-t" role="tooltip">Valor captado + Valor logístico<br><span id="cu-total-f">532 + 9</span></p></span><b id="cu-total" aria-live="polite">541</b></li>
         </ul>
+        <p class="rc-tit">Distribuição do custeio</p>
+        <ul class="rc-ref rc-dc">
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="dc-total-t">Valor total para custeio</small><p id="dc-total-t" role="tooltip">Valor total para custeio (quadro acima)<br><span id="dc-total-f">2 × 270,5</span></p></span><b id="dc-total" aria-live="polite">541</b></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="dc-ciclo-t">Valor de 1 ciclo</small><p id="dc-ciclo-t" role="tooltip">Valor total para custeio ÷ 2 ciclos<br><span id="dc-ciclo-f">541 ÷ 2 = 257 + 13,5</span></p></span><b id="dc-ciclo" aria-live="polite">270,5</b></li>
+          <li><small>Horas por dia</small><input id="dc-horas" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="25" aria-label="Horas por dia"></li>
+          <li><small>Dias do ciclo</small><input id="dc-dias" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="10" aria-label="Dias do ciclo"></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="dc-gasto-t">Gasto com aquisição</small><p id="dc-gasto-t" role="tooltip">Gasto com aquisição (quadro Aquisição)<br><span id="dc-gasto-f">7</span></p></span><b id="dc-gasto" aria-live="polite">7</b></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="dc-aq-t">Aquisição de 1 ciclo</small><p id="dc-aq-t" role="tooltip">Horas por dia × Dias do ciclo + Gasto com aquisição<br><span id="dc-aq-f">25 × 10 + 7 (2 ciclos: 514)</span></p></span><b id="dc-aq" aria-live="polite">257</b></li>
+          <li><small>Gasto com aquisição reduzido</small><input id="dc-gasto2" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="5" aria-label="Gasto com aquisição reduzido"></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="dc-aq2-t">Aquisição reduzida de 1 ciclo</small><p id="dc-aq2-t" role="tooltip">Horas por dia × Dias do ciclo + Gasto com aquisição reduzido<br><span id="dc-aq2-f">25 × 10 + 5 (2 ciclos: 510)</span></p></span><b id="dc-aq2" aria-live="polite">255</b></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="dc-poup-t">Valor poupado em cada aquisição</small><p id="dc-poup-t" role="tooltip">Aquisição de 1 ciclo − Aquisição reduzida de 1 ciclo<br><span id="dc-poup-f">257 − 255</span></p></span><b id="dc-poup" aria-live="polite">2</b></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="dc-energia-t">Energia logística (planejamento + entrega)</small><p id="dc-energia-t" role="tooltip">Valor de 1 ciclo − Aquisição de 1 ciclo<br><span id="dc-energia-f">270,5 − 257</span></p></span><b id="dc-energia" aria-live="polite">13,5</b></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="dc-adq-ciclo-t">Valor adquirido no ciclo</small><p id="dc-adq-ciclo-t" role="tooltip">Energia logística + Valor poupado em cada aquisição<br><span id="dc-adq-ciclo-f">13,5 + 2</span></p></span><b id="dc-adq-ciclo" aria-live="polite">15,5</b></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="dc-adq-t">Valor adquirido no custeio</small><p id="dc-adq-t" role="tooltip">Valor total para custeio − 2 × Aquisição reduzida de 1 ciclo<br><span id="dc-adq-f">541 − 510</span></p></span><b id="dc-adq" aria-live="polite">31</b></li>
+        </ul>
       </div>
     </div>
   </article>
@@ -3843,6 +3858,18 @@ window.vgMoeda=function(inp){
     put('cu-unidade',nf2(un));put('cu-unidade-f','2 × '+nf2(soma));
     put('cu-captado',nf2(cap));put('cu-captado-f',nf2(vendas)+' × '+nf2(un));
     put('cu-total',nf2(r2(cap+lg)));put('cu-total-f',nf2(cap)+' + '+nf2(r2(lg)));
+    /* Distribuição do custeio: 2 ciclos; aquisição de 1 ciclo = horas × dias + gasto */
+    var v=function(id){try{return avaliar(document.getElementById(id).value);}catch(_){return 0;}};
+    var ct=r2(cap+lg),ci=r2(ct/2),hd=r2(v('dc-horas')*v('dc-dias')),a1=r2(hd+g),g2=v('dc-gasto2'),a2=r2(hd+g2),po=r2(a1-a2),en=r2(ci-a1);
+    put('dc-total',nf2(ct));put('dc-total-f','2 × '+nf2(ci));
+    put('dc-ciclo',nf2(ci));put('dc-ciclo-f',nf2(ct)+' ÷ 2 = '+nf2(a1)+' + '+nf2(en));
+    put('dc-gasto',nf2(r2(g)));put('dc-gasto-f',nf2(r2(g)));
+    put('dc-aq',nf2(a1));put('dc-aq-f',nf2(v('dc-horas'))+' × '+nf2(v('dc-dias'))+' + '+nf2(r2(g))+' (2 ciclos: '+nf2(r2(2*a1))+')');
+    put('dc-aq2',nf2(a2));put('dc-aq2-f',nf2(v('dc-horas'))+' × '+nf2(v('dc-dias'))+' + '+nf2(r2(g2))+' (2 ciclos: '+nf2(r2(2*a2))+')');
+    put('dc-poup',nf2(po));put('dc-poup-f',nf2(a1)+' − '+nf2(a2));
+    put('dc-energia',nf2(en));put('dc-energia-f',nf2(ci)+' − '+nf2(a1));
+    put('dc-adq-ciclo',nf2(r2(en+po)));put('dc-adq-ciclo-f',nf2(en)+' + '+nf2(po));
+    put('dc-adq',nf2(r2(ct-2*a2)));put('dc-adq-f',nf2(ct)+' − '+nf2(r2(2*a2)));
   }
   /* painel de referência: números editáveis; Total captado = unidade de venda × quantidade de vendas */
   function total(){
@@ -3856,7 +3883,7 @@ window.vgMoeda=function(inp){
     inp.value=String(tot);calc();
     aquisicao(unidade,val('rc-ref-vendas'),tot);
   }
-  ['rc-ref-entrega','rc-ref-remun','rc-ref-energia','rc-ref-vendas','aq-gasto','cu-log'].forEach(function(id){document.getElementById(id).addEventListener('input',total);});total();
+  ['rc-ref-entrega','rc-ref-remun','rc-ref-energia','rc-ref-vendas','aq-gasto','cu-log','dc-horas','dc-dias','dc-gasto2'].forEach(function(id){document.getElementById(id).addEventListener('input',total);});total();
 })();
 </script>
 </body>
