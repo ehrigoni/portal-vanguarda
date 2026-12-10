@@ -67,14 +67,71 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .head{display:grid;gap:12px}
 
 /* Conteúdo: cada conteúdo tem título, descrição e corpo (texto, imagem ou texto com imagens) */
-[data-view="conteudo"] .pagehead h1,[data-view="conteudo"] .pagehead .lede,.conteudo .head h2,.conteudo .head .lede{max-width:none}
+[data-view="conteudo"] .pagehead h1,[data-view="conteudo"] .pagehead .lede,[data-view="simuladores-pagos"] .pagehead h1,[data-view="simuladores-pagos"] .pagehead .lede,.conteudo .head h2,.conteudo .head .lede{max-width:none}
 .conteudo{display:grid;gap:24px}
 .ct-corpo{display:grid;gap:28px;justify-items:center}
 .ct-corpo>p{max-width:72ch;color:var(--fg);justify-self:stretch}
-.ct-fig{margin:0;width:100%;max-width:860px;display:grid;gap:12px}
+.ct-fig{margin:0;width:100%;max-width:680px;display:grid;gap:12px}
 .ct-fig svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px}
 .ct-fig figcaption{color:var(--muted);font-size:16px;line-height:1.6;text-align:center}
 .ct-fig figcaption b{color:var(--fg);font-weight:700}
+/* título do mini simulador em âmbar, com link para a figura 1; passos numerados abaixo */
+.rc-h2 a{color:var(--amber);text-decoration:none}
+.rc-h2 a:hover,.rc-h2 a:focus-visible{text-decoration:underline;text-underline-offset:.15em}
+.rc-passos,.rc-passos ol{list-style:none;margin:0;padding:0}
+.rc-passos ol{padding-left:1.6em}
+.rc-passos li{margin:2px 0}
+.rc-passos span{font-family:var(--mono);color:var(--fg)}
+.rc-passos strong{color:var(--fg);font-weight:700}
+#figura-1{scroll-margin-top:112px}
+#rc-cu{scroll-margin-top:112px}
+/* quadros Aquisição de Recursos para Custeio e Custeio das operações: contas nos balões dos números */
+.rc-ref.rc-cu{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:560px){.rc-ref.rc-cu{grid-template-columns:1fr}}
+/* figura dos pilares: o ponto Recursos leva ao mini simulador */
+.pilares .pil-link{cursor:pointer}
+.pilares .pil-link circle[stroke]{stroke:var(--amber)}
+.pilares .pil-link text{fill:var(--amber)}
+.pilares .pil-link:hover circle[stroke],.pilares .pil-link:focus-visible circle[stroke]{fill:var(--amber)}
+.pilares .pil-link:hover text,.pilares .pil-link:focus-visible text{text-decoration:underline}
+#recursos-simulador{scroll-margin-top:80px}
+/* Conteúdo: mini simulador do pilar Recursos */
+.rc-sim{width:100%;max-width:680px;justify-self:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:18px}
+.rc-sim h3{font-size:18px}
+.rc-sim .rc-tit{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
+.rc-ref{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.rc-ref li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);display:grid;gap:4px;text-align:center;grid-template-rows:1fr auto;align-items:center}
+.rc-ref b{font-family:var(--mono);font-size:20px;font-weight:400;color:var(--fg)}
+.rc-ref small{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.5}
+@media (max-width:560px){.rc-ref{grid-template-columns:1fr}}
+.rc-in{display:grid;gap:6px;border:2px solid var(--amber);border-radius:10px;padding:14px 16px;background:color-mix(in srgb,var(--amber) 9%,var(--bg));text-align:center}
+.rc-in:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 25%,transparent)}
+.rc-in span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.rc-in input{width:100%;min-width:0;background:transparent;border:0;color:var(--amber);font-family:var(--mono);font-size:24px;text-align:center;padding:0;outline:none}
+.rc-expr{font-family:var(--mono);font-size:13px;color:var(--amber);min-height:1em}
+.rc-expr.rc-erro{color:#ff8a80}
+.rc-out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.rc-out li{border:1px solid var(--glow);border-radius:10px;padding:8px 12px;background:var(--bg);display:grid;gap:4px;text-align:center;grid-template-rows:1fr auto;align-items:center;min-width:0}
+.rc-out small{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.rc-out b{font-family:var(--mono);font-size:22px;font-weight:400;color:var(--glow);overflow-wrap:anywhere;line-height:1.25}
+.rc-num{position:relative;display:grid;justify-items:center}
+.rc-num b{cursor:help;justify-self:center;border-radius:6px;padding:0 6px;outline:none}
+.rc-num b:hover,.rc-num b:focus-visible,.rc-num b:focus{background:color-mix(in srgb,var(--glow) 12%,transparent)}
+/* fórmula escondida: aparece ao passar o cursor (ou tocar) no número */
+.rc-num p{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);width:max-content;max-width:min(280px,90vw);z-index:5;margin:0;padding:8px 12px;border:1px solid var(--glow);border-radius:8px;background:var(--panel);color:var(--fg);font-size:13px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.45);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s}
+.rc-num b:hover+p,.rc-num b:focus+p,.rc-num small:hover+p,.rc-num small:focus+p{opacity:1;visibility:visible}
+.rc-ref .rc-num small,.rc-out .rc-num small{cursor:help;border-radius:6px;padding:2px 6px;outline:none}
+.rc-ref .rc-num small:hover,.rc-ref .rc-num small:focus,.rc-out .rc-num small:hover,.rc-out .rc-num small:focus{background:color-mix(in srgb,var(--glow) 12%,transparent);color:var(--fg)}
+.rc-ref-in{width:100%;min-width:0;box-sizing:border-box;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--fg);font-family:var(--mono);font-size:20px;text-align:center;padding:4px 8px;outline:none}
+.rc-ref-in:hover{border-color:var(--muted)}
+.rc-ref-in:focus{border-color:var(--glow)}
+/* Unidade de venda e Total captado em azul, como os resultados */
+.rc-ref li.rc-azul{border-color:var(--glow)}
+.rc-ref li.rc-azul small{color:var(--fg);font-weight:700}
+.rc-ref li.rc-azul b{color:var(--glow);display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:4px 8px;line-height:normal}
+.rc-in[hidden],.rc-out li[hidden]{display:none}
+.rc-out li.rc-venda{grid-column:1/-1;border:2px solid var(--glow)}
+@media (max-width:640px){.rc-out{grid-template-columns:1fr}}
 /* raio x interativo */
 .xr{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
 @media (max-width:860px){.xr{grid-template-columns:1fr}}
@@ -119,9 +176,17 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 #raio-x-preco .fields label,#raio-x-preco .out-row{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg);display:grid;gap:4px;align-content:start;min-width:0}
 #raio-x-preco .fields input{color:var(--glow);font-size:20px;font-weight:400}
 #raio-x-preco .fields input.sim-auto{color:var(--fg)}
+/* campos dos simuladores novos (como o 3) com letras maiores (24px), sem negrito */
+.sim-novo .fields input{font-size:24px;font-weight:400}
+/* simulador 3: nomes dos campos em maiúsculo */
+#sim-3 .fields .sim-rot{text-transform:uppercase}
 #raio-x-preco .out-row b{font-size:20px;color:var(--glow);font-family:var(--mono);font-weight:400}
 #raio-x-preco .out-row p{font-size:13px}
 #raio-x-preco .out-row{grid-column:span 2;order:-1}
+/* ordem do topo: número de pessoas e salário médio primeiro, depois a meta e o custo operacional total
+   (só na ordem padrão; com a ordem do administrador os campos ficam em #pr-ordem, fora dos fieldsets) */
+#raio-x-preco fieldset label:has(>#c-pessoas),#raio-x-preco fieldset label:has(>#c-salario){order:-3}
+#raio-x-preco .out-row.goalbox{order:-2}
 #raio-x-preco .fields label>span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 #raio-x-preco .fields input{-moz-appearance:textfield;appearance:textfield}
 #raio-x-preco .fields input::-webkit-inner-spin-button,#raio-x-preco .fields input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -274,6 +339,21 @@ section.band#apoiadores > .in{padding-top:48px}
 /* simuladores novos: descrição e instruções ocupam toda a largura, em linhas corridas */
 .sim-novo .head h2,.sim-novo .head .lede{max-width:none}
 .sim-novo .head h2{text-wrap:wrap}
+/* instruções de uso de todos os simuladores: cada linha escrita no Administrador (1., 2., 3. ...) aparece numa linha própria, um passo embaixo do outro */
+[data-view="simuladores"] .band[id] .head .lede{white-space:pre-line}
+/* simuladores novos: botão Salvar simulação e histórico da conta (× à esquerda de cada simulação) */
+.sim-salvar{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-top:18px}
+.sim-salvar .hint{margin:0}
+.sim-salvar [data-msg]:empty{display:none}
+.sim-salvar [data-msg].bad{color:var(--amber)}
+.sim-salvar .sim-aviso{max-width:70ch}
+.sim-hist{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.sim-hist-tit{margin:0 0 8px;font-family:var(--display);font-size:16px}
+.sim-hist ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sim-hist li{display:flex;align-items:flex-start;gap:10px;font-size:14px}
+.sim-hist-x{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--fg);font-size:18px;line-height:1;cursor:pointer}
+.sim-hist-x:hover,.sim-hist-x:focus-visible{border-color:var(--amber);color:var(--amber)}
+.sim-hist-txt small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 /* Vanguardistas e Sobre: textos ocupam toda a largura da tela */
 #como-funciona-vanguardistas .head h2,#sobre .head h2,#sobre .head .lede{max-width:none}
 .guardar{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer;margin:4px 0}
@@ -590,6 +670,7 @@ details.opcional[open] summary{margin-bottom:12px}
 .adm-excluir{margin-left:auto}
 .btn.bad{border-color:var(--amber);color:var(--amber)}
 .adm-bar input,.adm-bar select{min-width:0}
+.adm-bar.adm-add{justify-content:center} /* Acrescentar campo centralizado no card */
 .adm-bar.busca{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));align-items:end}
 .adm-tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
 .adm-t{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -657,8 +738,9 @@ body.adm-prev-on{overflow:hidden}
 .adm-simc .adm-simc-topo label{border-color:color-mix(in srgb,var(--sim-cor) 55%,var(--line));background:color-mix(in srgb,var(--sim-cor) 12%,var(--panel))}
 .adm-simc .adm-simc-topo label span{color:var(--sim-cor)}
 .adm-simc-cab{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
-.adm-simc-cab .adm-sim{flex:1;min-width:0}
-.adm-tog{padding:6px 12px;font-size:16px;line-height:1}
+.adm-simc-cab .adm-sim{flex:0 1 auto;min-width:0;margin-left:auto} /* checkbox de visível à direita, ícone de expansão à esquerda */
+.adm-tog{padding:6px 12px;font-size:16px;line-height:1;border-color:var(--sim-cor,var(--glow));color:var(--sim-cor,var(--glow))} /* contorno na cor do simulador: âmbar ou azul */
+.adm-tog:hover,.adm-tog:focus-visible{border-color:var(--sim-cor,var(--glow));background:color-mix(in srgb,var(--sim-cor,var(--glow)) 14%,transparent)}
 .adm-simc-corpo{display:grid;gap:12px}
 .adm-simc.fechado{gap:8px}
 .adm-esp{display:grid;gap:8px}
@@ -672,7 +754,7 @@ body.adm-prev-on{overflow:hidden}
 .adm-img-prev img{max-width:min(240px,100%);height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 .adm-img-prev .msg{margin:0 0 8px}
 .adm-img{font-family:var(--mono)!important;font-size:13px!important;min-height:110px!important}
-.adm-passos textarea{min-height:160px}
+.adm-simc .adm-passos textarea{min-height:clamp(320px,55vh,560px);line-height:1.5} /* área grande para escrever o passo a passo (desktop e celular); continua podendo esticar */
 .adm-cmds{border:1px dashed var(--line);border-radius:10px;padding:10px 14px;display:grid;gap:6px}
 .adm-cmds ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px}
 .adm-cmds p{margin:0}
@@ -732,7 +814,7 @@ body.adm-prev-on{overflow:hidden}
 <header class="top"><div class="in">
   <a class="brand" href="#inicio">Portal <span>Vanguarda</span></a>
   <nav aria-label="Páginas">
-    <a href="#inicio" data-nav="inicio">Início</a><a class="hl" href="#simuladores" data-nav="simuladores">Simuladores</a><a href="#vanguardistas" data-nav="vanguardistas">Vanguardistas</a><a href="#apoiar" data-nav="apoiar">Apoiar</a><a href="#conteudo" data-nav="conteudo">Conteúdo</a><a href="#painel" data-nav="painel" data-conta hidden>Minha conta</a><a href="/admin" data-nav="admin" data-admin hidden>Administrador</a>
+    <a href="#inicio" data-nav="inicio">Início</a><a class="hl" href="#simuladores" data-nav="simuladores">Simuladores</a><a href="#simuladores-pagos" data-nav="simuladores-pagos">Simuladores pagos</a><a href="#vanguardistas" data-nav="vanguardistas">Vanguardistas</a><a href="#apoiar" data-nav="apoiar">Apoiar</a><a href="#conteudo" data-nav="conteudo">Conteúdo</a><a href="#painel" data-nav="painel" data-conta hidden>Minha conta</a><a href="/admin" data-nav="admin" data-admin hidden>Administrador</a>
   </nav>
   <div class="acc-top">
     <a class="btn go" href="#entrar" data-guest>Entrar</a>
@@ -1060,6 +1142,66 @@ body.adm-prev-on{overflow:hidden}
   <div class="loop"><span class="eyebrow">Gostou?</span><p><b>Os simuladores continuam gratuitos porque alguém apoia.</b></p><div class="loop-acts"><a class="btn" id="indicar" href="#painel">Indique para outros empreendedores</a><a class="btn go" href="#apoiar">Apadrinhe vanguardistas a partir de 1 mês</a></div></div>
 </div></section>
 </div>
+<div data-view="simuladores-pagos">
+<section class="band pagehead"><div class="in">
+  <p class="eyebrow">Simuladores pagos · para quem empreende</p>
+  <h1>Simuladores pagos</h1>
+  <p class="lede">Mini simuladores para aplicar os Pilares ao seu negócio.</p>
+</div></section>
+<section class="band" id="recursos-simulador"><div class="in">
+  <article class="conteudo">
+    <div class="head">
+      <p class="eyebrow">Simuladores pagos · Pilar Recursos</p>
+      <h2 class="rc-h2"><a href="#figura-1" title="Ver a figura 1: os quatro pilares">Mini simulador: captação de recursos</a></h2>
+      <ol class="lede rc-passos">
+        <li><span>1.</span> Determine a <strong>unidade de venda</strong> somando a entrega de valor, a remuneração do entregador e soma da energia de entrega.</li>
+        <li><span>2.</span> Determine o <strong>total captado</strong> multiplicando a unidade de venda pela quantidade de vendas.</li>
+      </ol>
+    </div>
+    <div class="ct-corpo">
+      <div class="rc-sim" id="rc-sim">
+        <p class="rc-tit">Recursos (valores de referência)</p>
+        <ul class="rc-ref">
+          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-entrega-f">Entrega de valor</small><p id="rc-ref-entrega-f" role="tooltip">Valor de referência: 100</p></span><input id="rc-ref-entrega" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="100" aria-label="Entrega de valor"></li>
+          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-remun-f">Remuneração do entregador</small><p id="rc-ref-remun-f" role="tooltip">Valor de referência: 10</p></span><input id="rc-ref-remun" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="10" aria-label="Remuneração do entregador"></li>
+          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-energia-f">Energia para realizar entregas</small><p id="rc-ref-energia-f" role="tooltip">Valor de referência: 9</p></span><input id="rc-ref-energia" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="9" aria-label="Energia para realizar entregas"></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-unidade-f">Unidade de venda</small><p id="rc-ref-unidade-f" role="tooltip">Entrega de valor + Remuneração do entregador + Energia para realizar entregas<br>Valor de referência: 119</p></span><b id="rc-ref-unidade" aria-live="polite">119</b></li>
+          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-ref-vendas-f">Quantidade de vendas</small><p id="rc-ref-vendas-f" role="tooltip">Valor de referência: 4</p></span><input id="rc-ref-vendas" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="4" aria-label="Quantidade de vendas"></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="rc-total-f">Total captado</small><p id="rc-total-f" role="tooltip">Unidade de venda × Quantidade de vendas</p></span><b id="rc-total" aria-live="polite">476</b></li>
+        </ul>
+        <label class="rc-in" for="rc-recursos" hidden><span>Entre com o número de recursos captados</span><input id="rc-recursos" type="text" inputmode="text" autocomplete="off" value="476" aria-describedby="rc-expr"><small id="rc-expr" class="rc-expr" aria-live="polite"></small></label>
+        <p class="rc-tit">Distribuição dos recursos captados</p>
+        <ul class="rc-out" aria-live="polite">
+          <li class="rc-venda" hidden><span class="rc-num"><small tabindex="0" aria-describedby="rc-venda-f">Valor de cada venda</small><p id="rc-venda-f" role="tooltip">Recursos ÷ 4</p></span><b id="rc-venda">119</b></li>
+          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-entrega-f">Valor da entrega</small><p id="rc-entrega-f" role="tooltip">((Valor de cada venda − energia de entrega) ÷ 1,1) × 4</p></span><b id="rc-entrega">400</b></li>
+          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-remun-f">Remuneração do entregador</small><p id="rc-remun-f" role="tooltip">(Valor de cada venda − (energia de entrega + valor da entrega)) × 4</p></span><b id="rc-remun">40</b></li>
+          <li><span class="rc-num"><small tabindex="0" aria-describedby="rc-energia-f">Energia de entrega</small><p id="rc-energia-f" role="tooltip">Último dígito do valor de cada venda, com os decimais, × 4</p></span><b id="rc-energia">36</b></li>
+        </ul>
+      </div>
+      <div class="rc-sim" id="rc-aq">
+        <p class="rc-tit">Aquisição de Recursos para Custeio</p>
+        <ul class="rc-ref rc-aq">
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="aq-total-t">Total captado</small><p id="aq-total-t" role="tooltip">Quantidade de vendas × Unidade de venda<br><span id="aq-total-f">4 × 119</span></p></span><b id="aq-total" aria-live="polite">476</b></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="aq-unidade-t">Unidade de venda</small><p id="aq-unidade-t" role="tooltip">2 × Valor de entrega<br><span id="aq-unidade-f">2 × 59,5</span></p></span><b id="aq-unidade" aria-live="polite">119</b></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="aq-entrega-t">Valor de entrega</small><p id="aq-entrega-t" role="tooltip">Unidade de venda ÷ 2<br><span id="aq-entrega-f">119 ÷ 2</span></p></span><b id="aq-entrega" aria-live="polite">59,5</b></li>
+          <li><small>Gasto com aquisição</small><input id="aq-gasto" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="7" aria-label="Gasto com aquisição"></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="aq-soma-t">Valor adquirido</small><p id="aq-soma-t" role="tooltip">Valor de entrega + Gasto com aquisição<br><span id="aq-soma-f">59,5 + 7</span></p></span><b id="aq-soma" aria-live="polite">66,5</b></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="aq-dobro-t">Unidade de negócios</small><p id="aq-dobro-t" role="tooltip">2 × Valor adquirido<br><span id="aq-dobro-f">2 × 66,5</span></p></span><b id="aq-dobro" aria-live="polite">133</b></li>
+        </ul>
+      </div>
+      <div class="rc-sim" id="rc-cu">
+        <p class="rc-tit">Custeio das operações</p>
+        <ul class="rc-ref rc-cu">
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="cu-unidade-t">Unidade de negócios</small><p id="cu-unidade-t" role="tooltip">Unidade de negócios (quadro acima)<br><span id="cu-unidade-f">2 × 66,5</span></p></span><b id="cu-unidade" aria-live="polite">133</b></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="cu-captado-t">Valor captado</small><p id="cu-captado-t" role="tooltip">Quantidade de vendas × Unidade de negócios<br><span id="cu-captado-f">4 × 133</span></p></span><b id="cu-captado" aria-live="polite">532</b></li>
+          <li><small>Valor logístico</small><input id="cu-log" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="9" aria-label="Valor logístico"></li>
+          <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="cu-total-t">Valor total para custeio</small><p id="cu-total-t" role="tooltip">Valor captado + Valor logístico<br><span id="cu-total-f">532 + 9</span></p></span><b id="cu-total" aria-live="polite">541</b></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+</div></section>
+</div>
 <div data-view="apoiar">
 <section class="band" id="apoiadores"><div class="in">
   <div class="head apoiar-topo">
@@ -1134,7 +1276,7 @@ body.adm-prev-on{overflow:hidden}
       <p class="lede">Esses são os quatro Pilares que constituem um negócio à prova de falhas: Recursos, Custeio, Planejamento da Produção e Entregas. Cada análise envolve um par de pilares.</p>
     </div>
     <div class="ct-corpo">
-      <figure class="ct-fig"><svg class="pilares" viewBox="0 0 800 550" role="img" aria-label="Os quatro pilares: Planejamento da Produção no alto, Recursos à direita, Custeio embaixo e Entregas à esquerda, unidos por um círculo e uma cruz." xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="pil0-bg" cx="50%" cy="52%" r="60%"><stop offset="0" stop-color="#14304a"/><stop offset="1" stop-color="#0b1b2c"/></radialGradient><linearGradient id="pil0-ar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3f0"/><stop offset="1" stop-color="#4f8fb0"/></linearGradient><marker id="pil0-m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b84b"/></marker></defs><rect width="800" height="550" fill="url(#pil0-bg)"/><g stroke="#7fd3f0" stroke-opacity=".06"><path d="M40 0V550"/><path d="M80 0V550"/><path d="M120 0V550"/><path d="M160 0V550"/><path d="M200 0V550"/><path d="M240 0V550"/><path d="M280 0V550"/><path d="M320 0V550"/><path d="M360 0V550"/><path d="M400 0V550"/><path d="M440 0V550"/><path d="M480 0V550"/><path d="M520 0V550"/><path d="M560 0V550"/><path d="M600 0V550"/><path d="M640 0V550"/><path d="M680 0V550"/><path d="M720 0V550"/><path d="M760 0V550"/><path d="M0 30H800"/><path d="M0 70H800"/><path d="M0 110H800"/><path d="M0 150H800"/><path d="M0 190H800"/><path d="M0 230H800"/><path d="M0 270H800"/><path d="M0 310H800"/><path d="M0 350H800"/><path d="M0 390H800"/><path d="M0 430H800"/><path d="M0 470H800"/><path d="M0 510H800"/></g><g opacity="1"><circle cx="400" cy="300" r="170" fill="none" stroke="url(#pil0-ar)" stroke-width="6"/><path d="M538.4 339.7A144 144 0 0 1 439.7 438.4" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M360.3 438.4A144 144 0 0 1 261.6 339.7" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M261.6 260.3A144 144 0 0 1 360.3 161.6" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M439.7 161.6A144 144 0 0 1 538.4 260.3" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><g fill="none" stroke="#7fd3f0" stroke-width="9"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g fill="#0f2639"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g stroke="#7fd3f0" stroke-opacity=".55" stroke-width="1.5"><path d="M400 152V448"/><path d="M252 300H548"/></g></g><circle cx="570.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" stroke-width="5"/><circle cx="400.0" cy="470.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" stroke-width="5"/><circle cx="400.0" cy="130.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" stroke-width="5"/><circle cx="230.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" stroke-width="5"/><g font-family="Space Grotesk,system-ui,sans-serif" font-weight="700" font-size="34" letter-spacing=".5"><text x="400" y="50" text-anchor="middle" fill="#e8f2f8">PLANEJAMENTO</text><text x="400" y="88" text-anchor="middle" fill="#e8f2f8">DA PRODUÇÃO</text><text x="400" y="528" text-anchor="middle" fill="#e8f2f8">CUSTEIO</text><text x="604" y="312" text-anchor="start" fill="#e8f2f8">RECURSOS</text><text x="196" y="312" text-anchor="end" fill="#e8f2f8">ENTREGAS</text></g></svg><figcaption><b>Os quatro pilares.</b> Recursos, Custeio, Planejamento da Produção e Entregas formam um só círculo.</figcaption></figure><figure class="ct-fig"><svg class="pilares" viewBox="0 0 800 550" role="img" aria-label="Variação: uma seta âmbar sai de Recursos e chega a Custeio, mostrando que os recursos se transformam em custeio." xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="pil1-bg" cx="50%" cy="52%" r="60%"><stop offset="0" stop-color="#14304a"/><stop offset="1" stop-color="#0b1b2c"/></radialGradient><linearGradient id="pil1-ar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3f0"/><stop offset="1" stop-color="#4f8fb0"/></linearGradient><marker id="pil1-m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b84b"/></marker></defs><rect width="800" height="550" fill="url(#pil1-bg)"/><g stroke="#7fd3f0" stroke-opacity=".06"><path d="M40 0V550"/><path d="M80 0V550"/><path d="M120 0V550"/><path d="M160 0V550"/><path d="M200 0V550"/><path d="M240 0V550"/><path d="M280 0V550"/><path d="M320 0V550"/><path d="M360 0V550"/><path d="M400 0V550"/><path d="M440 0V550"/><path d="M480 0V550"/><path d="M520 0V550"/><path d="M560 0V550"/><path d="M600 0V550"/><path d="M640 0V550"/><path d="M680 0V550"/><path d="M720 0V550"/><path d="M760 0V550"/><path d="M0 30H800"/><path d="M0 70H800"/><path d="M0 110H800"/><path d="M0 150H800"/><path d="M0 190H800"/><path d="M0 230H800"/><path d="M0 270H800"/><path d="M0 310H800"/><path d="M0 350H800"/><path d="M0 390H800"/><path d="M0 430H800"/><path d="M0 470H800"/><path d="M0 510H800"/></g><g opacity=".22"><circle cx="400" cy="300" r="170" fill="none" stroke="url(#pil1-ar)" stroke-width="6"/><path d="M538.4 339.7A144 144 0 0 1 439.7 438.4" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M360.3 438.4A144 144 0 0 1 261.6 339.7" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M261.6 260.3A144 144 0 0 1 360.3 161.6" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M439.7 161.6A144 144 0 0 1 538.4 260.3" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><g fill="none" stroke="#7fd3f0" stroke-width="9"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g fill="#0f2639"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g stroke="#7fd3f0" stroke-opacity=".55" stroke-width="1.5"><path d="M400 152V448"/><path d="M252 300H548"/></g></g><path d="M400 300L566.0 300.0A166 166 0 0 1 400.0 466.0Z" fill="#f2b84b" fill-opacity=".16"/><path d="M570.0 300.0A170 170 0 0 1 400.0 470.0" fill="none" stroke="#7fd3f0" stroke-width="6"/><path d="M538.4 339.7A144 144 0 0 1 439.7 438.4" fill="none" stroke="#7fd3f0" stroke-opacity=".6" stroke-width="2"/><path d="M588.2 326.4A190 190 0 0 1 426.4 488.2" fill="none" stroke="#f2b84b" stroke-width="6" stroke-linecap="round" marker-end="url(#pil1-m)"/><circle cx="570.0" cy="300.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><circle cx="400.0" cy="470.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><circle cx="400.0" cy="130.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><circle cx="230.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><g font-family="Space Grotesk,system-ui,sans-serif" font-weight="700" font-size="34" letter-spacing=".5"><text x="400" y="50" text-anchor="middle" fill="#9fb7c8" fill-opacity=".3">PLANEJAMENTO</text><text x="400" y="88" text-anchor="middle" fill="#9fb7c8" fill-opacity=".3">DA PRODUÇÃO</text><text x="400" y="528" text-anchor="middle" fill="#f2b84b">CUSTEIO</text><text x="604" y="312" text-anchor="start" fill="#f2b84b">RECURSOS</text><text x="196" y="312" text-anchor="end" fill="#9fb7c8" fill-opacity=".3">ENTREGAS</text></g></svg><figcaption><b>Recursos → Custeio.</b> Os recursos do negócio se transformam no custeio.</figcaption></figure><figure class="ct-fig"><svg class="pilares" viewBox="0 0 800 550" role="img" aria-label="Variação: uma seta âmbar sobe de Custeio até Planejamento da Produção, mostrando que o custeio se transforma no planejamento da produção." xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="pil2-bg" cx="50%" cy="52%" r="60%"><stop offset="0" stop-color="#14304a"/><stop offset="1" stop-color="#0b1b2c"/></radialGradient><linearGradient id="pil2-ar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3f0"/><stop offset="1" stop-color="#4f8fb0"/></linearGradient><marker id="pil2-m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b84b"/></marker></defs><rect width="800" height="550" fill="url(#pil2-bg)"/><g stroke="#7fd3f0" stroke-opacity=".06"><path d="M40 0V550"/><path d="M80 0V550"/><path d="M120 0V550"/><path d="M160 0V550"/><path d="M200 0V550"/><path d="M240 0V550"/><path d="M280 0V550"/><path d="M320 0V550"/><path d="M360 0V550"/><path d="M400 0V550"/><path d="M440 0V550"/><path d="M480 0V550"/><path d="M520 0V550"/><path d="M560 0V550"/><path d="M600 0V550"/><path d="M640 0V550"/><path d="M680 0V550"/><path d="M720 0V550"/><path d="M760 0V550"/><path d="M0 30H800"/><path d="M0 70H800"/><path d="M0 110H800"/><path d="M0 150H800"/><path d="M0 190H800"/><path d="M0 230H800"/><path d="M0 270H800"/><path d="M0 310H800"/><path d="M0 350H800"/><path d="M0 390H800"/><path d="M0 430H800"/><path d="M0 470H800"/><path d="M0 510H800"/></g><g opacity=".22"><circle cx="400" cy="300" r="170" fill="none" stroke="url(#pil2-ar)" stroke-width="6"/><path d="M538.4 339.7A144 144 0 0 1 439.7 438.4" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M360.3 438.4A144 144 0 0 1 261.6 339.7" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M261.6 260.3A144 144 0 0 1 360.3 161.6" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M439.7 161.6A144 144 0 0 1 538.4 260.3" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><g fill="none" stroke="#7fd3f0" stroke-width="9"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g fill="#0f2639"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g stroke="#7fd3f0" stroke-opacity=".55" stroke-width="1.5"><path d="M400 152V448"/><path d="M252 300H548"/></g></g><g fill="none" stroke="#7fd3f0" stroke-width="4.5"><rect x="370" y="130" width="60" height="340" rx="24.0"/></g><rect x="373" y="133" width="54" height="334" rx="21.0" fill="#f2b84b" fill-opacity=".16"/><path d="M400 440V160" fill="none" stroke="#f2b84b" stroke-width="6" stroke-linecap="round" marker-end="url(#pil2-m)"/><circle cx="570.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><circle cx="400.0" cy="470.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><circle cx="400.0" cy="130.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><circle cx="230.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><g font-family="Space Grotesk,system-ui,sans-serif" font-weight="700" font-size="34" letter-spacing=".5"><text x="400" y="50" text-anchor="middle" fill="#f2b84b">PLANEJAMENTO</text><text x="400" y="88" text-anchor="middle" fill="#f2b84b">DA PRODUÇÃO</text><text x="400" y="528" text-anchor="middle" fill="#f2b84b">CUSTEIO</text><text x="604" y="312" text-anchor="start" fill="#9fb7c8" fill-opacity=".3">RECURSOS</text><text x="196" y="312" text-anchor="end" fill="#9fb7c8" fill-opacity=".3">ENTREGAS</text></g></svg><figcaption><b>Custeio → Planejamento da Produção.</b> O custeio se transforma no planejamento da produção.</figcaption></figure><figure class="ct-fig"><svg class="pilares" viewBox="0 0 800 550" role="img" aria-label="Variação: uma seta âmbar vai de Planejamento da Produção até Entregas, mostrando como os dois pilares se relacionam." xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="pil3-bg" cx="50%" cy="52%" r="60%"><stop offset="0" stop-color="#14304a"/><stop offset="1" stop-color="#0b1b2c"/></radialGradient><linearGradient id="pil3-ar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3f0"/><stop offset="1" stop-color="#4f8fb0"/></linearGradient><marker id="pil3-m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b84b"/></marker></defs><rect width="800" height="550" fill="url(#pil3-bg)"/><g stroke="#7fd3f0" stroke-opacity=".06"><path d="M40 0V550"/><path d="M80 0V550"/><path d="M120 0V550"/><path d="M160 0V550"/><path d="M200 0V550"/><path d="M240 0V550"/><path d="M280 0V550"/><path d="M320 0V550"/><path d="M360 0V550"/><path d="M400 0V550"/><path d="M440 0V550"/><path d="M480 0V550"/><path d="M520 0V550"/><path d="M560 0V550"/><path d="M600 0V550"/><path d="M640 0V550"/><path d="M680 0V550"/><path d="M720 0V550"/><path d="M760 0V550"/><path d="M0 30H800"/><path d="M0 70H800"/><path d="M0 110H800"/><path d="M0 150H800"/><path d="M0 190H800"/><path d="M0 230H800"/><path d="M0 270H800"/><path d="M0 310H800"/><path d="M0 350H800"/><path d="M0 390H800"/><path d="M0 430H800"/><path d="M0 470H800"/><path d="M0 510H800"/></g><g opacity=".22"><circle cx="400" cy="300" r="170" fill="none" stroke="url(#pil3-ar)" stroke-width="6"/><path d="M538.4 339.7A144 144 0 0 1 439.7 438.4" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M360.3 438.4A144 144 0 0 1 261.6 339.7" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M261.6 260.3A144 144 0 0 1 360.3 161.6" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M439.7 161.6A144 144 0 0 1 538.4 260.3" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><g fill="none" stroke="#7fd3f0" stroke-width="9"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g fill="#0f2639"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g stroke="#7fd3f0" stroke-opacity=".55" stroke-width="1.5"><path d="M400 152V448"/><path d="M252 300H548"/></g></g><path d="M400 300L234.0 300.0A166 166 0 0 1 400.0 134.0Z" fill="#f2b84b" fill-opacity=".16"/><path d="M230.0 300.0A170 170 0 0 1 400.0 130.0" fill="none" stroke="#7fd3f0" stroke-width="6"/><path d="M261.6 260.3A144 144 0 0 1 360.3 161.6" fill="none" stroke="#7fd3f0" stroke-opacity=".6" stroke-width="2"/><path d="M367.0 112.9A190 190 0 0 0 211.8 273.6" fill="none" stroke="#f2b84b" stroke-width="6" stroke-linecap="round" marker-end="url(#pil3-m)"/><circle cx="570.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><circle cx="400.0" cy="470.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><circle cx="400.0" cy="130.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><circle cx="230.0" cy="300.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><g font-family="Space Grotesk,system-ui,sans-serif" font-weight="700" font-size="34" letter-spacing=".5"><text x="400" y="50" text-anchor="middle" fill="#f2b84b">PLANEJAMENTO</text><text x="400" y="88" text-anchor="middle" fill="#f2b84b">DA PRODUÇÃO</text><text x="400" y="528" text-anchor="middle" fill="#9fb7c8" fill-opacity=".3">CUSTEIO</text><text x="604" y="312" text-anchor="start" fill="#9fb7c8" fill-opacity=".3">RECURSOS</text><text x="196" y="312" text-anchor="end" fill="#f2b84b">ENTREGAS</text></g></svg><figcaption><b>Planejamento da Produção → Entregas.</b> Como o planejamento da produção se relaciona com as entregas.</figcaption></figure>
+      <figure class="ct-fig" id="figura-1"><svg class="pilares" viewBox="0 0 800 550" role="img" aria-label="Os quatro pilares: Planejamento da Produção no alto, Recursos à direita, Custeio embaixo e Entregas à esquerda, unidos por um círculo e uma cruz." xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="pil0-bg" cx="50%" cy="52%" r="60%"><stop offset="0" stop-color="#14304a"/><stop offset="1" stop-color="#0b1b2c"/></radialGradient><linearGradient id="pil0-ar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3f0"/><stop offset="1" stop-color="#4f8fb0"/></linearGradient><marker id="pil0-m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b84b"/></marker></defs><rect width="800" height="550" fill="url(#pil0-bg)"/><g stroke="#7fd3f0" stroke-opacity=".06"><path d="M40 0V550"/><path d="M80 0V550"/><path d="M120 0V550"/><path d="M160 0V550"/><path d="M200 0V550"/><path d="M240 0V550"/><path d="M280 0V550"/><path d="M320 0V550"/><path d="M360 0V550"/><path d="M400 0V550"/><path d="M440 0V550"/><path d="M480 0V550"/><path d="M520 0V550"/><path d="M560 0V550"/><path d="M600 0V550"/><path d="M640 0V550"/><path d="M680 0V550"/><path d="M720 0V550"/><path d="M760 0V550"/><path d="M0 30H800"/><path d="M0 70H800"/><path d="M0 110H800"/><path d="M0 150H800"/><path d="M0 190H800"/><path d="M0 230H800"/><path d="M0 270H800"/><path d="M0 310H800"/><path d="M0 350H800"/><path d="M0 390H800"/><path d="M0 430H800"/><path d="M0 470H800"/><path d="M0 510H800"/></g><g opacity="1"><circle cx="400" cy="300" r="170" fill="none" stroke="url(#pil0-ar)" stroke-width="6"/><path d="M538.4 339.7A144 144 0 0 1 439.7 438.4" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M360.3 438.4A144 144 0 0 1 261.6 339.7" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M261.6 260.3A144 144 0 0 1 360.3 161.6" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M439.7 161.6A144 144 0 0 1 538.4 260.3" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><g fill="none" stroke="#7fd3f0" stroke-width="9"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g fill="#0f2639"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g stroke="#7fd3f0" stroke-opacity=".55" stroke-width="1.5"><path d="M400 152V448"/><path d="M252 300H548"/></g></g><a class="pil-link" href="#recursos-simulador" aria-label="Recursos: ir para o mini simulador"><circle cx="570" cy="300" r="26" fill="transparent"/><circle cx="570.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" stroke-width="5"/></a><a class="pil-link" href="#rc-cu" aria-label="Custeio: ir para o painel Custeio das operações"><circle cx="400" cy="470" r="26" fill="transparent"/><circle cx="400.0" cy="470.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" stroke-width="5"/></a><circle cx="400.0" cy="130.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" stroke-width="5"/><circle cx="230.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" stroke-width="5"/><g font-family="Space Grotesk,system-ui,sans-serif" font-weight="700" font-size="34" letter-spacing=".5"><text x="400" y="50" text-anchor="middle" fill="#e8f2f8">PLANEJAMENTO</text><text x="400" y="88" text-anchor="middle" fill="#e8f2f8">DA PRODUÇÃO</text><a class="pil-link" href="#rc-cu" tabindex="-1" aria-hidden="true"><text x="400" y="528" text-anchor="middle" fill="#e8f2f8">CUSTEIO</text></a><a class="pil-link" href="#recursos-simulador" tabindex="-1" aria-hidden="true"><text x="604" y="312" text-anchor="start" fill="#e8f2f8">RECURSOS</text></a><text x="196" y="312" text-anchor="end" fill="#e8f2f8">ENTREGAS</text></g></svg><figcaption><b>Os quatro pilares.</b> Recursos, Custeio, Planejamento da Produção e Entregas formam um só círculo.</figcaption></figure><figure class="ct-fig"><svg class="pilares" viewBox="0 0 800 550" role="img" aria-label="Variação: uma seta âmbar sai de Recursos e chega a Custeio, mostrando que os recursos se transformam em custeio." xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="pil1-bg" cx="50%" cy="52%" r="60%"><stop offset="0" stop-color="#14304a"/><stop offset="1" stop-color="#0b1b2c"/></radialGradient><linearGradient id="pil1-ar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3f0"/><stop offset="1" stop-color="#4f8fb0"/></linearGradient><marker id="pil1-m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b84b"/></marker></defs><rect width="800" height="550" fill="url(#pil1-bg)"/><g stroke="#7fd3f0" stroke-opacity=".06"><path d="M40 0V550"/><path d="M80 0V550"/><path d="M120 0V550"/><path d="M160 0V550"/><path d="M200 0V550"/><path d="M240 0V550"/><path d="M280 0V550"/><path d="M320 0V550"/><path d="M360 0V550"/><path d="M400 0V550"/><path d="M440 0V550"/><path d="M480 0V550"/><path d="M520 0V550"/><path d="M560 0V550"/><path d="M600 0V550"/><path d="M640 0V550"/><path d="M680 0V550"/><path d="M720 0V550"/><path d="M760 0V550"/><path d="M0 30H800"/><path d="M0 70H800"/><path d="M0 110H800"/><path d="M0 150H800"/><path d="M0 190H800"/><path d="M0 230H800"/><path d="M0 270H800"/><path d="M0 310H800"/><path d="M0 350H800"/><path d="M0 390H800"/><path d="M0 430H800"/><path d="M0 470H800"/><path d="M0 510H800"/></g><g opacity=".22"><circle cx="400" cy="300" r="170" fill="none" stroke="url(#pil1-ar)" stroke-width="6"/><path d="M538.4 339.7A144 144 0 0 1 439.7 438.4" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M360.3 438.4A144 144 0 0 1 261.6 339.7" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M261.6 260.3A144 144 0 0 1 360.3 161.6" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M439.7 161.6A144 144 0 0 1 538.4 260.3" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><g fill="none" stroke="#7fd3f0" stroke-width="9"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g fill="#0f2639"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g stroke="#7fd3f0" stroke-opacity=".55" stroke-width="1.5"><path d="M400 152V448"/><path d="M252 300H548"/></g></g><path d="M400 300L566.0 300.0A166 166 0 0 1 400.0 466.0Z" fill="#f2b84b" fill-opacity=".16"/><path d="M570.0 300.0A170 170 0 0 1 400.0 470.0" fill="none" stroke="#7fd3f0" stroke-width="6"/><path d="M538.4 339.7A144 144 0 0 1 439.7 438.4" fill="none" stroke="#7fd3f0" stroke-opacity=".6" stroke-width="2"/><path d="M588.2 326.4A190 190 0 0 1 426.4 488.2" fill="none" stroke="#f2b84b" stroke-width="6" stroke-linecap="round" marker-end="url(#pil1-m)"/><circle cx="570.0" cy="300.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><circle cx="400.0" cy="470.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><circle cx="400.0" cy="130.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><circle cx="230.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><g font-family="Space Grotesk,system-ui,sans-serif" font-weight="700" font-size="34" letter-spacing=".5"><text x="400" y="50" text-anchor="middle" fill="#9fb7c8" fill-opacity=".3">PLANEJAMENTO</text><text x="400" y="88" text-anchor="middle" fill="#9fb7c8" fill-opacity=".3">DA PRODUÇÃO</text><text x="400" y="528" text-anchor="middle" fill="#f2b84b">CUSTEIO</text><text x="604" y="312" text-anchor="start" fill="#f2b84b">RECURSOS</text><text x="196" y="312" text-anchor="end" fill="#9fb7c8" fill-opacity=".3">ENTREGAS</text></g></svg><figcaption><b>Recursos → Custeio.</b> Os recursos do negócio se transformam no custeio.</figcaption></figure><figure class="ct-fig"><svg class="pilares" viewBox="0 0 800 550" role="img" aria-label="Variação: uma seta âmbar sobe de Custeio até Planejamento da Produção, mostrando que o custeio se transforma no planejamento da produção." xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="pil2-bg" cx="50%" cy="52%" r="60%"><stop offset="0" stop-color="#14304a"/><stop offset="1" stop-color="#0b1b2c"/></radialGradient><linearGradient id="pil2-ar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3f0"/><stop offset="1" stop-color="#4f8fb0"/></linearGradient><marker id="pil2-m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b84b"/></marker></defs><rect width="800" height="550" fill="url(#pil2-bg)"/><g stroke="#7fd3f0" stroke-opacity=".06"><path d="M40 0V550"/><path d="M80 0V550"/><path d="M120 0V550"/><path d="M160 0V550"/><path d="M200 0V550"/><path d="M240 0V550"/><path d="M280 0V550"/><path d="M320 0V550"/><path d="M360 0V550"/><path d="M400 0V550"/><path d="M440 0V550"/><path d="M480 0V550"/><path d="M520 0V550"/><path d="M560 0V550"/><path d="M600 0V550"/><path d="M640 0V550"/><path d="M680 0V550"/><path d="M720 0V550"/><path d="M760 0V550"/><path d="M0 30H800"/><path d="M0 70H800"/><path d="M0 110H800"/><path d="M0 150H800"/><path d="M0 190H800"/><path d="M0 230H800"/><path d="M0 270H800"/><path d="M0 310H800"/><path d="M0 350H800"/><path d="M0 390H800"/><path d="M0 430H800"/><path d="M0 470H800"/><path d="M0 510H800"/></g><g opacity=".22"><circle cx="400" cy="300" r="170" fill="none" stroke="url(#pil2-ar)" stroke-width="6"/><path d="M538.4 339.7A144 144 0 0 1 439.7 438.4" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M360.3 438.4A144 144 0 0 1 261.6 339.7" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M261.6 260.3A144 144 0 0 1 360.3 161.6" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M439.7 161.6A144 144 0 0 1 538.4 260.3" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><g fill="none" stroke="#7fd3f0" stroke-width="9"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g fill="#0f2639"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g stroke="#7fd3f0" stroke-opacity=".55" stroke-width="1.5"><path d="M400 152V448"/><path d="M252 300H548"/></g></g><g fill="none" stroke="#7fd3f0" stroke-width="4.5"><rect x="370" y="130" width="60" height="340" rx="24.0"/></g><rect x="373" y="133" width="54" height="334" rx="21.0" fill="#f2b84b" fill-opacity=".16"/><path d="M400 440V160" fill="none" stroke="#f2b84b" stroke-width="6" stroke-linecap="round" marker-end="url(#pil2-m)"/><circle cx="570.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><circle cx="400.0" cy="470.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><circle cx="400.0" cy="130.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><circle cx="230.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><g font-family="Space Grotesk,system-ui,sans-serif" font-weight="700" font-size="34" letter-spacing=".5"><text x="400" y="50" text-anchor="middle" fill="#f2b84b">PLANEJAMENTO</text><text x="400" y="88" text-anchor="middle" fill="#f2b84b">DA PRODUÇÃO</text><text x="400" y="528" text-anchor="middle" fill="#f2b84b">CUSTEIO</text><text x="604" y="312" text-anchor="start" fill="#9fb7c8" fill-opacity=".3">RECURSOS</text><text x="196" y="312" text-anchor="end" fill="#9fb7c8" fill-opacity=".3">ENTREGAS</text></g></svg><figcaption><b>Custeio → Planejamento da Produção.</b> O custeio se transforma no planejamento da produção.</figcaption></figure><figure class="ct-fig"><svg class="pilares" viewBox="0 0 800 550" role="img" aria-label="Variação: uma seta âmbar vai de Planejamento da Produção até Entregas, mostrando como os dois pilares se relacionam." xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="pil3-bg" cx="50%" cy="52%" r="60%"><stop offset="0" stop-color="#14304a"/><stop offset="1" stop-color="#0b1b2c"/></radialGradient><linearGradient id="pil3-ar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3f0"/><stop offset="1" stop-color="#4f8fb0"/></linearGradient><marker id="pil3-m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b84b"/></marker></defs><rect width="800" height="550" fill="url(#pil3-bg)"/><g stroke="#7fd3f0" stroke-opacity=".06"><path d="M40 0V550"/><path d="M80 0V550"/><path d="M120 0V550"/><path d="M160 0V550"/><path d="M200 0V550"/><path d="M240 0V550"/><path d="M280 0V550"/><path d="M320 0V550"/><path d="M360 0V550"/><path d="M400 0V550"/><path d="M440 0V550"/><path d="M480 0V550"/><path d="M520 0V550"/><path d="M560 0V550"/><path d="M600 0V550"/><path d="M640 0V550"/><path d="M680 0V550"/><path d="M720 0V550"/><path d="M760 0V550"/><path d="M0 30H800"/><path d="M0 70H800"/><path d="M0 110H800"/><path d="M0 150H800"/><path d="M0 190H800"/><path d="M0 230H800"/><path d="M0 270H800"/><path d="M0 310H800"/><path d="M0 350H800"/><path d="M0 390H800"/><path d="M0 430H800"/><path d="M0 470H800"/><path d="M0 510H800"/></g><g opacity=".22"><circle cx="400" cy="300" r="170" fill="none" stroke="url(#pil3-ar)" stroke-width="6"/><path d="M538.4 339.7A144 144 0 0 1 439.7 438.4" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M360.3 438.4A144 144 0 0 1 261.6 339.7" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M261.6 260.3A144 144 0 0 1 360.3 161.6" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M439.7 161.6A144 144 0 0 1 538.4 260.3" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><g fill="none" stroke="#7fd3f0" stroke-width="9"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g fill="#0f2639"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g stroke="#7fd3f0" stroke-opacity=".55" stroke-width="1.5"><path d="M400 152V448"/><path d="M252 300H548"/></g></g><path d="M400 300L234.0 300.0A166 166 0 0 1 400.0 134.0Z" fill="#f2b84b" fill-opacity=".16"/><path d="M230.0 300.0A170 170 0 0 1 400.0 130.0" fill="none" stroke="#7fd3f0" stroke-width="6"/><path d="M261.6 260.3A144 144 0 0 1 360.3 161.6" fill="none" stroke="#7fd3f0" stroke-opacity=".6" stroke-width="2"/><path d="M367.0 112.9A190 190 0 0 0 211.8 273.6" fill="none" stroke="#f2b84b" stroke-width="6" stroke-linecap="round" marker-end="url(#pil3-m)"/><circle cx="570.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><circle cx="400.0" cy="470.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><circle cx="400.0" cy="130.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><circle cx="230.0" cy="300.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><g font-family="Space Grotesk,system-ui,sans-serif" font-weight="700" font-size="34" letter-spacing=".5"><text x="400" y="50" text-anchor="middle" fill="#f2b84b">PLANEJAMENTO</text><text x="400" y="88" text-anchor="middle" fill="#f2b84b">DA PRODUÇÃO</text><text x="400" y="528" text-anchor="middle" fill="#9fb7c8" fill-opacity=".3">CUSTEIO</text><text x="604" y="312" text-anchor="start" fill="#9fb7c8" fill-opacity=".3">RECURSOS</text><text x="196" y="312" text-anchor="end" fill="#f2b84b">ENTREGAS</text></g></svg><figcaption><b>Planejamento da Produção → Entregas.</b> Como o planejamento da produção se relaciona com as entregas.</figcaption></figure>
     </div>
   </article>
 </div></section>
@@ -2821,7 +2963,7 @@ window.vgMoeda=function(inp){
     function op2(o,x,y){
       if(o==='*')return function(v){return x(v)*y(v);};
       if(o==='/')return function(v){var d=y(v);return d?x(v)/d:0;};
-      if(o==='%')return function(v){var d=y(v);return d?Math.round(((x(v)+1e-9)%d)*100)/100:0;};
+      if(o==='%')return function(v){var d=y(v);return d?limpo(x(v)%d):0;};
       if(o==='+')return function(v){return x(v)+y(v);};
       return function(v){return x(v)-y(v);};}
     function mult(){var a=prim();while(ver('*')||ver('/')||ver('%')){var o=t[p++].op;a=op2(o,a,prim());}return a;}
@@ -2843,6 +2985,11 @@ window.vgMoeda=function(inp){
   }
 
   function cod(c){return c.codigo||c.id;}
+  /* sem arredondamento: as contas seguem com todas as casas. limpo() só tira o ruído do ponto flutuante
+     (1234,56 % 10 dá 4,5599999999999 no computador; aqui volta a 4,56). duas() corta, sem arredondar,
+     nas duas casas depois da vírgula, só para mostrar (1.118,1818... aparece como 1.118,18). */
+  function limpo(v){return isFinite(v)?parseFloat(Number(v).toPrecision(12)):v;}
+  function duas(v){return isFinite(v)?Math.trunc(limpo(v*100))/100:v;}
   /* códigos: letras minúsculas sem acento, números e _, começando por letra; sem repetir no mesmo simulador */
   function conferirCodigos(campos){
     var vistos={};
@@ -2906,14 +3053,18 @@ window.vgMoeda=function(inp){
     sec=document.createElement('section');sec.className='band sim-novo';sec.id=id;
     sec.innerHTML='<div class="in"><div class="head"><p class="eyebrow">Simulador · <span class="sim-nome"></span></p><h2></h2><p class="lede"></p></div>'+
       '<div class="pr"><form class="pr-in" onsubmit="return false"><div class="fields two sim-extras" data-extras="'+id+'"></div><p class="hint" data-vazio hidden>Este simulador ainda não tem campos.</p></form>'+
-      '<div class="pr-out" aria-live="polite" data-res></div></div></div>';
+      '<div class="pr-out" aria-live="polite" data-res></div></div>'+
+      '<div class="sim-salvar"><button type="button" class="btn go" data-salvar hidden>Salvar simulação</button><a class="btn go" href="#cadastro" data-cadastre hidden>Cadastre-se para salvar</a><p class="hint" data-msg role="status"></p><p class="hint sim-aviso" data-aviso></p></div>'+
+      '<div class="sim-hist" data-hist hidden><p class="sim-hist-tit">Minhas simulações salvas</p><ul></ul></div></div>';
     /* depois do último simulador (antes do "Gostou?") */
     var ult=null;view.querySelectorAll('section.band[id]').forEach(function(x){if(SIMS.indexOf(x.id)>=0&&SIMS.indexOf(x.id)<SIMS.indexOf(id))ult=x;});
     var ref=ult?ult.nextSibling:null;view.insertBefore(sec,ref);
-    sec.querySelector('form').addEventListener('input',function(e){if(!e.target.readOnly)recalcular();});
+    sec.querySelector('form').addEventListener('input',function(e){if(!e.target.readOnly){recalcular();msgSim(id,'');}});
+    sec.querySelector('[data-salvar]').addEventListener('click',function(){salvarSimulacao(id);});
+    atualizarHistorico(id);
     return sec;
   }
-  function fmtNum(v){return isFinite(v)?Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—';}
+  function fmtNum(v){return isFinite(v)?Number(duas(v)).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—';}
   /* leitura local do passo a passo, usada enquanto não há comandos interpretados pelo Claude.
      Aceita linhas como "3. remuneracao = (vendas − energiaentrega) × 0,1" ou "energiaentrega recebe ...";
      "último dígito ... decimais/centavos" de um campo vira "campo % 10". Linhas que não viram fórmula são ignoradas. */
@@ -2941,14 +3092,22 @@ window.vgMoeda=function(inp){
     if(!cm.length)cm=comandosLocais(o); /* sem comandos do Claude: lê as linhas "código = fórmula" do próprio passo a passo */
     cm.sort(function(a,b){return (a&&a.ordem||0)-(b&&b.ordem||0);});
     var porCod={};o.campos.forEach(function(c){porCod[cod(c)]=c;});
+    var saidas={};cm.forEach(function(x){if(x&&x.formula&&x.resultado)saidas[String(x.resultado).trim().toLowerCase()]=1;});
+    var entradas={};o.campos.forEach(function(c){var k=cod(c);if(!saidas[k]&&!c.excluido)entradas[k]=val[k];});
+    /* com as vendas (as entradas) em zero ou vazias, a conta não acontece: os campos calculados ficam em branco */
+    var semConta=!Object.keys(entradas).some(function(k){return entradas[k]>0;});
     cm.forEach(function(x){if(!x||!x.formula||!x.resultado)return;var k=String(x.resultado).trim().toLowerCase(),v;
-      try{v=analisar(x.formula).calc(val);}catch(e){v=NaN;}
-      if(isFinite(v))v=Math.round(v*100)/100;
+      if(semConta)v=NaN;else try{v=analisar(x.formula).calc(val);}catch(e){v=NaN;}
+      /* sem arredondar: o próximo passo usa o valor com todas as casas */
       if(/^[a-z_][a-z0-9_]*$/.test(k))val[k]=isFinite(v)?v:0;
       /* o resultado tem o código de um campo do simulador: o campo é preenchido na hora e fica como automático */
       var c=porCod[k],i=c&&inputDe(id,c.id);
-      if(i&&i!==document.activeElement){i.value=isFinite(v)?v:0;i.readOnly=true;i.classList.add('sim-auto');var l=i.closest('label');if(l)l.classList.add('sim-auto-l');}
+      if(i&&i!==document.activeElement){i.value=semConta?'':isFinite(v)?duas(v):0;i.readOnly=true;i.tabIndex=-1;i.classList.add('sim-auto');var l=i.closest('label');if(l)l.classList.add('sim-auto-l');}
       linhas.push({rot:x.descricao||k,cod:k,v:v,campo:!!c});});
+    var res={};linhas.forEach(function(l){if(isFinite(l.v))res[l.cod]=l.v;});
+    ultimaSim[id]={nome:o.nome,entradas:entradas,resultados:res,
+      formulas:cm.filter(function(x){return x&&x.formula&&x.resultado;}).map(function(x){return {ordem:x.ordem||0,resultado:String(x.resultado).trim().toLowerCase(),formula:String(x.formula).slice(0,200)};}),
+      rotulos:o.campos.reduce(function(a,c){a[cod(c)]=c.rotulo;return a;},{})};
     /* resultados que já aparecem num campo do simulador não se repetem na coluna da direita;
        se todos estão nos campos, a coluna some e os campos ocupam a largura toda */
     var soCampos=linhas.length&&linhas.every(function(l){return l.campo;});
@@ -2956,6 +3115,55 @@ window.vgMoeda=function(inp){
     linhas=linhas.filter(function(l){return !l.campo;}).length?linhas.filter(function(l){return !l.campo;}):linhas;
     box.innerHTML=linhas.length?linhas.map(function(l){return '<div class="out-row"><small>'+esc(l.cod)+'</small><b class="mono">'+esc(fmtNum(l.v))+'</b><p>'+esc(l.rot)+'</p></div>';}).join(''):
       '<div class="out-row"><small>Resultados</small><p>'+(admin()?'Escreva o passo a passo no Administrador e clique em Salvar: o Claude gera os cálculos e os resultados aparecem aqui.':'Em breve.')+'</p></div>';
+  }
+  /* histórico das simulações (supabase/simulacoes-2026-12.sql). Só grava quando a pessoa clica em "Salvar simulação".
+     Grava tudo: simulador, entradas e resultados com todas as casas, fórmulas usadas, data e hora (no banco) e a conta.
+     Só para quem tem conta: fica no histórico da própria conta, que só a pessoa vê; o × à esquerda apaga só aquela simulação.
+     Sem conta, o botão vira "Cadastre-se para salvar" e nada é gravado. */
+  var ultimaSim={},usuarioSim=null;
+  var AVISO_CONTA='A simulação fica no histórico da sua conta, com data e hora, até você excluir (botão × ao lado de cada uma). Só você vê. Se excluir a conta, o histórico sai junto.',
+      AVISO_ANON='Salvar o histórico de simulações é só para quem tem conta. Sem conta, nada é guardado: o simulador calcula aqui na tela e pronto. Já tem conta? Entre para salvar.';
+  function msgSim(id,t,ruim){var sec=$(id),m=sec&&sec.querySelector('[data-msg]');if(!m)return;m.textContent=t;m.classList.toggle('bad',!!ruim);}
+  function dataHora(v){var d=new Date(v);return isNaN(d)?'':d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+  function salvarSimulacao(id){
+    var s=ultimaSim[id],sec=$(id),b=sec&&sec.querySelector('[data-salvar]');if(!s||!b)return;
+    if(!sb||!usuarioSim){msgSim(id,'Entre na sua conta ou cadastre-se para salvar simulações.',true);return;}
+    var vals=Object.keys(s.entradas).map(function(k){return s.entradas[k];});
+    if(!vals.some(function(v){return isFinite(v)&&v>0;})||vals.some(function(v){return !isFinite(v)||v<0;})){msgSim(id,'Digite as vendas, um valor maior que zero, antes de salvar.',true);return;}
+    b.disabled=true;msgSim(id,'Salvando...');
+    var reg={user_id:usuarioSim.id,simulador:id,nome:String(s.nome||'').slice(0,60),entradas:s.entradas,resultados:s.resultados,formulas:s.formulas};
+    sb.from('simulacoes').insert(reg).select('id,criado_em,entradas,resultados').then(function(r){b.disabled=false;
+      if(r.error){msgSim(id,'Não foi possível salvar a simulação. Tente de novo.',true);return;}
+      msgSim(id,'Simulação salva no seu histórico.');atualizarHistorico(id);
+    },function(){b.disabled=false;msgSim(id,'Não foi possível salvar a simulação. Tente de novo.',true);});
+  }
+  function linhaHist(id,x,rot){
+    var li=document.createElement('li'),bx=document.createElement('button'),tx=document.createElement('div');
+    bx.type='button';bx.className='sim-hist-x';bx.textContent='×';bx.setAttribute('aria-label','Excluir a simulação de '+dataHora(x.criado_em));
+    bx.addEventListener('click',function(){bx.disabled=true;
+      sb.from('simulacoes').delete().eq('id',x.id).then(function(r){if(r.error){bx.disabled=false;msgSim(id,'Não foi possível excluir. Tente de novo.',true);return;}
+        var ul=li.parentNode;li.remove();msgSim(id,'Simulação excluída.');if(ul&&!ul.children.length)ul.closest('[data-hist]').hidden=true;},function(){bx.disabled=false;});});
+    var e=x.entradas||{},r=x.resultados||{};
+    var ent=Object.keys(e).map(function(k){return (rot[k]||k)+' '+fmtNum(e[k]);}).join(' · ');
+    var res=Object.keys(r).filter(function(k){return !(k in e);}).map(function(k){return (rot[k]||k)+' '+fmtNum(r[k]);}).join(' · ');
+    tx.className='sim-hist-txt';tx.innerHTML='<b>'+esc(dataHora(x.criado_em))+'</b> · '+esc(ent)+(res?'<small>'+esc(res)+'</small>':'');
+    li.appendChild(bx);li.appendChild(tx);return li;
+  }
+  function atualizarHistorico(id){
+    var sec=$(id);if(!sec)return;var box=sec.querySelector('[data-hist]'),av=sec.querySelector('[data-aviso]');if(!box)return;
+    if(av)av.textContent=usuarioSim?AVISO_CONTA:AVISO_ANON;
+    var bs=sec.querySelector('[data-salvar]'),bc=sec.querySelector('[data-cadastre]');if(bs)bs.hidden=!usuarioSim;if(bc)bc.hidden=!!usuarioSim;
+    if(!sb||!usuarioSim){box.hidden=true;box.querySelector('ul').innerHTML='';return;}
+    var rot=cfgDe(id).campos.reduce(function(a,c){a[cod(c)]=c.rotulo;return a;},{});
+    sb.from('simulacoes').select('id,criado_em,entradas,resultados').eq('simulador',id).eq('user_id',usuarioSim.id).order('criado_em',{ascending:false}).limit(50).then(function(r){
+      var ul=box.querySelector('ul');ul.innerHTML='';
+      (r.data||[]).forEach(function(x){ul.appendChild(linhaHist(id,x,rot));});
+      box.hidden=!ul.children.length;
+    },function(){box.hidden=true;});
+  }
+  if(sb&&sb.auth){
+    sb.auth.getSession().then(function(r){usuarioSim=r&&r.data&&r.data.session&&r.data.session.user||null;SIMS.forEach(function(id){if(ehNovo(id))atualizarHistorico(id);});});
+    sb.auth.onAuthStateChange(function(ev,sess){var u=sess&&sess.user||null;if((u&&u.id)===(usuarioSim&&usuarioSim.id))return;usuarioSim=u;SIMS.forEach(function(id){if(ehNovo(id))atualizarHistorico(id);});});
   }
   function recalcular(){SIMS.forEach(aplicarFormulas);SIMS.forEach(function(id){if(ehNovo(id))resultadosNovo(id);});if(typeof window.vgSimRecalc==='function')window.vgSimRecalc();}
   ['calc','custos'].forEach(function(f){var form=$(f);if(form)form.addEventListener('input',function(e){if(!e.target.readOnly)recalcular();});});
@@ -3215,8 +3423,9 @@ window.vgMoeda=function(inp){
       var ativos=o.campos.filter(function(x){return !x.excluido;}),excl=o.campos.filter(function(x){return x.excluido;});
       var fech=recolhido[id]!==false;
       return '<div class="adm-simc'+(fech?' fechado':'')+'" data-simc="'+id+'">'+
-        '<div class="adm-simc-cab"><label class="adm-sim"><input type="checkbox" data-f="visivel"'+(o.visivel?' checked':'')+'><span><b>'+esc(o.nome)+'</b> visível no site<small>Desligado, o simulador não aparece para os usuários.</small></span></label>'+
-        '<button type="button" class="btn adm-tog" data-tog="'+id+'" aria-expanded="'+(!fech)+'" title="'+(fech?'Expandir':'Recolher')+' os campos">'+(fech?'▸':'▾')+'</button></div>'+
+        '<div class="adm-simc-cab">'+
+        '<button type="button" class="btn adm-tog" data-tog="'+id+'" aria-expanded="'+(!fech)+'" title="'+(fech?'Expandir':'Recolher')+' os campos">'+(fech?'▸':'▾')+'</button>'+
+        '<label class="adm-sim"><input type="checkbox" data-f="visivel"'+(o.visivel?' checked':'')+'><span><b>'+esc(o.nome)+'</b> visível no site<small>Desligado, o simulador não aparece para os usuários.</small></span></label></div>'+
         '<div class="adm-simc-corpo"'+(fech?' hidden':'')+'>'+
         '<div class="fields adm-simc-topo"><label><span>Nome do simulador</span><input data-f="nome" maxlength="'+LIM.nome+'" value="'+esc(o.nome)+'"></label>'+
         '<div class="adm-esp"><label class="adm-ok"><input type="checkbox" data-f="especial"'+(o.especial?' checked':'')+'><span>Simulador especial<small>Marque para cobrar pelo uso deste simulador.</small></span></label>'+
@@ -3236,7 +3445,7 @@ window.vgMoeda=function(inp){
           (x.fixo?'<span class="msg">Principal</span>':'<button type="button" class="btn" data-del="'+esc(x.id)+'">Excluir</button>')+'</div></div>';}).join('')+
         (ehNovo(id)?'<datalist id="adm-paineis-'+id+'">'+ativos.map(function(x){return String(x.painel||'').trim();}).filter(function(v,k,a){return v&&a.indexOf(v)===k;}).map(function(v){return '<option value="'+esc(v)+'">';}).join('')+'</datalist>':'')+
         (excl.length?'<div class="adm-excl">Campos excluídos: '+excl.map(function(x){return '<button type="button" class="btn" data-res="'+esc(x.id)+'">Restaurar '+esc(x.rotulo)+'</button>';}).join('')+'</div>':'')+
-        '<div class="adm-bar"><button type="button" class="btn" data-add="'+id+'">Acrescentar campo</button></div>'+
+        '<div class="adm-bar adm-add"><button type="button" class="btn go" data-add="'+id+'">Acrescentar campo</button></div>'+
         '<p class="msg">'+(ehNovo(id)?'Campos que o usuário preenche (valores em reais). Os cálculos e resultados vêm do passo a passo abaixo, interpretado pelo Claude ao salvar. Campos com o mesmo nome em "Painel" aparecem juntos num só painel do site.':id==='raio-x'?'Campos novos são custos por venda: aparecem como "Custos relacionados à entrega do produto/valor" e são descontados do lucro.':'Campos novos são custos mensais: entram no custo operacional e na meta de faturamento.')+'</p>'+
         '<div class="fields adm-passos"><label><span>Passo a passo para executar o simulador</span><textarea data-f="passos" maxlength="'+LIM.passos+'" placeholder="Descreva aqui, passo a passo, como o simulador deve funcionar.">'+esc(o.passos||'')+'</textarea></label></div>'+
         cmdsHtml(o)+
@@ -3574,5 +3783,80 @@ window.vgMoeda=function(inp){
 })();
 </script>
 
+<script>
+/* Conteúdo: mini simulador do pilar Recursos */
+(function(){
+  var inp=document.getElementById('rc-recursos');if(!inp)return;
+  var nf=function(v){return v.toLocaleString('pt-BR',{minimumFractionDigits:Math.round(v*100)%100?2:0,maximumFractionDigits:2});};
+  /* número no formato brasileiro: "1.234,56", "476", "119,5" ou "119.5" */
+  var num=function(t){if(t.indexOf(',')>-1)t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');return parseFloat(t);};
+  /* avalia uma expressão com + − × ÷ e parênteses, sem eval: "4*119", "400 + 76", "(100+19) x 4" */
+  function avaliar(txt){
+    var s=String(txt).replace(/[×xX]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/R\$/g,''),t=[],i=0,m;
+    while(i<s.length){var c=s[i];
+      if(/\s/.test(c)){i++;continue;}
+      if((m=/^(?:\d[\d.]*(?:,\d+)?|,\d+)/.exec(s.slice(i)))){var n=num(m[0]);if(!isFinite(n))throw 0;t.push(n);i+=m[0].length;continue;}
+      if('+-*/()'.indexOf(c)>=0){t.push(c);i++;continue;}
+      throw 0;}
+    var p=0;
+    function prim(){var k=t[p++];
+      if(typeof k==='number')return k;
+      if(k==='-')return -prim();
+      if(k==='+')return prim();
+      if(k==='('){var v=soma();if(t[p++]!==')')throw 0;return v;}
+      throw 0;}
+    function mult(){var a=prim();while(t[p]==='*'||t[p]==='/'){var o=t[p++],b=prim();a=o==='*'?a*b:(b?a/b:0);}return a;}
+    function soma(){var a=mult();while(t[p]==='+'||t[p]==='-'){var o=t[p++],b=mult();a=o==='+'?a+b:a-b;}return a;}
+    if(!t.length)return 0;
+    var r=soma();if(p<t.length||!isFinite(r))throw 0;return r;
+  }
+  var r2=function(v){return Math.round(v*100)/100;};
+  function calc(){
+    var rec=0,msg=document.getElementById('rc-expr');
+    try{rec=avaliar(inp.value);msg.textContent=/[-+*\/()×÷xX−]/.test(inp.value.replace(/^\s*-/,''))?'= '+nf(r2(rec)):'';msg.classList.remove('rc-erro');}
+    catch(_){msg.textContent='Conta inválida: use números, + − × ÷ e parênteses';msg.classList.add('rc-erro');}
+    /* calcula por venda e multiplica por 4 no fim */
+    var v=rec/4;
+    var e=v-Math.floor(v/10)*10;
+    var en=(v-e)/1.1;
+    var rm=v-(e+en);
+    var venda=r2(v),energia=r2(e*4),entrega=r2(en*4),remun=r2(rm*4);
+    document.getElementById('rc-venda').textContent=nf(venda);
+    document.getElementById('rc-entrega').textContent=nf(entrega);
+    document.getElementById('rc-remun').textContent=nf(remun);
+    document.getElementById('rc-energia').textContent=nf(energia);
+  }
+  inp.addEventListener('input',calc);calc();
+  /* quadro Aquisição de Recursos para Custeio */
+  function aquisicao(unidade,vendas,tot){
+    var nf2=function(v){return v.toLocaleString('pt-BR',{maximumFractionDigits:2});};
+    var g=0;try{g=avaliar(document.getElementById('aq-gasto').value);}catch(_){}
+    var ent=r2(unidade/2),soma=r2(ent+g),put=function(id,t){document.getElementById(id).textContent=t;};
+    put('aq-total',nf2(tot));put('aq-total-f',nf2(vendas)+' × '+nf2(unidade));
+    put('aq-unidade',nf2(unidade));put('aq-unidade-f','2 × '+nf2(ent));
+    put('aq-entrega',nf2(ent));put('aq-entrega-f',nf2(unidade)+' ÷ 2');
+    put('aq-soma',nf2(soma));put('aq-soma-f',nf2(ent)+' + '+nf2(r2(g)));
+    put('aq-dobro',nf2(r2(2*soma)));put('aq-dobro-f','2 × '+nf2(soma));
+    /* Custeio das operações */
+    var un=r2(2*soma),cap=r2(vendas*un),lg=0;try{lg=avaliar(document.getElementById('cu-log').value);}catch(_){}
+    put('cu-unidade',nf2(un));put('cu-unidade-f','2 × '+nf2(soma));
+    put('cu-captado',nf2(cap));put('cu-captado-f',nf2(vendas)+' × '+nf2(un));
+    put('cu-total',nf2(r2(cap+lg)));put('cu-total-f',nf2(cap)+' + '+nf2(r2(lg)));
+  }
+  /* painel de referência: números editáveis; Total captado = unidade de venda × quantidade de vendas */
+  function total(){
+    var val=function(id){try{return avaliar(document.getElementById(id).value);}catch(_){return 0;}};
+    /* Unidade de venda = entrega de valor + remuneração do entregador + energia para realizar entregas */
+    var unidade=r2(val('rc-ref-entrega')+val('rc-ref-remun')+val('rc-ref-energia'));
+    document.getElementById('rc-ref-unidade').textContent=nf(unidade);
+    var tot=r2(unidade*val('rc-ref-vendas'));
+    document.getElementById('rc-total').textContent=nf(tot);
+    /* o campo de recursos fica oculto: os resultados usam o Total captado */
+    inp.value=String(tot);calc();
+    aquisicao(unidade,val('rc-ref-vendas'),tot);
+  }
+  ['rc-ref-entrega','rc-ref-remun','rc-ref-energia','rc-ref-vendas','aq-gasto','cu-log'].forEach(function(id){document.getElementById(id).addEventListener('input',total);});total();
+})();
+</script>
 </body>
 </html>
