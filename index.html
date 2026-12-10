@@ -758,7 +758,7 @@ body.adm-prev-on{overflow:hidden}
 .adm-campo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,2fr) auto;gap:8px;align-items:end;padding-bottom:8px;border-bottom:1px dashed var(--line)}
 .adm-campo:not(:has(+ .adm-campo)){padding-bottom:0;border-bottom:0} /* o último campo da lista não leva linha nem espaço embaixo */
 .adm-campo.extra{grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,2fr) auto}
-.adm-campo.extra:has([data-f="painel"]){grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,1.6fr) minmax(0,.8fr) auto}
+.adm-campo.extra:has([data-f="painel"]){grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.7fr) auto}
 @media (max-width:900px){.adm-campo,.adm-campo.extra,.adm-campo.extra:has([data-f="painel"]){grid-template-columns:1fr 1fr}.adm-campo .adm-acts{grid-column:1/-1}}
 @media (max-width:560px){.adm-campo,.adm-campo.extra,.adm-campo.extra:has([data-f="painel"]){grid-template-columns:1fr}}
 .adm-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -3419,6 +3419,7 @@ window.vgMoeda=function(inp){
           '<label><span>Código</span><input data-f="codigo" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" value="'+esc(cod(x))+'" data-ant="'+esc(cod(x))+'"></label>'+
           '<label><span title="Aparece embaixo do campo">Texto descritivo</span><input data-f="descricao" maxlength="'+LIM.campoDesc+'" value="'+esc(x.descricao)+'"></label>'+
           (ehNovo(id)&&x.extra?'<label><span title="Campos com o mesmo nome de painel aparecem juntos no mesmo painel do site">Painel (opcional)</span><input data-f="painel" maxlength="'+LIM.painel+'" list="adm-paineis-'+id+'" value="'+esc(x.painel||'')+'"></label>':'')+
+          (ehNovo(id)&&x.extra?'<label><span title="Valor que já aparece no campo quando a página abre">Valor inicial (R$)</span><input data-f="valor" type="number" min="0" step="0.01" inputmode="decimal" value="'+esc(x.valor||0)+'"></label>':'')+
           '<div class="adm-acts"><button type="button" class="btn" data-up="'+esc(x.id)+'" aria-label="Subir campo"'+(k===0?' disabled':'')+'>↑</button>'+
           '<button type="button" class="btn" data-down="'+esc(x.id)+'" aria-label="Descer campo"'+(k===ativos.length-1?' disabled':'')+'>↓</button>'+
           (x.fixo?'<span class="msg">Principal</span>':'<button type="button" class="btn" data-del="'+esc(x.id)+'">Excluir</button>')+'</div></div>';}).join('')+
