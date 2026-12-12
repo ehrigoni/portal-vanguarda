@@ -1116,7 +1116,6 @@ body.adm-prev-on{overflow:hidden}
           <label for="c-aluguel"><span>Aluguel</span><input id="c-aluguel" type="number" min="0" step="50" value="1500" inputmode="decimal"></label>
           <label for="c-energia"><span>Energia</span><input id="c-energia" type="number" min="0" step="10" value="350" inputmode="decimal"></label>
           <label for="c-agua"><span>Água</span><input id="c-agua" type="number" min="0" step="10" value="100" inputmode="decimal"></label>
-          <label for="c-gas"><span>Gás</span><input id="c-gas" type="number" min="0" step="10" value="50" inputmode="decimal"></label>
         </div>
       </fieldset>
       <fieldset>
@@ -1126,12 +1125,6 @@ body.adm-prev-on{overflow:hidden}
           <label for="c-insumos"><span>Insumos de produtos ou serviços</span><input id="c-insumos" type="number" min="0" step="50" value="1800" inputmode="decimal"></label>
         </div>
       </fieldset>
-      <fieldset>
-        <legend>Outros</legend>
-        <div class="fields two">
-          <label for="c-outros"><span>Outros custos</span><input id="c-outros" type="number" min="0" step="50" value="0" inputmode="decimal"></label>
-        </div>
-      </fieldset>
       <fieldset class="sim-extras-fs" hidden>
         <legend>Outros campos</legend>
         <div class="fields two sim-extras" data-extras="raio-x-preco"></div>
@@ -1139,7 +1132,7 @@ body.adm-prev-on{overflow:hidden}
       <p class="hint">Valores em reais, por mês. O exemplo preenchido é ilustrativo.</p>
     </form>
     <div class="pr-out" aria-live="polite">
-      <div class="out-row"><small>Custo operacional total</small><b class="mono" id="r-custo"></b><p>Pessoas, estrutura, conhecimento, insumos e outros custos somados.</p></div>
+      <div class="out-row"><small>Custo operacional total</small><b class="mono" id="r-custo"></b><p>Pessoas, estrutura, conhecimento e insumos somados.</p></div>
       <label class="out-row aliq" for="c-aliquota"><small>Alíquota de ganho</small><span class="aliq-in"><input id="c-aliquota" type="text" inputmode="decimal" value="10" maxlength="5" enterkeyhint="done" aria-describedby="aliq-d"><span aria-hidden="true">%</span></span><p id="aliq-d">Parte da meta para o lucro e para cada uma das três comissões. Altere para recalcular a meta.</p></label>
       <div class="out-row goalbox"><small>Meta de faturamento mensal</small><b class="mono" id="r-meta"></b><p>Quanto vender por mês para pagar a operação, as comissões e o lucro.</p></div>
       <ul class="mix" id="r-mix"></ul>
@@ -1590,7 +1583,7 @@ window.vgMoeda=function(inp){
   var fmtPct=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
   var num=document.getElementById('preco'), rng=document.getElementById('preco-faixa');
   /* máscara de moeda no preço e nas despesas em reais (o número de pessoas fica sem máscara) */
-  ['preco','c-salario','c-aluguel','c-energia','c-agua','c-gas','c-cursos','c-insumos','c-outros'].forEach(function(id){vgMoeda(document.getElementById(id));});
+  ['preco','c-salario','c-aluguel','c-energia','c-agua','c-cursos','c-insumos'].forEach(function(id){vgMoeda(document.getElementById(id));});
   var svgV=document.querySelectorAll('.rx .lbl-v'), svgP=document.getElementById('rx-price');
   /* campos acrescentados pelo administrador (aba Administrador > Simuladores) */
   /* campos do administrador com o mesmo código de um card (price, cstdelivery, profit...) não são custo adicional */
@@ -1697,7 +1690,7 @@ window.vgMoeda=function(inp){
     try{navigator.clipboard.writeText(txt).then(function(){b.textContent='Copiado';},sel);}catch(e){sel();}
     setTimeout(function(){b.textContent='Copiar';},2000);
   });});
-  var ids=['pessoas','salario','aluguel','energia','agua','gas','cursos','insumos','outros'];
+  var ids=['pessoas','salario','aluguel','energia','agua','cursos','insumos'];
   /* campo excluído pelo administrador conta como zero (número de pessoas excluído conta como 1) */
   function off(k){var l=document.querySelector('label[for="c-'+k+'"]');return !!(l&&l.classList.contains('sim-campo-off'));}
   function v(k){if(off(k))return k==='pessoas'?1:0;var n=parseFloat(document.getElementById('c-'+k).value);return n>0?n:0;}
@@ -1708,14 +1701,14 @@ window.vgMoeda=function(inp){
   function aliq(){var t=String(document.getElementById('c-aliquota').value||'').trim().replace(',','.'),n=parseFloat(t);
     if(!isFinite(n))n=t===''?0:10;return Math.min(ALIQ_MAX,Math.max(0,n))/100;}
   function custos(){
-    var equipe=v('pessoas')*v('salario'),estrutura=v('aluguel')+v('energia')+v('agua')+v('gas'),conh=v('cursos'),ins=v('insumos'),outros=v('outros');
+    var equipe=v('pessoas')*v('salario'),estrutura=v('aluguel')+v('energia')+v('agua'),conh=v('cursos'),ins=v('insumos');
     var ex=[];document.querySelectorAll('#custos [data-extra]').forEach(function(l){var n=parseFloat(l.querySelector('input').value);ex.push([l.querySelector('.sim-rot').textContent,n>0?n:0]);});
-    var total=equipe+estrutura+conh+ins+outros+ex.reduce(function(a,x){return a+x[1];},0),meta=total/(1-4*aliq());
+    var total=equipe+estrutura+conh+ins+ex.reduce(function(a,x){return a+x[1];},0),meta=total/(1-4*aliq());
     document.getElementById('r-custo').textContent=fmt.format(total);
     document.getElementById('r-pessoal').textContent=fmt.format(equipe);
     document.getElementById('r-pessoal').parentNode.hidden=off('salario'); /* sem salário médio, não há custo com pessoal */
     document.getElementById('r-meta').textContent=fmt.format(meta);
-    var rows=[['Pessoas',equipe],['Estrutura e contas',estrutura],['Cursos e treinamentos',conh],['Insumos',ins],['Outros custos',outros]].concat(ex);
+    var rows=[['Pessoas',equipe],['Estrutura e contas',estrutura],['Cursos e treinamentos',conh],['Insumos',ins]].concat(ex);
     var mix=document.getElementById('r-mix');mix.textContent='';
     rows.forEach(function(r){var li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=r[0];b.textContent=fmt.format(r[1]);li.appendChild(a);li.appendChild(b);mix.appendChild(li);});
   }
@@ -1750,7 +1743,7 @@ window.vgMoeda=function(inp){
     var lista=[].slice.call(document.querySelectorAll('#custos input[type=number],#custos input[data-moeda]')).filter(function(i){
       return i.id!=='c-pessoas'&&!i.readOnly&&!i.closest('.sim-campo-off');});
     if(atual>0){var f=alvo/atual;lista.forEach(function(i){var n=parseFloat(i.value);if(n>0)i.value=Math.round(n*f*100)/100;});}
-    else{var o=document.getElementById('c-outros');if(o&&lista.indexOf(o)>=0)o.value=Math.round(alvo*100)/100;else if(lista[0])lista[0].value=Math.round(alvo*100)/100;}
+    else if(lista[0])lista[0].value=Math.round(alvo*100)/100;
     document.getElementById('custos').dispatchEvent(new Event('input',{bubbles:true}));custos();
   }
   [['r-custo',function(v){return v;}],['r-meta',function(v){return v*(1-4*aliq());}]].forEach(function(x){
@@ -2944,7 +2937,7 @@ window.vgMoeda=function(inp){
 
   /* simuladores: o administrador define nome, descrição, instruções, campos (texto, fórmula e ordem) e quais aparecem
      no site (config_site.simuladores). Tudo o que é salvo aqui vale para a página de simuladores. */
-  var PRECO_FIXOS=[['pessoas','Número de pessoas'],['salario','Salário médio por pessoa'],['aluguel','Aluguel'],['energia','Energia'],['agua','Água'],['gas','Gás'],['cursos','Cursos e treinamentos'],['insumos','Insumos de produtos ou serviços'],['outros','Outros custos']];
+  var PRECO_FIXOS=[['pessoas','Número de pessoas'],['salario','Salário médio por pessoa'],['aluguel','Aluguel'],['energia','Energia'],['agua','Água'],['cursos','Cursos e treinamentos'],['insumos','Insumos de produtos ou serviços']];
   /* passo a passo atual do simulador 1 (Raio X da Venda); o texto antigo salvo no site é trocado por este ao abrir o Administrador */
   var PASSOS_RAIO_X=['1. cstdelivery = pegue o último dígito antes da vírgula do price e some com todos os demais dígitos (respeitando as casas decimais) que vierem após a vírgula do código price. Estes formam o cstdelivery.',
     '2. profit = (price - cstdelivery) x 0,1.','3. gaindelivery = profit.','4. gainseller = profit.','5. gainproducer = profit.',
