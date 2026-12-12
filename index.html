@@ -165,8 +165,8 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .bones .pct{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted)}
 #calc .head-bone .pct{font-size:13px}
 #calc .head-bone .bone-rng{accent-color:var(--amber)}
-/* três colunas: 3 caixas por linha, alinhadas com a linha final (custo, alíquota, meta); duas no celular */
-#raio-x-preco .pr{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch;grid-auto-flow:row dense;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+/* onze caixas, com a de insumos ocupando duas colunas: 3 linhas de 4 no computador e 6 linhas de 2 em telas menores; a linha final (custo, alíquota, meta) ocupa a largura toda */
+#raio-x-preco .pr{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch;grid-auto-flow:row dense;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
 #raio-x-preco .pr-in,#raio-x-preco .pr-in fieldset,#raio-x-preco .pr-in .fields{display:contents}
 #raio-x-preco .pr-in legend,#raio-x-preco .hint,#raio-x-preco .mix{display:none}
 #raio-x-preco .fields label,#raio-x-preco .out-row{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg);display:grid;gap:4px;align-content:start;min-width:0}
@@ -184,10 +184,12 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 #raio-x-preco label:has(>#c-salario){order:-3}
 #raio-x-preco .out-row.pessoal{grid-column:auto;order:-2}
 #raio-x-preco .out-row.pessoal small{order:-1} /* título acima do valor */
-#raio-x-preco label:has(>#c-transporte){order:-1}
+#raio-x-preco label:has(>#c-transporte),#raio-x-preco label:has(>#c-gastogas),#raio-x-preco label:has(>#c-comunic){order:-1}
+#raio-x-preco label:has(>#c-insumos){grid-column:span 2}
 #raio-x-preco .pr-out{display:grid;grid-column:1/-1;order:10;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:none;border:0;border-radius:0;padding:0}
 #raio-x-preco .pr-out .out-row{grid-column:auto;order:0}
-@media (max-width:640px){#raio-x-preco .pr{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px}#raio-x-preco .pr-out{grid-template-columns:1fr}
+@media (max-width:900px){#raio-x-preco .pr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){#raio-x-preco .pr{padding:16px}#raio-x-preco .pr-out{grid-template-columns:1fr}
   #raio-x-preco .fields label,#raio-x-preco .out-row.pessoal{padding:12px 8px}#raio-x-preco .fields input,#raio-x-preco .out-row.pessoal b{font-size:17px}} /* valores inteiros no celular */
 #raio-x-preco .aliq-in{display:flex;justify-content:center;align-items:baseline;gap:4px;font-family:var(--mono);font-size:20px;color:var(--glow)}
 #raio-x-preco .aliq-in input{width:5ch;min-width:0;background:transparent;border:0;border-bottom:1px dashed var(--line);color:var(--glow);font:inherit;text-align:center;padding:0;outline:none}
@@ -1111,7 +1113,9 @@ body.adm-prev-on{overflow:hidden}
         <div class="fields two">
           <label for="c-pessoas"><span>Número de pessoas</span><input id="c-pessoas" type="number" min="0" step="1" value="2" inputmode="numeric"></label>
           <label for="c-salario"><span>Salário médio por pessoa</span><input id="c-salario" type="number" min="0" step="100" value="2500" inputmode="decimal"></label>
-          <label for="c-transporte"><span>Gasto com transporte R$</span><input id="c-transporte" type="number" min="0" step="50" value="300" inputmode="decimal"></label>
+          <label for="c-transporte"><span>Gasto com transporte</span><input id="c-transporte" type="number" min="0" step="50" value="300" inputmode="decimal"></label>
+          <label for="c-gastogas"><span>Gasto com gás</span><input id="c-gastogas" type="number" min="0" step="10" value="50" inputmode="decimal"></label>
+          <label for="c-comunic"><span>Comunicações (celular, internet, ...)</span><input id="c-comunic" type="number" min="0" step="10" value="150" inputmode="decimal"></label>
         </div>
       </fieldset>
       <fieldset>
@@ -1136,7 +1140,7 @@ body.adm-prev-on{overflow:hidden}
       <p class="hint">Valores em reais, por mês. O exemplo preenchido é ilustrativo.</p>
     </form>
     <div class="pr-out" aria-live="polite">
-      <div class="out-row"><small>Custo operacional total</small><b class="mono" id="r-custo"></b><p>Pessoas, transporte, estrutura, conhecimento e insumos somados.</p></div>
+      <div class="out-row"><small>Custo operacional total</small><b class="mono" id="r-custo"></b><p>Pessoas, transporte, gás, comunicações, estrutura, conhecimento e insumos somados.</p></div>
       <label class="out-row aliq" for="c-aliquota"><small>Alíquota de ganho</small><span class="aliq-in"><input id="c-aliquota" type="text" inputmode="decimal" value="10" maxlength="5" enterkeyhint="done" aria-describedby="aliq-d"><span aria-hidden="true">%</span></span><p id="aliq-d">Parte da meta para o lucro e para cada uma das três comissões. Altere para recalcular a meta.</p></label>
       <div class="out-row goalbox"><small>Meta de faturamento mensal</small><b class="mono" id="r-meta"></b><p>Quanto vender por mês para pagar a operação, as comissões e o lucro.</p></div>
       <ul class="mix" id="r-mix"></ul>
@@ -1587,7 +1591,7 @@ window.vgMoeda=function(inp){
   var fmtPct=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
   var num=document.getElementById('preco'), rng=document.getElementById('preco-faixa');
   /* máscara de moeda no preço e nas despesas em reais (o número de pessoas fica sem máscara) */
-  ['preco','c-salario','c-aluguel','c-energia','c-agua','c-cursos','c-insumos','c-transporte'].forEach(function(id){vgMoeda(document.getElementById(id));});
+  ['preco','c-salario','c-aluguel','c-energia','c-agua','c-cursos','c-insumos','c-transporte','c-gastogas','c-comunic'].forEach(function(id){vgMoeda(document.getElementById(id));});
   var svgV=document.querySelectorAll('.rx .lbl-v'), svgP=document.getElementById('rx-price');
   /* campos acrescentados pelo administrador (aba Administrador > Simuladores) */
   /* campos do administrador com o mesmo código de um card (price, cstdelivery, profit...) não são custo adicional */
@@ -1694,7 +1698,7 @@ window.vgMoeda=function(inp){
     try{navigator.clipboard.writeText(txt).then(function(){b.textContent='Copiado';},sel);}catch(e){sel();}
     setTimeout(function(){b.textContent='Copiar';},2000);
   });});
-  var ids=['pessoas','salario','aluguel','energia','agua','cursos','insumos','transporte'];
+  var ids=['pessoas','salario','aluguel','energia','agua','cursos','insumos','transporte','gastogas','comunic'];
   /* campo excluído pelo administrador conta como zero (número de pessoas excluído conta como 1) */
   function off(k){var l=document.querySelector('label[for="c-'+k+'"]');return !!(l&&l.classList.contains('sim-campo-off'));}
   function v(k){if(off(k))return k==='pessoas'?1:0;var n=parseFloat(document.getElementById('c-'+k).value);return n>0?n:0;}
@@ -1705,14 +1709,14 @@ window.vgMoeda=function(inp){
   function aliq(){var t=String(document.getElementById('c-aliquota').value||'').trim().replace(',','.'),n=parseFloat(t);
     if(!isFinite(n))n=t===''?0:10;return Math.min(ALIQ_MAX,Math.max(0,n))/100;}
   function custos(){
-    var equipe=v('pessoas')*v('salario'),estrutura=v('aluguel')+v('energia')+v('agua'),conh=v('cursos'),ins=v('insumos'),transp=v('transporte');
+    var equipe=v('pessoas')*v('salario'),estrutura=v('aluguel')+v('energia')+v('agua'),conh=v('cursos'),ins=v('insumos'),transp=v('transporte'),gas=v('gastogas'),com=v('comunic');
     var ex=[];document.querySelectorAll('#custos [data-extra]').forEach(function(l){var n=parseFloat(l.querySelector('input').value);ex.push([l.querySelector('.sim-rot').textContent,n>0?n:0]);});
-    var total=equipe+transp+estrutura+conh+ins+ex.reduce(function(a,x){return a+x[1];},0),meta=total/(1-4*aliq());
+    var total=equipe+transp+gas+com+estrutura+conh+ins+ex.reduce(function(a,x){return a+x[1];},0),meta=total/(1-4*aliq());
     document.getElementById('r-custo').textContent=fmt.format(total);
     document.getElementById('r-pessoal').textContent=fmt.format(equipe);
     document.getElementById('r-pessoal').parentNode.hidden=off('salario'); /* sem salário médio, não há gasto com pessoal */
     document.getElementById('r-meta').textContent=fmt.format(meta);
-    var rows=[['Pessoas',equipe],['Gasto com transporte',transp],['Estrutura e contas',estrutura],['Cursos e treinamentos',conh],['Insumos',ins]].concat(ex);
+    var rows=[['Pessoas',equipe],['Gasto com transporte',transp],['Gasto com gás',gas],['Comunicações',com],['Estrutura e contas',estrutura],['Cursos e treinamentos',conh],['Insumos',ins]].concat(ex);
     var mix=document.getElementById('r-mix');mix.textContent='';
     rows.forEach(function(r){var li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=r[0];b.textContent=fmt.format(r[1]);li.appendChild(a);li.appendChild(b);mix.appendChild(li);});
   }
@@ -2941,7 +2945,7 @@ window.vgMoeda=function(inp){
 
   /* simuladores: o administrador define nome, descrição, instruções, campos (texto, fórmula e ordem) e quais aparecem
      no site (config_site.simuladores). Tudo o que é salvo aqui vale para a página de simuladores. */
-  var PRECO_FIXOS=[['pessoas','Número de pessoas'],['salario','Salário médio por pessoa'],['aluguel','Aluguel'],['energia','Energia'],['agua','Água'],['cursos','Cursos e treinamentos'],['insumos','Insumos de produtos ou serviços'],['transporte','Gasto com transporte R$']];
+  var PRECO_FIXOS=[['pessoas','Número de pessoas'],['salario','Salário médio por pessoa'],['aluguel','Aluguel'],['energia','Energia'],['agua','Água'],['cursos','Cursos e treinamentos'],['insumos','Insumos de produtos ou serviços'],['transporte','Gasto com transporte'],['gastogas','Gasto com gás'],['comunic','Comunicações (celular, internet, ...)']];
   /* passo a passo atual do simulador 1 (Raio X da Venda); o texto antigo salvo no site é trocado por este ao abrir o Administrador */
   var PASSOS_RAIO_X=['1. cstdelivery = pegue o último dígito antes da vírgula do price e some com todos os demais dígitos (respeitando as casas decimais) que vierem após a vírgula do código price. Estes formam o cstdelivery.',
     '2. profit = (price - cstdelivery) x 0,1.','3. gaindelivery = profit.','4. gainseller = profit.','5. gainproducer = profit.',
@@ -2958,10 +2962,10 @@ window.vgMoeda=function(inp){
   var INSTR_PRECO_ANTIGA='Preencha as despesas mensais da operação. O simulador soma o custo operacional e mostra a meta de faturamento que cobre esses custos, as comissões e o lucro.';
   var INSTR_PRECO='Preencha o número de pessoas, o salário médio e as despesas mensais da operação. O simulador soma o custo operacional total e, com a alíquota de ganho (10% de partida, você pode alterar), mostra a meta de faturamento que cobre esses custos, as comissões e o lucro.';
   var PASSOS_PRECO=['1. gastopessoal = pessoas × salario (card "Gasto total com pessoal", ao lado do salário médio)',
-    '2. custo = gastopessoal + transporte + aluguel + energia + agua + cursos + insumos + campos novos (card "Custo operacional total")',
+    '2. custo = gastopessoal + transporte + gastogas + comunic + aluguel + energia + agua + cursos + insumos + campos novos (card "Custo operacional total")',
     '3. aliquota = 10% (card "Alíquota de ganho": o usuário pode alterar no site, de 0% a 24%)',
     '4. meta = custo ÷ (1 − 4 × aliquota) (card "Meta de faturamento mensal": o lucro e cada uma das três comissões ficam com a alíquota da meta)',
-    '','Ordem no site: número de pessoas, salário médio, gasto total com pessoal e gasto com transporte no topo; depois os demais campos; no fim custo operacional total, alíquota de ganho e meta de faturamento.'].join('\n');
+    '','Ordem no site: número de pessoas, salário médio, gasto total com pessoal, gasto com transporte, gasto com gás e comunicações no topo; depois os demais campos; no fim custo operacional total, alíquota de ganho e meta de faturamento.'].join('\n');
   var DEF={
     'raio-x':{nome:'Raio X da Venda',descricao:'Para onde vai cada real que você vende',instrucoes:'Preencha o campo de preço de vendas.',
       passos:PASSOS_RAIO_X,
@@ -3075,7 +3079,9 @@ window.vgMoeda=function(inp){
       o.campos.push({id:y.id,codigo:okId(y.codigo)?y.codigo:y.id,rotulo:txt(y.rotulo,LIM.rotulo,'Campo'),descricao:txt(y.descricao,LIM.campoDesc,''),formula:txt(y.formula,LIM.formula,''),painel:txt(y.painel,LIM.painel,''),valor:Math.max(0,parseFloat(y.valor)||0),extra:true,_o:k});});
     o.campos.sort(function(a,b){return a._o-b._o;});o.campos.forEach(function(c){delete c._o;});
     /* Gasto com transporte agora é campo fixo: um campo novo salvo com esse nome (ou o antigo "Gasto total com pessoal") não aparece em dobro */
-    if(id==='raio-x-preco')o.campos=o.campos.filter(function(c){return !(c.extra&&/^gasto (total com pessoal|com transporte)( r\$)?$/.test(semAcento(c.rotulo).trim().toLowerCase().replace(/\s+/g,' ')));});
+    /* nome antigo "Gasto com transporte R$" salvo no Administrador: mostra "Gasto com transporte" (Salvar grava) */
+    o.campos.forEach(function(c){if(c.id==='transporte'&&!c.extra&&/^gasto com transporte r\$$/i.test(String(c.rotulo||'').trim()))c.rotulo='Gasto com transporte';});
+    if(id==='raio-x-preco')o.campos=o.campos.filter(function(c){return !(c.extra&&/^(gasto (total com pessoal|com transporte|com gas)( r\$)?|comunicacoes.*)$/.test(semAcento(c.rotulo).trim().toLowerCase().replace(/\s+/g,' ')));});
     if(conferirCodigos(o.campos))o.campos.forEach(function(c){c.codigo=c.id;}); /* códigos repetidos: volta aos originais */
     if(conferirFormulas(o.campos))o.campos.forEach(function(c){c.formula='';}); /* configuração inválida: ignora as fórmulas */
     return o;
