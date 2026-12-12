@@ -178,9 +178,11 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 #raio-x-preco .out-row b{font-size:20px;color:var(--glow);font-family:var(--mono);font-weight:400}
 #raio-x-preco .out-row p{font-size:13px}
 #raio-x-preco .out-row{grid-column:span 2;order:-1}
-/* ordem: número de pessoas e salário médio primeiro (só na ordem padrão; com a ordem do administrador os campos
-   ficam em #pr-ordem, fora dos fieldsets); no fim, custo operacional total, alíquota de ganho e a meta por último */
-#raio-x-preco fieldset label:has(>#c-pessoas),#raio-x-preco fieldset label:has(>#c-salario){order:-3}
+/* no fim: custo operacional total, alíquota de ganho e a meta por último */
+/* topo à esquerda: número de pessoas, salário médio e, à direita deste, o custo total com pessoal (vale também na ordem do administrador) */
+#raio-x-preco label:has(>#c-pessoas){order:-3}
+#raio-x-preco label:has(>#c-salario){order:-2}
+#raio-x-preco .out-row.pessoal{grid-column:auto;order:-1}
 #raio-x-preco .pr-out{display:grid;grid-column:1/-1;order:10;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:none;border:0;border-radius:0;padding:0}
 #raio-x-preco .pr-out .out-row{grid-column:auto;order:0}
 @media (max-width:640px){#raio-x-preco .pr-out{grid-template-columns:1fr;grid-column:span 2}} /* span 2 mantém os campos em duas colunas no celular */
@@ -1100,6 +1102,7 @@ body.adm-prev-on{overflow:hidden}
   </div>
   <div class="pr">
     <form class="pr-in" id="custos" onsubmit="return false">
+      <div class="out-row pessoal" aria-live="polite"><small>Custo total com pessoal</small><b class="mono" id="r-pessoal"></b></div>
       <fieldset>
         <legend>Pessoas</legend>
         <div class="fields two">
@@ -1709,6 +1712,8 @@ window.vgMoeda=function(inp){
     var ex=[];document.querySelectorAll('#custos [data-extra]').forEach(function(l){var n=parseFloat(l.querySelector('input').value);ex.push([l.querySelector('.sim-rot').textContent,n>0?n:0]);});
     var total=equipe+estrutura+conh+ins+outros+ex.reduce(function(a,x){return a+x[1];},0),meta=total/(1-4*aliq());
     document.getElementById('r-custo').textContent=fmt.format(total);
+    document.getElementById('r-pessoal').textContent=fmt.format(equipe);
+    document.getElementById('r-pessoal').parentNode.hidden=off('salario'); /* sem salário médio, não há custo com pessoal */
     document.getElementById('r-meta').textContent=fmt.format(meta);
     var rows=[['Pessoas',equipe],['Estrutura e contas',estrutura],['Cursos e treinamentos',conh],['Insumos',ins],['Outros custos',outros]].concat(ex);
     var mix=document.getElementById('r-mix');mix.textContent='';
