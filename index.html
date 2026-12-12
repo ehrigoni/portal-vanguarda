@@ -182,7 +182,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 /* topo à esquerda: número de pessoas, salário médio e, à direita deste, o custo total com pessoal (vale também na ordem do administrador) */
 #raio-x-preco label:has(>#c-pessoas){order:-3}
 #raio-x-preco label:has(>#c-salario){order:-2}
-#raio-x-preco .out-row.pessoal{grid-column:auto;order:-1}
+#raio-x-preco .out-row.pessoal{grid-column:auto;order:-1;align-content:center} /* só o valor, sem título */
 #raio-x-preco .pr-out{display:grid;grid-column:1/-1;order:10;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:none;border:0;border-radius:0;padding:0}
 #raio-x-preco .pr-out .out-row{grid-column:auto;order:0}
 @media (max-width:640px){#raio-x-preco .pr-out{grid-template-columns:1fr;grid-column:span 2}} /* span 2 mantém os campos em duas colunas no celular */
@@ -1102,7 +1102,7 @@ body.adm-prev-on{overflow:hidden}
   </div>
   <div class="pr">
     <form class="pr-in" id="custos" onsubmit="return false">
-      <div class="out-row pessoal" aria-live="polite"><small>Custo total com pessoal</small><b class="mono" id="r-pessoal"></b></div>
+      <div class="out-row pessoal" aria-live="polite" aria-label="Custo total com pessoal"><b class="mono" id="r-pessoal"></b></div>
       <fieldset>
         <legend>Pessoas</legend>
         <div class="fields two">
