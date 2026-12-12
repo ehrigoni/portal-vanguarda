@@ -3071,6 +3071,9 @@ window.vgMoeda=function(inp){
     salvos.forEach(function(y,k){if(y&&y.extra&&okId(y.id)&&o.campos.filter(function(c){return c.extra;}).length<LIM.extras&&!o.campos.some(function(c){return c.id===y.id;}))
       o.campos.push({id:y.id,codigo:okId(y.codigo)?y.codigo:y.id,rotulo:txt(y.rotulo,LIM.rotulo,'Campo'),descricao:txt(y.descricao,LIM.campoDesc,''),formula:txt(y.formula,LIM.formula,''),painel:txt(y.painel,LIM.painel,''),valor:Math.max(0,parseFloat(y.valor)||0),extra:true,_o:k});});
     o.campos.sort(function(a,b){return a._o-b._o;});o.campos.forEach(function(c){delete c._o;});
+    /* campo "Gasto total com pessoal R$" (salvo no Administrador) passou a se chamar "Gasto com transporte R$"; Salvar grava o novo.
+       O card calculado "Gasto total de pessoal" (pessoas × salário) não é campo e não muda */
+    o.campos.forEach(function(c){if(/^gasto total com pessoal( r\$)?$/.test(semAcento(c.rotulo).trim().toLowerCase().replace(/\s+/g,' ')))c.rotulo='Gasto com transporte R$';});
     if(conferirCodigos(o.campos))o.campos.forEach(function(c){c.codigo=c.id;}); /* códigos repetidos: volta aos originais */
     if(conferirFormulas(o.campos))o.campos.forEach(function(c){c.formula='';}); /* configuração inválida: ignora as fórmulas */
     return o;
