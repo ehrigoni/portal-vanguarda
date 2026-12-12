@@ -188,6 +188,9 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 #raio-x-preco label:has(>#c-insumos){grid-column:span 2}
 #raio-x-preco .pr-out{display:grid;grid-column:1/-1;order:10;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:none;border:0;border-radius:0;padding:0}
 #raio-x-preco .pr-out .out-row{grid-column:auto;order:0}
+/* números alinhados na horizontal: cada card ocupa 3 linhas da grade (título, valor, texto) e usa subgrid, então os valores de uma mesma fileira ficam na mesma altura */
+#raio-x-preco .fields label,#raio-x-preco .out-row{grid-row:span 3;grid-template-rows:subgrid;row-gap:4px}
+#raio-x-preco .fields label>span,#raio-x-preco .out-row small{align-self:end}
 @media (max-width:900px){#raio-x-preco .pr,#raio-x-preco .pr-out{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){#raio-x-preco .pr{padding:16px}#raio-x-preco .pr-out{grid-template-columns:1fr}
   #raio-x-preco .fields label,#raio-x-preco .out-row.pessoal{padding:12px 8px}#raio-x-preco .fields input,#raio-x-preco .out-row.pessoal b{font-size:17px}} /* valores inteiros no celular */
