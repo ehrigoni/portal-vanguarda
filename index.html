@@ -30,6 +30,7 @@ h3{font-size:19px;font-weight:500;line-height:1.3}
 p{margin:0}
 .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--glow)}
 .lede{color:var(--muted);max-width:62ch;font-size:17px}
+#raio-x .head .lede,#raio-x-preco .head .lede,.sim-novo .head .lede{white-space:pre-line} /* instruções em passos: cada linha do Administrador vira uma linha no site */
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
 /* topo */
@@ -2971,6 +2972,8 @@ window.vgMoeda=function(inp){
   /* Formação da meta de faturamento (raio-x-preco): o cálculo fica no código (função custos); o passo a passo abaixo
      só documenta no Administrador como o simulador funciona hoje */
   var INSTR_PRECO_ANTIGA='Preencha as despesas mensais da operação. O simulador soma o custo operacional e mostra a meta de faturamento que cobre esses custos, as comissões e o lucro.';
+  /* Raio X da Venda: instruções em passos numerados (uma linha por passo); a frase antiga, se ainda estiver no banco, vira a nova */
+  var INSTR_VENDA_ANTIGA='Preencha o campo de preço de vendas.',INSTR_VENDA='1. Preencha o campo de preço de vendas.\n2. O simulador calcula os demais campos de maneira automática.\n3. Ao mexer no texto de Vendas (faturamento) o simulador recalcula novamente os valores. Caso deseje mexer em algum componente do preço, o simulador recalcula os valores automaticamente.\n4. Ao clicar no botão Restaurar os valores padrão, o simulador restaura os valores iniciais do simulador.';
   var INSTR_PRECO_V2='Preencha o número de pessoas, o salário médio e as despesas mensais da operação. O simulador soma o custo operacional total e, com a alíquota de ganho (10% de partida, você pode alterar), mostra a meta de faturamento que cobre esses custos, as comissões e o lucro.';
   var INSTR_PRECO='Preencha o número de pessoas, o salário médio e as despesas mensais da operação. O simulador soma o custo operacional total e, com a alíquota de ganho (10% de partida, você pode alterar), mostra a meta de faturamento e o ganho líquido.';
   var PASSOS_PRECO=['1. gastopessoal = pessoas × salario (card "Gasto total com pessoal", ao lado do salário médio)',
@@ -2980,7 +2983,7 @@ window.vgMoeda=function(inp){
     '5. ganho = meta − custo = custo × aliquota (card "Ganho líquido", à direita da meta)',
     '','Ordem no site: número de pessoas, salário médio, gasto total com pessoal, gasto com transporte, gasto com gás e comunicações no topo; depois os demais campos; no fim custo operacional total, alíquota de ganho, meta de faturamento e ganho líquido.'].join('\n');
   var DEF={
-    'raio-x':{nome:'Raio X da Venda',descricao:'Para onde vai cada real que você vende',instrucoes:'Preencha o campo de preço de vendas.',
+    'raio-x':{nome:'Raio X da Venda',descricao:'Para onde vai cada real que você vende',instrucoes:INSTR_VENDA,
       passos:PASSOS_RAIO_X,
       campos:[{id:'preco',rotulo:'Preço de venda',descricao:'',fixo:true}]},
     'raio-x-preco':{nome:'Raio X do Preço',descricao:'Quanto o seu negócio precisa faturar por mês',instrucoes:INSTR_PRECO,passos:PASSOS_PRECO,
@@ -3001,7 +3004,7 @@ window.vgMoeda=function(inp){
      (Estimativa da produção: vendas de R$ 558,00) */
   var EXEMPLO_PADRAO={vendas:558};
   function exemploDe(c){var v=Number(c&&c.valor);return v>0?v:(EXEMPLO_PADRAO[String(c&&(c.codigo||c.id)||'').toLowerCase()]||0);}
-  var LIM={nome:60,descricao:140,instrucoes:400,rotulo:60,campoDesc:140,painel:40,formula:200,passos:5000,extras:12,codigoImg:50000,imagemPx:800,imagemB:1500000,preco:100000,arquivo:300000};
+  var LIM={nome:60,descricao:140,instrucoes:800,rotulo:60,campoDesc:140,painel:40,formula:200,passos:5000,extras:12,codigoImg:50000,imagemPx:800,imagemB:1500000,preco:100000,arquivo:300000};
   var cfgRaw={};
   function txt(v,n,d){v=typeof v==='string'?v.trim().slice(0,n):'';return v||d;}
   function okId(id){return typeof id==='string'&&/^[a-z][a-z0-9_]{0,19}$/.test(id);}
@@ -3081,6 +3084,7 @@ window.vgMoeda=function(inp){
       /* nome antigo "Formação do preço": mostra o novo, na mesma caixa (Salvar grava o novo) */
       o.nome=nomeNovo(o.nome);
       /* Formação da meta de faturamento: instruções antigas salvas ou passo a passo vazio mostram os atuais (Salvar grava) */
+      if(id==='raio-x'&&o.instrucoes.trim()===INSTR_VENDA_ANTIGA)o.instrucoes=d.instrucoes;
       if(id==='raio-x-preco'){if(o.instrucoes.trim()===INSTR_PRECO_ANTIGA||o.instrucoes.trim()===INSTR_PRECO_V2)o.instrucoes=d.instrucoes;if(!o.passos.trim()){o.passos=d.passos;o.comandos=null;}}
       o.especial=r.especial===true;o.preco=Math.min(LIM.preco,Math.max(0,Math.round((parseFloat(r.preco)||0)*100)/100));o.desconto=Math.min(o.preco,Math.max(0,Math.round((parseFloat(r.desconto)||0)*100)/100));
       o.imagem=typeof r.imagem==='string'&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(r.imagem)&&r.imagem.length<=LIM.imagemB?r.imagem:'';}
