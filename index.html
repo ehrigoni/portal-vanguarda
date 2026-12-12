@@ -199,11 +199,12 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 #raio-x-preco .fields label>span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 #raio-x-preco .fields input{-moz-appearance:textfield;appearance:textfield}
 #raio-x-preco .fields input::-webkit-inner-spin-button,#raio-x-preco .fields input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-#raio-x-preco .goalbox{border-color:var(--amber)}
-#raio-x-preco .goalbox b{color:var(--amber);font-size:20px}
+#raio-x-preco .goalbox,#raio-x-preco .out-row.custo,#raio-x-preco .out-row.ganho{border-color:var(--amber)}
+#raio-x-preco .goalbox b,#raio-x-preco .out-row.custo b,#raio-x-preco .out-row.ganho b{color:var(--amber);font-size:20px}
+#raio-x-preco .out-row.custo small,#raio-x-preco .out-row.ganho small{color:var(--amber)} /* custo e ganho líquido em âmbar, como a meta */
 #raio-x-preco .out-row[data-edit]{cursor:pointer}
 #raio-x-preco .out-row[data-edit]:hover,#raio-x-preco .out-row[data-edit]:focus-visible{border-color:var(--glow);outline:none}
-#raio-x-preco .goalbox[data-edit]:hover,#raio-x-preco .goalbox[data-edit]:focus-visible{border-color:var(--amber)}
+#raio-x-preco .goalbox[data-edit]:hover,#raio-x-preco .goalbox[data-edit]:focus-visible,#raio-x-preco .out-row.custo[data-edit]:hover,#raio-x-preco .out-row.custo[data-edit]:focus-visible{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 25%,transparent)}
 .bones li[data-edit]{cursor:pointer;transition:border-color .15s}
 .bones li[data-edit]:hover,.bones li[data-edit]:focus-visible{border-color:var(--glow);outline:none}
 .bones .v-in,.out-row .v-in{width:100%;min-width:0;box-sizing:border-box;background:var(--bg);border:1px solid var(--glow);border-radius:6px;color:var(--glow);font:inherit;padding:2px 8px}
@@ -1140,7 +1141,7 @@ body.adm-prev-on{overflow:hidden}
       <p class="hint">Valores em reais, por mês. O exemplo preenchido é ilustrativo.</p>
     </form>
     <div class="pr-out" aria-live="polite">
-      <div class="out-row"><small>Custo operacional total</small><b class="mono" id="r-custo"></b><p>Soma de todos os custos.</p></div>
+      <div class="out-row custo"><small>Custo operacional total</small><b class="mono" id="r-custo"></b><p>Soma de todos os custos.</p></div>
       <label class="out-row aliq" for="c-aliquota"><small>Alíquota de ganho</small><span class="aliq-in"><input id="c-aliquota" type="text" inputmode="decimal" value="10" maxlength="5" enterkeyhint="done" aria-describedby="aliq-d"><span aria-hidden="true">%</span></span><p id="aliq-d">Alíquota de ganho com a operação.</p></label>
       <div class="out-row goalbox"><small>Meta de faturamento mensal</small><b class="mono" id="r-meta"></b><p>Custo operacional total acrescido da alíquota de ganho.</p></div>
       <div class="out-row ganho"><small>Ganho líquido</small><b class="mono" id="r-ganho"></b><p>Meta de faturamento mensal menos o custo operacional total.</p></div>
