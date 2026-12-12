@@ -159,6 +159,8 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 #calc .bones li.head-bone .v-in{color:var(--amber)}
 #calc .bones li.head-bone:hover,#calc .bones li.head-bone:focus-visible{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 25%,transparent)}
 .bones-reset{margin-top:14px;width:100%}
+/* botões Restaurar valores padrão com 1/3 da largura (centralizados); no celular, nunca menores que 220px para o toque */
+.bones-reset,#raio-x-preco .pr-reset,.sim-novo .pr-reset{width:max(220px,33.33%)!important;justify-self:center;justify-content:center;margin-left:auto;margin-right:auto;display:flex}
 /* textos dos cards dos simuladores alinhados ao centro do card */
 .bones li,#raio-x-preco .fields label,#raio-x-preco .out-row{text-align:center}
 .bones .v-in,.out-row .v-in,#raio-x-preco .fields input{text-align:center}
