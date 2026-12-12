@@ -195,6 +195,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 #raio-x-preco label:has(>#c-insumos){grid-column:span 2}
 #raio-x-preco .pr-out{display:grid;grid-column:1/-1;order:10;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:none;border:0;border-radius:0;padding:0}
 #raio-x-preco .pr-out .out-row{grid-column:auto;order:0}
+#raio-x-preco .pr-reset{grid-column:1/-1;order:11;width:100%;justify-content:center} /* Restaurar valores padrão, embaixo dos resultados */
 /* números alinhados na horizontal: cada card ocupa 3 linhas da grade (título, valor, texto) e usa subgrid, então os valores de uma mesma fileira ficam na mesma altura */
 #raio-x-preco .fields label,#raio-x-preco .out-row{grid-row:span 3;grid-template-rows:subgrid;row-gap:4px}
 #raio-x-preco .fields label>span,#raio-x-preco .out-row small{align-self:end}
@@ -1106,7 +1107,7 @@ body.adm-prev-on{overflow:hidden}
         <li data-bone-extra hidden><small>Extras</small><b>Custos relacionados à entrega do produto/valor</b><span class="v" data-k="extra"></span><span class="bar"><i data-b="extra"></i></span></li>
         <li><small>Bacia</small><b>Lucro</b><span class="v" data-k="lucro"></span><span class="bar"><i data-b="lucro"></i></span></li>
       </ul>
-      <button type="button" class="btn bones-reset" id="bones-reset">Restaurar valores padrão</button>
+      <button type="button" class="btn go bones-reset" id="bones-reset">Restaurar valores padrão</button>
     </form>
   </div>
 </div></section>
@@ -1157,6 +1158,7 @@ body.adm-prev-on{overflow:hidden}
       <div class="out-row ganho"><small>Ganho líquido</small><b class="mono" id="r-ganho"></b><p>Meta de faturamento mensal menos o custo operacional total.</p></div>
       <ul class="mix" id="r-mix"></ul>
     </div>
+    <button type="button" class="btn go pr-reset" id="pr-reset">Restaurar valores padrão</button>
   </div>
 </div></section>
 <section class="band"><div class="in">
@@ -1739,6 +1741,10 @@ window.vgMoeda=function(inp){
     a.addEventListener('change',function(){a.value=String(Math.round(aliq()*10000)/100).replace('.',',');custos();});
     a.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();a.blur();}});})();
   custos();
+  /* Restaurar valores padrão: cada campo volta ao valor inicial (os campos novos ao valor de exemplo do Administrador) e a alíquota a 10% */
+  document.getElementById('pr-reset').addEventListener('click',function(){
+    document.querySelectorAll('#custos input').forEach(function(i){if(i.readOnly)return;i.value=i.dataset.padrao!=null?i.dataset.padrao:i.defaultValue;});
+    document.getElementById('c-aliquota').value='10';custos();});
   ['calc','custos'].forEach(function(f){var form=document.getElementById(f);
     form.addEventListener('input',function(e){if(e.target.closest('[data-extra]')){if(f==='calc')render(parseFloat(num.value));else custos();}});
     /* ao terminar um campo (Enter ou "próximo" no celular), o cursor passa ao campo seguinte do simulador */
@@ -2973,7 +2979,7 @@ window.vgMoeda=function(inp){
      só documenta no Administrador como o simulador funciona hoje */
   var INSTR_PRECO_ANTIGA='Preencha as despesas mensais da operação. O simulador soma o custo operacional e mostra a meta de faturamento que cobre esses custos, as comissões e o lucro.';
   /* Raio X da Venda: instruções em passos numerados (uma linha por passo); a frase antiga, se ainda estiver no banco, vira a nova */
-  var INSTR_VENDA_ANTIGA='Preencha o campo de preço de vendas.',INSTR_VENDA='1. Preencha o campo de preço de vendas.\n2. O simulador calcula os demais campos de maneira automática.\n3. Ao mexer no texto de Vendas (faturamento) o simulador recalcula novamente os valores. Caso deseje mexer em algum componente do preço, o simulador recalcula os valores automaticamente.\n4. Ao clicar no botão Restaurar os valores padrão, o simulador restaura os valores iniciais do simulador.';
+  var INSTR_VENDA_ANTIGAS=['Preencha o campo de preço de vendas.','1. Preencha o campo de preço de vendas.\n2. O simulador calcula os demais campos de maneira automática.\n3. Ao mexer no texto de Vendas (faturamento) o simulador recalcula novamente os valores. Caso deseje mexer em algum componente do preço, o simulador recalcula os valores automaticamente.\n4. Ao clicar no botão Restaurar os valores padrão, o simulador restaura os valores iniciais do simulador.'],INSTR_VENDA='1. Preencha o campo de Vendas (Faturamento).\n2. O simulador calcula os demais campos de maneira automática.\n3. Sempre que o valor de Vendas (Faturamento) for alterado, o simulador irá recalcular os valores automaticamente.\n4. Se algum componente do preço for alterado, o simulador recalcula os valores automaticamente.\n5. Ao clicar no botão Restaurar os valores padrão, o simulador restaura os valores iniciais do simulador.';
   var INSTR_PRECO_V2='Preencha o número de pessoas, o salário médio e as despesas mensais da operação. O simulador soma o custo operacional total e, com a alíquota de ganho (10% de partida, você pode alterar), mostra a meta de faturamento que cobre esses custos, as comissões e o lucro.';
   var INSTR_PRECO='Preencha o número de pessoas, o salário médio e as despesas mensais da operação. O simulador soma o custo operacional total e, com a alíquota de ganho (10% de partida, você pode alterar), mostra a meta de faturamento e o ganho líquido.';
   var PASSOS_PRECO=['1. gastopessoal = pessoas × salario (card "Gasto total com pessoal", ao lado do salário médio)',
@@ -3084,7 +3090,7 @@ window.vgMoeda=function(inp){
       /* nome antigo "Formação do preço": mostra o novo, na mesma caixa (Salvar grava o novo) */
       o.nome=nomeNovo(o.nome);
       /* Formação da meta de faturamento: instruções antigas salvas ou passo a passo vazio mostram os atuais (Salvar grava) */
-      if(id==='raio-x'&&o.instrucoes.trim()===INSTR_VENDA_ANTIGA)o.instrucoes=d.instrucoes;
+      if(id==='raio-x'&&INSTR_VENDA_ANTIGAS.indexOf(o.instrucoes.trim())>=0)o.instrucoes=d.instrucoes;
       if(id==='raio-x-preco'){if(o.instrucoes.trim()===INSTR_PRECO_ANTIGA||o.instrucoes.trim()===INSTR_PRECO_V2)o.instrucoes=d.instrucoes;if(!o.passos.trim()){o.passos=d.passos;o.comandos=null;}}
       o.especial=r.especial===true;o.preco=Math.min(LIM.preco,Math.max(0,Math.round((parseFloat(r.preco)||0)*100)/100));o.desconto=Math.min(o.preco,Math.max(0,Math.round((parseFloat(r.desconto)||0)*100)/100));
       o.imagem=typeof r.imagem==='string'&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(r.imagem)&&r.imagem.length<=LIM.imagemB?r.imagem:'';}
@@ -3276,7 +3282,7 @@ window.vgMoeda=function(inp){
           l=document.createElement('label');var sp=document.createElement('span'),inp=document.createElement('input');
           l.setAttribute('data-extra','');l.htmlFor='x-'+id+'-'+c.id;sp.className='sim-rot';sp.textContent=c.rotulo;
           inp.id='x-'+id+'-'+c.id;inp.dataset.id=c.id;inp.dataset.cod=cod(c);inp.type='number';inp.min='0';inp.step='any';inp.inputMode='decimal';inp.setAttribute('enterkeyhint','next');
-          inp.value=ant[c.id]!=null?ant[c.id]:exemploDe(c);window.vgMoeda(inp);l.appendChild(sp);l.appendChild(inp);
+          inp.dataset.padrao=String(exemploDe(c));inp.value=ant[c.id]!=null?ant[c.id]:exemploDe(c);window.vgMoeda(inp);l.appendChild(sp);l.appendChild(inp);
         }else{
           var inp2=inputDe(id,c.id);l=inp2&&document.querySelector('label[for="'+inp2.id+'"]');if(!l)return;
           var rot=l.querySelector('.sim-rot')||l.querySelector('span');if(rot)rot.textContent=c.rotulo;
