@@ -2927,6 +2927,10 @@ window.vgMoeda=function(inp){
   /* passo a passo antigo do simulador 1 (só o último dígito) ou o novo com o erro "erice"; comparado sem espaços nem maiúsculas */
   function passosAntigo(t){t=String(t||'').toLowerCase().replace(/\s+/g,'');
     return t.indexOf('cstdelivery=pegueoúltimodígitodocódigoprice')===0||t.indexOf('docódigoerice')>=0;}
+  /* "Formação do preço" passou a se chamar "Formação da meta de faturamento"; comparado sem maiúsculas nem acentos */
+  function nomeNovo(n){var t=String(n||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+    if(t!=='formacao do preco')return n;var novo='Formação da meta de faturamento';
+    return n===n.toUpperCase()?novo.toUpperCase():/^(\S+ ){2}[A-ZÇ]/.test(n.trim())?'Formação da Meta de Faturamento':novo;}
   var DEF={
     'raio-x':{nome:'Raio X da Venda',descricao:'Para onde vai cada real que você vende',instrucoes:'Preencha o campo de preço de vendas.',
       passos:PASSOS_RAIO_X,
@@ -3026,6 +3030,8 @@ window.vgMoeda=function(inp){
       o.comandos=r.comandos&&typeof r.comandos==='object'&&Array.isArray(r.comandos.comandos)?r.comandos:null;
       /* simulador 1 com o passo a passo antigo salvo: mostra o atual (Salvar grava e interpreta de novo) */
       if(d.passos&&passosAntigo(o.passos)){o.passos=d.passos;o.comandos=null;}
+      /* nome antigo "Formação do preço": mostra o novo, na mesma caixa (Salvar grava o novo) */
+      o.nome=nomeNovo(o.nome);
       o.especial=r.especial===true;o.preco=Math.min(LIM.preco,Math.max(0,Math.round((parseFloat(r.preco)||0)*100)/100));o.desconto=Math.min(o.preco,Math.max(0,Math.round((parseFloat(r.desconto)||0)*100)/100));
       o.imagem=typeof r.imagem==='string'&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(r.imagem)&&r.imagem.length<=LIM.imagemB?r.imagem:'';}
     var salvos=r&&Array.isArray(r.campos)?r.campos:[],pos={};
@@ -3198,6 +3204,8 @@ window.vgMoeda=function(inp){
       sec.classList.toggle('sim-off',!o.visivel&&!admin());
       var head=sec.querySelector('.head'),eb=head.querySelector('.eyebrow');
       eb.textContent='Simulador · ';var nm=document.createElement('span');nm.className='sim-nome';nm.textContent=o.nome;eb.appendChild(nm);
+      /* card "Usar os simuladores" do início: mesmo nome configurado */
+      var dn=id==='raio-x'?document.querySelector('.door .sim-nome.venda'):id==='raio-x-preco'?document.querySelector('.door .sim-nome.preco'):null;if(dn)dn.textContent=o.nome;
       head.querySelector('h2').textContent=o.descricao;head.querySelector('.lede').textContent=o.instrucoes;
       /* campos novos: (re)cria mantendo o que a pessoa já digitou */
       var box=sec.querySelector('[data-extras]'),ant={};
