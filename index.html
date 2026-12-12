@@ -947,7 +947,7 @@ body.adm-prev-on{overflow:hidden}
 <rect x="650" y="40" width="520" height="515" rx="10" fill="#081521" stroke="#3b566c" stroke-width="2"/>
 <rect class="lightbox t" x="660" y="50" width="500" height="495" rx="6" fill="url(#rx-filmg)"/>
 <text x="676" y="78" class="lbl-s" style="letter-spacing:2px">RAIO X · EMPRESA</text>
-<text id="rx-price" x="1146" y="78" class="lbl-s" text-anchor="end">por venda de R$ 15,00</text>
+<text id="rx-price" x="1146" y="78" class="lbl-s" text-anchor="end">por venda de R$ 355,00</text>
 
 <g>
   <circle class="bone t" pathLength="1" cx="900" cy="122" r="32"/>
@@ -969,7 +969,7 @@ body.adm-prev-on{overflow:hidden}
 </g>
 
 <!-- rótulos -->
-<g class="lab t d1"><line class="lead" x1="936" y1="118" x2="1010" y2="118"/><text x="1016" y="112" class="lbl-t">Vendas</text><text x="1016" y="130" class="lbl-t">(Faturamento)</text><text x="1016" y="148" class="lbl-v">R$ 15,00</text></g>
+<g class="lab t d1"><line class="lead" x1="936" y1="118" x2="1010" y2="118"/><text x="1016" y="112" class="lbl-t">Vendas</text><text x="1016" y="130" class="lbl-t">(Faturamento)</text><text x="1016" y="148" class="lbl-v">R$ 355,00</text></g>
 <g class="lab t d2">
   <text x="1016" y="182" class="lbl-t">Insumos</text><text x="1092" y="182" class="lbl-v">R$ 9,00</text>
   <line class="lead" x1="958" y1="214" x2="1010" y2="214"/><text x="1016" y="219" class="lbl-s">Pessoas</text>
@@ -1081,8 +1081,8 @@ body.adm-prev-on{overflow:hidden}
   <div class="xr">
     <form class="calc" id="calc" onsubmit="return false">
       <label for="preco"><span class="sim-rot">Preço de venda</span></label>
-      <div class="price"><input id="preco" type="number" min="1" step="0.5" value="15" inputmode="decimal"></div>
-      <input id="preco-faixa" type="range" min="1" max="200" step="0.5" value="15" aria-label="Ajustar preço">
+      <div class="price"><input id="preco" type="number" min="1" step="0.5" value="355" inputmode="decimal"></div>
+      <input id="preco-faixa" type="range" min="1" max="400" step="0.5" value="355" aria-label="Ajustar preço">
       <div class="fields sim-extras" data-extras="raio-x" hidden></div>
       <div class="rule" hidden>
         <span>Custo de entrega = <code>último dígito antes da vírgula + centavos do preço</code></span>
@@ -1743,12 +1743,12 @@ window.vgMoeda=function(inp){
   /* carga do painel dos simuladores: recalcula todos os cards a partir dos campos principais.
      No raio X da venda o ponto de partida é o card Vendas (cabeça): o slider e os demais cards seguem o preço dele.
      Roda ao abrir a página, ao voltar a ela pelo histórico (o navegador pode restaurar valores antigos) e a cada vez que o painel é aberto. */
-  window.vgSimCarregar=function(){var p=parseFloat(num.value);if(!(p>0)){p=15;num.value=p;}
+  window.vgSimCarregar=function(){var p=parseFloat(num.value);if(!(p>0)){p=355;num.value=p;}
     AJ={};ajustarLimite(p);rng.value=p;render(p);custos();};
   window.addEventListener('pageshow',function(){window.vgSimCarregar();});
   /* restaurar valores padrão: volta o preço ao valor inicial do simulador e desfaz os ajustes feitos nos cards */
   var reset=document.getElementById('bones-reset');
-  if(reset)reset.addEventListener('click',function(){var p=parseFloat(num.defaultValue)||15;AJ={};num.value=p;rng.max=200;ajustarLimite(p);rng.value=p;
+  if(reset)reset.addEventListener('click',function(){var p=parseFloat(num.defaultValue)||355;AJ={};num.value=p;rng.max=200;ajustarLimite(p);rng.value=p;
     document.querySelectorAll('.bone-rng').forEach(function(sl){if(sl.dataset.k!=='cst')sl.max=rng.max;});render(p);});
   /* cards do raio X do preço: custo total e meta também são editáveis; o novo valor é distribuído
      proporcionalmente entre os campos em reais (o número de pessoas fica como está) */
