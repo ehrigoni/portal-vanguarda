@@ -1111,7 +1111,7 @@ body.adm-prev-on{overflow:hidden}
         <div class="fields two">
           <label for="c-pessoas"><span>Número de pessoas</span><input id="c-pessoas" type="number" min="0" step="1" value="2" inputmode="numeric"></label>
           <label for="c-salario"><span>Salário médio por pessoa</span><input id="c-salario" type="number" min="0" step="100" value="2500" inputmode="decimal"></label>
-          <label for="c-transporte"><span>Gasto com transporte R$</span><input id="c-transporte" type="number" min="0" step="50" value="300" inputmode="decimal"></label>
+          <label for="c-transporte"><span>Gasto com transporte</span><input id="c-transporte" type="number" min="0" step="50" value="300" inputmode="decimal"></label>
         </div>
       </fieldset>
       <fieldset>
@@ -2941,7 +2941,7 @@ window.vgMoeda=function(inp){
 
   /* simuladores: o administrador define nome, descrição, instruções, campos (texto, fórmula e ordem) e quais aparecem
      no site (config_site.simuladores). Tudo o que é salvo aqui vale para a página de simuladores. */
-  var PRECO_FIXOS=[['pessoas','Número de pessoas'],['salario','Salário médio por pessoa'],['aluguel','Aluguel'],['energia','Energia'],['agua','Água'],['cursos','Cursos e treinamentos'],['insumos','Insumos de produtos ou serviços'],['transporte','Gasto com transporte R$']];
+  var PRECO_FIXOS=[['pessoas','Número de pessoas'],['salario','Salário médio por pessoa'],['aluguel','Aluguel'],['energia','Energia'],['agua','Água'],['cursos','Cursos e treinamentos'],['insumos','Insumos de produtos ou serviços'],['transporte','Gasto com transporte']];
   /* passo a passo atual do simulador 1 (Raio X da Venda); o texto antigo salvo no site é trocado por este ao abrir o Administrador */
   var PASSOS_RAIO_X=['1. cstdelivery = pegue o último dígito antes da vírgula do price e some com todos os demais dígitos (respeitando as casas decimais) que vierem após a vírgula do código price. Estes formam o cstdelivery.',
     '2. profit = (price - cstdelivery) x 0,1.','3. gaindelivery = profit.','4. gainseller = profit.','5. gainproducer = profit.',
@@ -3075,6 +3075,8 @@ window.vgMoeda=function(inp){
       o.campos.push({id:y.id,codigo:okId(y.codigo)?y.codigo:y.id,rotulo:txt(y.rotulo,LIM.rotulo,'Campo'),descricao:txt(y.descricao,LIM.campoDesc,''),formula:txt(y.formula,LIM.formula,''),painel:txt(y.painel,LIM.painel,''),valor:Math.max(0,parseFloat(y.valor)||0),extra:true,_o:k});});
     o.campos.sort(function(a,b){return a._o-b._o;});o.campos.forEach(function(c){delete c._o;});
     /* Gasto com transporte agora é campo fixo: um campo novo salvo com esse nome (ou o antigo "Gasto total com pessoal") não aparece em dobro */
+    /* nome antigo "Gasto com transporte R$" salvo no Administrador: mostra "Gasto com transporte" (Salvar grava) */
+    o.campos.forEach(function(c){if(c.id==='transporte'&&!c.extra&&/^gasto com transporte r\$$/i.test(String(c.rotulo||'').trim()))c.rotulo='Gasto com transporte';});
     if(id==='raio-x-preco')o.campos=o.campos.filter(function(c){return !(c.extra&&/^gasto (total com pessoal|com transporte)( r\$)?$/.test(semAcento(c.rotulo).trim().toLowerCase().replace(/\s+/g,' ')));});
     if(conferirCodigos(o.campos))o.campos.forEach(function(c){c.codigo=c.id;}); /* códigos repetidos: volta aos originais */
     if(conferirFormulas(o.campos))o.campos.forEach(function(c){c.formula='';}); /* configuração inválida: ignora as fórmulas */
