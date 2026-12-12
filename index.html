@@ -166,7 +166,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 #calc .head-bone .pct{font-size:13px}
 #calc .head-bone .bone-rng{accent-color:var(--amber)}
 #raio-x-preco .pr{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;align-items:stretch;grid-auto-flow:row dense;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
-#raio-x-preco .pr-in,#raio-x-preco .pr-in fieldset,#raio-x-preco .pr-in .fields,#raio-x-preco .pr-out{display:contents}
+#raio-x-preco .pr-in,#raio-x-preco .pr-in fieldset,#raio-x-preco .pr-in .fields{display:contents}
 #raio-x-preco .pr-in legend,#raio-x-preco .hint,#raio-x-preco .mix{display:none}
 #raio-x-preco .fields label,#raio-x-preco .out-row{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg);display:grid;gap:4px;align-content:start;min-width:0}
 #raio-x-preco .fields input{color:var(--glow);font-size:20px;font-weight:400}
@@ -178,10 +178,17 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 #raio-x-preco .out-row b{font-size:20px;color:var(--glow);font-family:var(--mono);font-weight:400}
 #raio-x-preco .out-row p{font-size:13px}
 #raio-x-preco .out-row{grid-column:span 2;order:-1}
-/* ordem do topo: número de pessoas e salário médio primeiro, depois o custo operacional total e a meta
-   (só na ordem padrão; com a ordem do administrador os campos ficam em #pr-ordem, fora dos fieldsets) */
+/* ordem: número de pessoas e salário médio primeiro (só na ordem padrão; com a ordem do administrador os campos
+   ficam em #pr-ordem, fora dos fieldsets); no fim, custo operacional total, alíquota de ganho e a meta por último */
 #raio-x-preco fieldset label:has(>#c-pessoas),#raio-x-preco fieldset label:has(>#c-salario){order:-3}
-#raio-x-preco .out-row:not(.goalbox){order:-2}
+#raio-x-preco .pr-out{display:grid;grid-column:1/-1;order:10;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:none;border:0;border-radius:0;padding:0}
+#raio-x-preco .pr-out .out-row{grid-column:auto;order:0}
+@media (max-width:640px){#raio-x-preco .pr-out{grid-template-columns:1fr;grid-column:span 2}} /* span 2 mantém os campos em duas colunas no celular */
+#raio-x-preco .aliq-in{display:flex;justify-content:center;align-items:baseline;gap:4px;font-family:var(--mono);font-size:20px;color:var(--glow)}
+#raio-x-preco .aliq-in input{width:5ch;min-width:0;background:transparent;border:0;border-bottom:1px dashed var(--line);color:var(--glow);font:inherit;text-align:center;padding:0;outline:none}
+#raio-x-preco .out-row.aliq{cursor:text}
+#raio-x-preco .out-row.aliq:focus-within{border-color:var(--glow)}
+#raio-x-preco .out-row.aliq:focus-within .aliq-in input{border-bottom-color:var(--glow)}
 #raio-x-preco .fields label>span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 #raio-x-preco .fields input{-moz-appearance:textfield;appearance:textfield}
 #raio-x-preco .fields input::-webkit-inner-spin-button,#raio-x-preco .fields input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -1130,6 +1137,7 @@ body.adm-prev-on{overflow:hidden}
     </form>
     <div class="pr-out" aria-live="polite">
       <div class="out-row"><small>Custo operacional total</small><b class="mono" id="r-custo"></b><p>Pessoas, estrutura, conhecimento, insumos e outros custos somados.</p></div>
+      <label class="out-row aliq" for="c-aliquota"><small>Alíquota de ganho</small><span class="aliq-in"><input id="c-aliquota" type="text" inputmode="decimal" value="10" maxlength="5" enterkeyhint="done" aria-describedby="aliq-d"><span aria-hidden="true">%</span></span><p id="aliq-d">Parte da meta para o lucro e para cada uma das três comissões. Altere para recalcular a meta.</p></label>
       <div class="out-row goalbox"><small>Meta de faturamento mensal</small><b class="mono" id="r-meta"></b><p>Quanto vender por mês para pagar a operação, as comissões e o lucro.</p></div>
       <ul class="mix" id="r-mix"></ul>
     </div>
@@ -1690,10 +1698,16 @@ window.vgMoeda=function(inp){
   /* campo excluído pelo administrador conta como zero (número de pessoas excluído conta como 1) */
   function off(k){var l=document.querySelector('label[for="c-'+k+'"]');return !!(l&&l.classList.contains('sim-campo-off'));}
   function v(k){if(off(k))return k==='pessoas'?1:0;var n=parseFloat(document.getElementById('c-'+k).value);return n>0?n:0;}
+  /* alíquota de ganho (padrão 10%): o lucro e cada uma das três comissões ficam com essa parte da meta
+     (a mesma regra do raio X da venda: lucro = 10% e cada ganho = lucro). Meta = custo ÷ (1 − 4 × alíquota);
+     limitada a 0–24% para a meta continuar finita */
+  var ALIQ_MAX=24;
+  function aliq(){var t=String(document.getElementById('c-aliquota').value||'').trim().replace(',','.'),n=parseFloat(t);
+    if(!isFinite(n))n=t===''?0:10;return Math.min(ALIQ_MAX,Math.max(0,n))/100;}
   function custos(){
     var equipe=v('pessoas')*v('salario'),estrutura=v('aluguel')+v('energia')+v('agua')+v('gas'),conh=v('cursos'),ins=v('insumos'),outros=v('outros');
     var ex=[];document.querySelectorAll('#custos [data-extra]').forEach(function(l){var n=parseFloat(l.querySelector('input').value);ex.push([l.querySelector('.sim-rot').textContent,n>0?n:0]);});
-    var total=equipe+estrutura+conh+ins+outros+ex.reduce(function(a,x){return a+x[1];},0),meta=total*1.5/0.9;
+    var total=equipe+estrutura+conh+ins+outros+ex.reduce(function(a,x){return a+x[1];},0),meta=total/(1-4*aliq());
     document.getElementById('r-custo').textContent=fmt.format(total);
     document.getElementById('r-meta').textContent=fmt.format(meta);
     var rows=[['Pessoas',equipe],['Estrutura e contas',estrutura],['Cursos e treinamentos',conh],['Insumos',ins],['Outros custos',outros]].concat(ex);
@@ -1701,6 +1715,11 @@ window.vgMoeda=function(inp){
     rows.forEach(function(r){var li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=r[0];b.textContent=fmt.format(r[1]);li.appendChild(a);li.appendChild(b);mix.appendChild(li);});
   }
   ids.forEach(function(k){document.getElementById('c-'+k).addEventListener('input',custos);});
+  (function(){var a=document.getElementById('c-aliquota');
+    a.addEventListener('input',custos);
+    /* ao sair do campo, mostra o valor usado no cálculo (ex.: 30 vira 24; 12.5 vira 12,5) */
+    a.addEventListener('change',function(){a.value=String(Math.round(aliq()*10000)/100).replace('.',',');custos();});
+    a.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();a.blur();}});})();
   custos();
   ['calc','custos'].forEach(function(f){var form=document.getElementById(f);
     form.addEventListener('input',function(e){if(e.target.closest('[data-extra]')){if(f==='calc')render(parseFloat(num.value));else custos();}});
@@ -1729,7 +1748,7 @@ window.vgMoeda=function(inp){
     else{var o=document.getElementById('c-outros');if(o&&lista.indexOf(o)>=0)o.value=Math.round(alvo*100)/100;else if(lista[0])lista[0].value=Math.round(alvo*100)/100;}
     document.getElementById('custos').dispatchEvent(new Event('input',{bubbles:true}));custos();
   }
-  [['r-custo',function(v){return v;}],['r-meta',function(v){return v*0.9/1.5;}]].forEach(function(x){
+  [['r-custo',function(v){return v;}],['r-meta',function(v){return v*(1-4*aliq());}]].forEach(function(x){
     var b=document.getElementById(x[0]),card=b.closest('.out-row'),ida=x[1];
     card.setAttribute('data-edit','');card.tabIndex=0;card.setAttribute('role','button');card.title='Clique para alterar o valor';
     function abrir(){
