@@ -1099,7 +1099,7 @@ body.adm-prev-on{overflow:hidden}
   <div class="head">
     <p class="eyebrow">Simulador · <span class="sim-nome">Raio X do Preço</span></p>
     <h2>Quanto o seu negócio precisa faturar por mês</h2>
-    <p class="lede">Preencha as despesas mensais da operação. O simulador soma o custo operacional e mostra a meta de faturamento que cobre esses custos, as comissões e o lucro.</p>
+    <p class="lede">Preencha o número de pessoas, o salário médio e as despesas mensais da operação. O simulador soma o custo operacional total e, com a alíquota de ganho (10% de partida, você pode alterar), mostra a meta de faturamento que cobre esses custos, as comissões e o lucro.</p>
   </div>
   <div class="pr">
     <form class="pr-in" id="custos" onsubmit="return false">
@@ -2950,11 +2950,20 @@ window.vgMoeda=function(inp){
   function nomeNovo(n){var t=String(n||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
     if(t!=='formacao do preco')return n;var novo='Formação da meta de faturamento';
     return n===n.toUpperCase()?novo.toUpperCase():/^(\S+ ){2}[A-ZÇ]/.test(n.trim())?'Formação da Meta de Faturamento':novo;}
+  /* Formação da meta de faturamento (raio-x-preco): o cálculo fica no código (função custos); o passo a passo abaixo
+     só documenta no Administrador como o simulador funciona hoje */
+  var INSTR_PRECO_ANTIGA='Preencha as despesas mensais da operação. O simulador soma o custo operacional e mostra a meta de faturamento que cobre esses custos, as comissões e o lucro.';
+  var INSTR_PRECO='Preencha o número de pessoas, o salário médio e as despesas mensais da operação. O simulador soma o custo operacional total e, com a alíquota de ganho (10% de partida, você pode alterar), mostra a meta de faturamento que cobre esses custos, as comissões e o lucro.';
+  var PASSOS_PRECO=['1. gastopessoal = pessoas × salario (card "Gasto total de pessoal", ao lado do salário médio)',
+    '2. custo = gastopessoal + aluguel + energia + agua + cursos + insumos + campos novos (card "Custo operacional total")',
+    '3. aliquota = 10% (card "Alíquota de ganho": o usuário pode alterar no site, de 0% a 24%)',
+    '4. meta = custo ÷ (1 − 4 × aliquota) (card "Meta de faturamento mensal": o lucro e cada uma das três comissões ficam com a alíquota da meta)',
+    '','Ordem no site: número de pessoas, salário médio e gasto total de pessoal no topo; depois os demais campos; no fim custo operacional total, alíquota de ganho e meta de faturamento.'].join('\n');
   var DEF={
     'raio-x':{nome:'Raio X da Venda',descricao:'Para onde vai cada real que você vende',instrucoes:'Preencha o campo de preço de vendas.',
       passos:PASSOS_RAIO_X,
       campos:[{id:'preco',rotulo:'Preço de venda',descricao:'',fixo:true}]},
-    'raio-x-preco':{nome:'Raio X do Preço',descricao:'Quanto o seu negócio precisa faturar por mês',instrucoes:'Preencha as despesas mensais da operação. O simulador soma o custo operacional e mostra a meta de faturamento que cobre esses custos, as comissões e o lucro.',
+    'raio-x-preco':{nome:'Raio X do Preço',descricao:'Quanto o seu negócio precisa faturar por mês',instrucoes:INSTR_PRECO,passos:PASSOS_PRECO,
       campos:PRECO_FIXOS.map(function(c){return {id:c[0],rotulo:c[1],descricao:''};})}};
   var BASE=['raio-x','raio-x-preco'],SIMS=BASE.slice();
   /* simuladores novos, incluídos pelo administrador (botão "Incluir novo simulador"): ficam em config_site.simuladores."sim-N"
@@ -3051,6 +3060,8 @@ window.vgMoeda=function(inp){
       if(d.passos&&passosAntigo(o.passos)){o.passos=d.passos;o.comandos=null;}
       /* nome antigo "Formação do preço": mostra o novo, na mesma caixa (Salvar grava o novo) */
       o.nome=nomeNovo(o.nome);
+      /* Formação da meta de faturamento: instruções antigas salvas ou passo a passo vazio mostram os atuais (Salvar grava) */
+      if(id==='raio-x-preco'){if(o.instrucoes.trim()===INSTR_PRECO_ANTIGA)o.instrucoes=d.instrucoes;if(!o.passos.trim()){o.passos=d.passos;o.comandos=null;}}
       o.especial=r.especial===true;o.preco=Math.min(LIM.preco,Math.max(0,Math.round((parseFloat(r.preco)||0)*100)/100));o.desconto=Math.min(o.preco,Math.max(0,Math.round((parseFloat(r.desconto)||0)*100)/100));
       o.imagem=typeof r.imagem==='string'&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(r.imagem)&&r.imagem.length<=LIM.imagemB?r.imagem:'';}
     var salvos=r&&Array.isArray(r.campos)?r.campos:[],pos={};
@@ -3492,7 +3503,7 @@ window.vgMoeda=function(inp){
         (ehNovo(id)?'<datalist id="adm-paineis-'+id+'">'+ativos.map(function(x){return String(x.painel||'').trim();}).filter(function(v,k,a){return v&&a.indexOf(v)===k;}).map(function(v){return '<option value="'+esc(v)+'">';}).join('')+'</datalist>':'')+
         (excl.length?'<div class="adm-excl">Campos excluídos: '+excl.map(function(x){return '<button type="button" class="btn" data-res="'+esc(x.id)+'">Restaurar '+esc(x.rotulo)+'</button>';}).join('')+'</div>':'')+
         '<div class="adm-bar adm-add"><button type="button" class="btn go" data-add="'+id+'">Acrescentar campo</button></div>'+
-        '<p class="msg">'+(ehNovo(id)?'Campos que o usuário preenche (valores em reais). Os cálculos e resultados vêm do passo a passo abaixo, interpretado pelo Claude ao salvar. Campos com o mesmo nome em "Painel" aparecem juntos num só painel do site.':id==='raio-x'?'Campos novos são custos por venda: aparecem como "Custos relacionados à entrega do produto/valor" e são descontados do lucro.':'Campos novos são custos mensais: entram no custo operacional e na meta de faturamento.')+'</p>'+
+        '<p class="msg">'+(ehNovo(id)?'Campos que o usuário preenche (valores em reais). Os cálculos e resultados vêm do passo a passo abaixo, interpretado pelo Claude ao salvar. Campos com o mesmo nome em "Painel" aparecem juntos num só painel do site.':id==='raio-x'?'Campos novos são custos por venda: aparecem como "Custos relacionados à entrega do produto/valor" e são descontados do lucro.':'Campos novos são custos mensais: entram no custo operacional e na meta de faturamento. Os cards Gasto total de pessoal, Custo operacional total, Alíquota de ganho (10%, o usuário pode alterar) e Meta de faturamento são calculados pelo site, como descrito no passo a passo.')+'</p>'+
         '<div class="fields adm-passos"><label><span>Passo a passo para executar o simulador</span><textarea data-f="passos" maxlength="'+LIM.passos+'" placeholder="Descreva aqui, passo a passo, como o simulador deve funcionar.">'+esc(o.passos||'')+'</textarea></label></div>'+
         cmdsHtml(o)+
         '<div class="fields"><label><span>Código gerador de imagens (opcional)</span><textarea data-f="codigoImg" class="adm-img" maxlength="'+LIM.codigoImg+'" spellcheck="false" placeholder="Cole aqui o código SVG (&lt;svg&gt;…&lt;/svg&gt;). Ao salvar, o portal gera a imagem e guarda só a imagem processada.">'+esc(o.codigoImg||'')+'</textarea></label></div>'+
