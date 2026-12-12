@@ -174,6 +174,10 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 #raio-x-preco .fields input.sim-auto{color:var(--fg)}
 /* campos dos simuladores novos (como o 3) com letras maiores (24px), sem negrito */
 .sim-novo .fields input{font-size:24px;font-weight:400}
+/* simuladores novos (ex.: Estimativa da produção): cada campo ocupa 3 linhas da grade (título, valor, texto) com subgrid,
+   então os valores de uma mesma fileira ficam na mesma altura, mesmo com título de duas linhas ou sem texto descritivo */
+.sim-novo .fields label{grid-row:span 3;grid-template-rows:subgrid;row-gap:6px}
+.sim-novo .fields label>.sim-rot{align-self:end}
 /* simulador 3: nomes dos campos em maiúsculo */
 #sim-3 .fields .sim-rot{text-transform:uppercase}
 #raio-x-preco .out-row b{font-size:20px;color:var(--glow);font-family:var(--mono);font-weight:400}
