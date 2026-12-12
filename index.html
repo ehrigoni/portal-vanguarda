@@ -175,6 +175,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 #raio-x-preco .fields input.sim-auto{color:var(--fg)}
 /* campos dos simuladores novos (como o 3) com letras maiores (24px), sem negrito */
 .sim-novo .fields input{font-size:24px;font-weight:400}
+.sim-novo .pr-reset{grid-column:1/-1;width:100%;justify-content:center} /* Restaurar valores padrão, embaixo do simulador */
 /* simuladores novos (ex.: Estimativa da produção): cada campo ocupa 3 linhas da grade (título, valor, texto) com subgrid,
    então os valores de uma mesma fileira ficam na mesma altura, mesmo com título de duas linhas ou sem texto descritivo */
 .sim-novo .fields label{grid-row:span 3;grid-template-rows:subgrid;row-gap:6px}
@@ -3141,7 +3142,7 @@ window.vgMoeda=function(inp){
     sec=document.createElement('section');sec.className='band sim-novo';sec.id=id;
     sec.innerHTML='<div class="in"><div class="head"><p class="eyebrow">Simulador · <span class="sim-nome"></span></p><h2></h2><p class="lede"></p></div>'+
       '<div class="pr"><form class="pr-in" onsubmit="return false"><div class="fields two sim-extras" data-extras="'+id+'"></div><p class="hint" data-vazio hidden>Este simulador ainda não tem campos.</p></form>'+
-      '<div class="pr-out" aria-live="polite" data-res></div></div>'+
+      '<div class="pr-out" aria-live="polite" data-res></div><button type="button" class="btn go pr-reset" data-reset>Restaurar valores padrão</button></div>'+
       '<div class="sim-salvar"><button type="button" class="btn go" data-salvar hidden>Salvar simulação</button><a class="btn go" href="#cadastro" data-cadastre hidden>Cadastre-se para salvar</a><p class="hint" data-msg role="status"></p><p class="hint sim-aviso" data-aviso></p></div>'+
       '<div class="sim-hist" data-hist hidden><p class="sim-hist-tit">Minhas simulações salvas</p><ul></ul></div></div>';
     /* depois do último simulador (antes do "Gostou?") */
@@ -3149,6 +3150,10 @@ window.vgMoeda=function(inp){
     var ref=ult?ult.nextSibling:null;view.insertBefore(sec,ref);
     sec.querySelector('form').addEventListener('input',function(e){if(!e.target.readOnly){recalcular();msgSim(id,'');}});
     sec.querySelector('[data-salvar]').addEventListener('click',function(){salvarSimulacao(id);});
+    /* Restaurar valores padrão: os campos digitáveis voltam ao valor de exemplo do Administrador; os calculados são refeitos */
+    sec.querySelector('[data-reset]').addEventListener('click',function(){
+      sec.querySelectorAll('[data-extras] input').forEach(function(i){if(!i.readOnly&&i.dataset.padrao!=null)i.value=i.dataset.padrao;});
+      recalcular();msgSim(id,'');});
     atualizarHistorico(id);
     return sec;
   }
