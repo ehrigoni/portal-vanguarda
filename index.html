@@ -179,9 +179,11 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 #raio-x-preco .out-row p{font-size:13px}
 #raio-x-preco .out-row{grid-column:span 2;order:-1}
 /* no fim: custo operacional total, alíquota de ganho e a meta por último */
-/* topo à esquerda: número de pessoas, salário médio e, à direita deste, o gasto com transporte (vale também na ordem do administrador) */
-#raio-x-preco label:has(>#c-pessoas){order:-3}
-#raio-x-preco label:has(>#c-salario){order:-2}
+/* topo à esquerda: número de pessoas, salário médio, gasto total com pessoal (calculado) e gasto com transporte (vale também na ordem do administrador) */
+#raio-x-preco label:has(>#c-pessoas){order:-4}
+#raio-x-preco label:has(>#c-salario){order:-3}
+#raio-x-preco .out-row.pessoal{grid-column:auto;order:-2}
+#raio-x-preco .out-row.pessoal small{order:-1} /* título acima do valor */
 #raio-x-preco label:has(>#c-transporte){order:-1}
 #raio-x-preco .pr-out{display:grid;grid-column:1/-1;order:10;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:none;border:0;border-radius:0;padding:0}
 #raio-x-preco .pr-out .out-row{grid-column:auto;order:0}
@@ -1102,6 +1104,7 @@ body.adm-prev-on{overflow:hidden}
   </div>
   <div class="pr">
     <form class="pr-in" id="custos" onsubmit="return false">
+      <div class="out-row pessoal" aria-live="polite"><small>Gasto total com pessoal</small><b class="mono" id="r-pessoal"></b></div>
       <fieldset>
         <legend>Pessoas</legend>
         <div class="fields two">
@@ -1705,6 +1708,8 @@ window.vgMoeda=function(inp){
     var ex=[];document.querySelectorAll('#custos [data-extra]').forEach(function(l){var n=parseFloat(l.querySelector('input').value);ex.push([l.querySelector('.sim-rot').textContent,n>0?n:0]);});
     var total=equipe+transp+estrutura+conh+ins+ex.reduce(function(a,x){return a+x[1];},0),meta=total/(1-4*aliq());
     document.getElementById('r-custo').textContent=fmt.format(total);
+    document.getElementById('r-pessoal').textContent=fmt.format(equipe);
+    document.getElementById('r-pessoal').parentNode.hidden=off('salario'); /* sem salário médio, não há gasto com pessoal */
     document.getElementById('r-meta').textContent=fmt.format(meta);
     var rows=[['Pessoas',equipe],['Gasto com transporte',transp],['Estrutura e contas',estrutura],['Cursos e treinamentos',conh],['Insumos',ins]].concat(ex);
     var mix=document.getElementById('r-mix');mix.textContent='';
@@ -2951,11 +2956,11 @@ window.vgMoeda=function(inp){
      só documenta no Administrador como o simulador funciona hoje */
   var INSTR_PRECO_ANTIGA='Preencha as despesas mensais da operação. O simulador soma o custo operacional e mostra a meta de faturamento que cobre esses custos, as comissões e o lucro.';
   var INSTR_PRECO='Preencha o número de pessoas, o salário médio e as despesas mensais da operação. O simulador soma o custo operacional total e, com a alíquota de ganho (10% de partida, você pode alterar), mostra a meta de faturamento que cobre esses custos, as comissões e o lucro.';
-  var PASSOS_PRECO=['1. gastopessoal = pessoas × salario',
+  var PASSOS_PRECO=['1. gastopessoal = pessoas × salario (card "Gasto total com pessoal", ao lado do salário médio)',
     '2. custo = gastopessoal + transporte + aluguel + energia + agua + cursos + insumos + campos novos (card "Custo operacional total")',
     '3. aliquota = 10% (card "Alíquota de ganho": o usuário pode alterar no site, de 0% a 24%)',
     '4. meta = custo ÷ (1 − 4 × aliquota) (card "Meta de faturamento mensal": o lucro e cada uma das três comissões ficam com a alíquota da meta)',
-    '','Ordem no site: número de pessoas, salário médio e gasto com transporte no topo; depois os demais campos; no fim custo operacional total, alíquota de ganho e meta de faturamento.'].join('\n');
+    '','Ordem no site: número de pessoas, salário médio, gasto total com pessoal e gasto com transporte no topo; depois os demais campos; no fim custo operacional total, alíquota de ganho e meta de faturamento.'].join('\n');
   var DEF={
     'raio-x':{nome:'Raio X da Venda',descricao:'Para onde vai cada real que você vende',instrucoes:'Preencha o campo de preço de vendas.',
       passos:PASSOS_RAIO_X,
@@ -3502,7 +3507,7 @@ window.vgMoeda=function(inp){
         (ehNovo(id)?'<datalist id="adm-paineis-'+id+'">'+ativos.map(function(x){return String(x.painel||'').trim();}).filter(function(v,k,a){return v&&a.indexOf(v)===k;}).map(function(v){return '<option value="'+esc(v)+'">';}).join('')+'</datalist>':'')+
         (excl.length?'<div class="adm-excl">Campos excluídos: '+excl.map(function(x){return '<button type="button" class="btn" data-res="'+esc(x.id)+'">Restaurar '+esc(x.rotulo)+'</button>';}).join('')+'</div>':'')+
         '<div class="adm-bar adm-add"><button type="button" class="btn go" data-add="'+id+'">Acrescentar campo</button></div>'+
-        '<p class="msg">'+(ehNovo(id)?'Campos que o usuário preenche (valores em reais). Os cálculos e resultados vêm do passo a passo abaixo, interpretado pelo Claude ao salvar. Campos com o mesmo nome em "Painel" aparecem juntos num só painel do site.':id==='raio-x'?'Campos novos são custos por venda: aparecem como "Custos relacionados à entrega do produto/valor" e são descontados do lucro.':'Campos novos são custos mensais: entram no custo operacional e na meta de faturamento. Os cards Custo operacional total, Alíquota de ganho (10%, o usuário pode alterar) e Meta de faturamento são calculados pelo site, como descrito no passo a passo.')+'</p>'+
+        '<p class="msg">'+(ehNovo(id)?'Campos que o usuário preenche (valores em reais). Os cálculos e resultados vêm do passo a passo abaixo, interpretado pelo Claude ao salvar. Campos com o mesmo nome em "Painel" aparecem juntos num só painel do site.':id==='raio-x'?'Campos novos são custos por venda: aparecem como "Custos relacionados à entrega do produto/valor" e são descontados do lucro.':'Campos novos são custos mensais: entram no custo operacional e na meta de faturamento. Os cards Gasto total com pessoal, Custo operacional total, Alíquota de ganho (10%, o usuário pode alterar) e Meta de faturamento são calculados pelo site, como descrito no passo a passo.')+'</p>'+
         '<div class="fields adm-passos"><label><span>Passo a passo para executar o simulador</span><textarea data-f="passos" maxlength="'+LIM.passos+'" placeholder="Descreva aqui, passo a passo, como o simulador deve funcionar.">'+esc(o.passos||'')+'</textarea></label></div>'+
         cmdsHtml(o)+
         '<div class="fields"><label><span>Código gerador de imagens (opcional)</span><textarea data-f="codigoImg" class="adm-img" maxlength="'+LIM.codigoImg+'" spellcheck="false" placeholder="Cole aqui o código SVG (&lt;svg&gt;…&lt;/svg&gt;). Ao salvar, o portal gera a imagem e guarda só a imagem processada.">'+esc(o.codigoImg||'')+'</textarea></label></div>'+
