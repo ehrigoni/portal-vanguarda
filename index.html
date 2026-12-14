@@ -3111,7 +3111,9 @@ window.vgMoeda=function(inp){
     if(conferirFormulas(o.campos))o.campos.forEach(function(c){c.formula='';}); /* configuração inválida: ignora as fórmulas */
     return o;
   }
-  function inputDe(sim,id){return $(sim==='raio-x'?id:'c-'+id)||$('x-'+sim+'-'+id);}
+  /* simulador novo procura só os próprios campos: um código igual ao de um campo do Raio X do Preço (ex.: insumos)
+     não pode ler nem escrever no campo do outro simulador */
+  function inputDe(sim,id){if(ehNovo(sim))return $('x-'+sim+'-'+id);return $(sim==='raio-x'?id:'c-'+id)||$('x-'+sim+'-'+id);}
 
   /* lugar original de cada campo fixo, para voltar quando a ordem é a padrão */
   var ORIG={};
@@ -3336,7 +3338,29 @@ window.vgMoeda=function(inp){
     recalcular();
   }
   aplicarSims();
-  if(sb)sb.from('config_site').select('chave,valor').then(function(r){(r.data||[]).forEach(function(x){if(x.chave==='simuladores'&&x.valor&&typeof x.valor==='object')cfgRaw=x.valor;});aplicarSims();},function(){});
+  /* Particionamento do preço: definido aqui no código (campos, passo a passo e cálculos). Ao carregar o site, o simulador novo
+     com esse nome recebe esta definição (o administrador continua escolhendo nome, visibilidade e preço); se ainda não existir,
+     entra como simulador novo oculto (visível no site desmarcado), que só administradores veem.
+     Regra: entrega = último dígito antes da vírgula; planejamento = 10, com preferência sobre os ganhos;
+     o que sobra dos dois últimos dígitos vai metade para o ganho do produtor e metade para o do cliente; o resto são os insumos. */
+  var PARTICIONAMENTO={nome:"Particionamento do preço",descricao:"Como o valor de uma venda se divide entre entrega, planejamento, ganhos e insumos",
+    instrucoes:"1. Preencha o valor das vendas.\n2. A energia são os dois últimos dígitos antes da vírgula (355 → 55).\n3. Primeiro sai o valor de entrega: o último dígito (5).\n4. Depois o planejamento logístico: 10, com preferência sobre os ganhos.\n5. O que sobra da energia vai metade para cada ganho.\n6. O restante das vendas são os insumos.",
+    passos:["1. entrega = piso(vendas) % 10", "2. planejamento = min(10; piso(vendas) % 100 - entrega)", "3. ganhoprodutor = piso((piso(vendas) % 100 - entrega - planejamento) / 2)", "4. ganhocliente = ganhoprodutor", "5. insumos = vendas - entrega - planejamento - ganhoprodutor - ganhocliente"].join('\n'),
+    campos:[{"id": "vendas", "codigo": "vendas", "rotulo": "Vendas (faturamento)", "descricao": "Valor total das vendas", "extra": true, "valor": 355}, {"id": "entrega", "codigo": "entrega", "rotulo": "Valor de Entrega", "descricao": "Último dígito antes da vírgula", "extra": true, "valor": 0}, {"id": "planejamento", "codigo": "planejamento", "rotulo": "Planejamento Logístico", "descricao": "Remuneração da organização: 10, antes dos ganhos", "extra": true, "valor": 0}, {"id": "ganhoprodutor", "codigo": "ganhoprodutor", "rotulo": "Ganho Produtor", "descricao": "Metade do que sobra da energia", "extra": true, "valor": 0}, {"id": "ganhocliente", "codigo": "ganhocliente", "rotulo": "Ganho Cliente", "descricao": "Metade do que sobra da energia", "extra": true, "valor": 0}, {"id": "insumos", "codigo": "insumos", "rotulo": "Insumos", "descricao": "Matéria-prima: vendas menos entrega, planejamento e ganhos", "extra": true, "valor": 0}]};
+  function ehParticionamento(n){return semAcento(String(n||'')).trim().toLowerCase().replace(/\s+/g,' ')==='particionamento do preco';}
+  function comParticionamento(v){
+    v=v&&typeof v==='object'?v:{};var p=PARTICIONAMENTO,out={},achou=false,n=3;Object.keys(v).forEach(function(k){out[k]=v[k];});
+    var cmds={resumo:'Particionamento do preço (definido no código do site).',duvidas:[],
+      comandos:p.passos.split('\n').map(function(l,i){var m=/^\d+\.\s*([a-z_][a-z0-9_]*)\s*=\s*(.+)$/.exec(l);
+        return {ordem:i+1,acao:'calculo',descricao:m[1],campos:[],formula:m[2],resultado:m[1]};})};
+    function aplicar(o){o.descricao=p.descricao;o.instrucoes=p.instrucoes;o.passos=p.passos;o.comandos=cmds;
+      o.campos=JSON.parse(JSON.stringify(p.campos));return o;}
+    Object.keys(out).forEach(function(k){if(ehNovo(k)&&out[k]&&typeof out[k]==='object'&&ehParticionamento(out[k].nome)){
+      var o={};for(var c in out[k])o[c]=out[k][c];out[k]=aplicar(o);achou=true;}});
+    if(!achou){while(out['sim-'+n]!==undefined)n++;out['sim-'+n]=aplicar({visivel:false,nome:p.nome,especial:false,preco:0,desconto:0,imagem:''});}
+    return out;
+  }
+  if(sb)sb.from('config_site').select('chave,valor').then(function(r){(r.data||[]).forEach(function(x){if(x.chave==='simuladores'&&x.valor&&typeof x.valor==='object')cfgRaw=x.valor;});cfgRaw=comParticionamento(cfgRaw);aplicarSims();},function(){});
 
   /* código gerador de imagens: aceita SVG, tira o que é ativo (scripts, eventos, links externos), desenha num canvas
      e devolve só a imagem PNG processada. O código não é guardado nem executado no site. */
