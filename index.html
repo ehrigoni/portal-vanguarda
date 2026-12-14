@@ -1287,7 +1287,6 @@ body.adm-prev-on{overflow:hidden}
       <div class="fields" id="ap-senha-box" hidden><label for="ap-senha"><span>Crie uma senha (mínimo de 6 caracteres)</span><input id="ap-senha" type="password" minlength="6" autocomplete="new-password"></label></div>
       <p class="err" id="ap-err" hidden>Preencha os campos obrigatórios e confira e-mail, celular, CPF ou CNPJ, CEP e número.</p>
       <p class="notice" id="ap-aviso-pag" hidden><b>Pagamento</b><span>Ao continuar, você vai para a fatura do Asaas, nosso sistema de cobrança, e escolhe PIX, boleto ou cartão. A nota fiscal chega no seu e-mail depois que o pagamento compensa. Os simuladores são educativos e não substituem orientação contábil, fiscal ou jurídica.</span></p>
-      <p class="notice" id="ap-aviso"><b>Aviso</b><span>Portal em fase de estruturação: ainda não realizamos vendas, cobranças nem emissão de notas fiscais. Valores e planos são referências e podem mudar; nenhum pagamento deve ser feito até o lançamento oficial. Ao clicar em Apoiar, você registra seu apoio, sem criar contrato. Os simuladores são educativos e não substituem orientação contábil, fiscal ou jurídica.</span></p>
       <button class="btn go" type="submit" id="ap-btn-so" data-acao="apoiar">Apoiar</button>
       <p class="note nota-centro">Usamos seus dados só para falar com você sobre o lançamento.</p>
     </form>
@@ -2177,7 +2176,7 @@ window.vgMoeda=function(inp){
   fetch('/api/asaas/cobranca',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
     if(!j||!j.ativo)return;cobranca=j;
     if(j.ambiente==='sandbox')apBtns.forEach(function(b){b.textContent+=' (teste)';});
-    document.getElementById('ap-aviso').hidden=true;document.getElementById('ap-aviso-pag').hidden=false;
+    document.getElementById('ap-aviso-pag').hidden=false;
   }).catch(function(){});
   function pagar(errEl,semCobranca,btn){
     var v=function(id){return document.getElementById(id).value.trim();};
@@ -2190,7 +2189,7 @@ window.vgMoeda=function(inp){
       apBtn.disabled=false;apBtn.textContent=txtBtn;
       if(j.ok&&j.link){location.href=j.link;return;}
       if(j.ok){errEl.textContent='Assinatura criada. A primeira fatura chega no seu e-mail em instantes.';errEl.hidden=false;return;}
-      if(j.codigo==='sem_chave'){cobranca.ativo=false;apBtns.forEach(function(b){b.textContent=b.textContent.replace(' (teste)','');});document.getElementById('ap-aviso').hidden=false;document.getElementById('ap-aviso-pag').hidden=true;semCobranca();return;}
+      if(j.codigo==='sem_chave'){cobranca.ativo=false;apBtns.forEach(function(b){b.textContent=b.textContent.replace(' (teste)','');});document.getElementById('ap-aviso-pag').hidden=true;semCobranca();return;}
       errEl.textContent=j.erro||'Não foi possível gerar o pagamento agora. Tente de novo em instantes.';errEl.hidden=false;
       /* recusa do servidor ou do Asaas que cita um campo: destaca o campo também */
       [[/e-?mail/i,'ap-email'],[/cpf|cnpj/i,'ap-doc'],[/cep|postal/i,'ap-cep'],[/celular|telefone|phone/i,'ap-whats'],[/\brua\b|endere/i,'ap-rua'],[/bairro|province/i,'ap-bairro'],[/n[úu]mero/i,'ap-num']]
