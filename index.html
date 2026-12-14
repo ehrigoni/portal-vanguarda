@@ -284,6 +284,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .tiers{display:flex;gap:8px;flex-wrap:wrap}
 .tiers span{font-family:var(--mono);font-size:15px;padding:8px 14px;border:1px solid var(--line);border-radius:8px}
 .people p{color:var(--muted);font-size:15px}
+.people-lista{margin:0;padding-left:22px;display:grid;gap:8px;color:var(--muted);font-size:15px}
 
 
 /* transparência */
@@ -1337,8 +1338,13 @@ body.adm-prev-on{overflow:hidden}
     <form class="acc" id="form-cadastro" novalidate>
       <div class="people">
         <h3>Por que pedimos esses dados</h3>
-        <p>O celular ou WhatsApp é o seu login e o canal para falarmos com você. O e-mail também serve para entrar. Cidade e estado contam o seu negócio nos números da comunidade, sempre somados.</p><p>CPF ou CNPJ e endereço são opcionais aqui. Eles só passam a ser obrigatórios quando você apoiar o portal, porque vão na nota fiscal.</p>
-        <p>Seus dados ficam guardados no banco de dados do portal e são usados só para o Portal Vanguarda.</p>
+        <ol class="people-lista">
+          <li>O celular ou WhatsApp é o seu login e o canal para falarmos com você.</li>
+          <li>O e-mail também serve para entrar.</li>
+          <li>Cidade e estado contam o seu negócio nos números da comunidade, sempre somados.</li>
+          <li>CPF ou CNPJ e endereço são opcionais aqui. Eles só passam a ser obrigatórios quando você apoiar o portal, porque vão na nota fiscal.</li>
+          <li>Seus dados ficam guardados no banco de dados do portal e são usados só para o Portal Vanguarda.</li>
+        </ol>
       </div>
       <p class="notice" id="cd-vindo" hidden><b>Cadastro</b><span id="cd-vindo-txt"></span></p>
       <div class="fields two">
