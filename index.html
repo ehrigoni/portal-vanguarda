@@ -989,7 +989,7 @@ body.adm-prev-on{overflow:hidden}
 </svg>
 </div>
   <div class="doors">
-    <a class="door" href="#simuladores"><span class="tag">Grátis</span><h3>Usar os simuladores</h3><p><b class="sim-nome venda">Raio X da Venda</b> e <b class="sim-nome preco">Raio X do Preço</b>. Sem cadastro.</p><b>Simular agora →</b></a>
+    <a class="door" href="#simuladores"><span class="tag">Grátis</span><h3>Usar os simuladores</h3><p><b class="sim-nome venda">Particionamento da Venda</b> e <b class="sim-nome preco">Raio X do Preço</b>. Sem cadastro.</p><b>Simular agora →</b></a>
     <a class="door" href="#apoiar"><span class="tag">Pessoas</span><h3>Apoiar o portal</h3><p>Apoie vanguardistas a partir de 1 mês.</p><b>Apoiar agora</b></a>
   </div>
   <div class="facts">
@@ -1080,7 +1080,7 @@ body.adm-prev-on{overflow:hidden}
 </div></section>
 <section class="band" id="raio-x"><div class="in">
   <div class="head">
-    <p class="eyebrow">Simulador · <span class="sim-nome">Raio X da Venda</span></p>
+    <p class="eyebrow">Simulador · <span class="sim-nome">Particionamento da Venda</span></p>
     <h2>Para onde vai cada real que você vende</h2>
     <p class="lede">Digite o preço de um produto. O raio X separa a venda nos ossos do negócio: insumos, as três comissões e o lucro. É a mesma regra usada nas empresas da comunidade.</p>
   </div>
@@ -2957,7 +2957,7 @@ window.vgMoeda=function(inp){
   /* simuladores: o administrador define nome, descrição, instruções, campos (texto, fórmula e ordem) e quais aparecem
      no site (config_site.simuladores). Tudo o que é salvo aqui vale para a página de simuladores. */
   var PRECO_FIXOS=[['pessoas','Número de pessoas'],['salario','Salário médio por pessoa'],['aluguel','Aluguel'],['energia','Energia'],['agua','Água'],['cursos','Cursos e treinamentos'],['insumos','Insumos de produtos ou serviços'],['transporte','Gasto com transporte'],['gastogas','Gasto com gás'],['comunic','Comunicações (celular, internet, ...)']];
-  /* passo a passo atual do simulador 1 (Raio X da Venda); o texto antigo salvo no site é trocado por este ao abrir o Administrador */
+  /* passo a passo atual do simulador 1 (Particionamento da Venda, antes Raio X da Venda); o texto antigo salvo no site é trocado por este ao abrir o Administrador */
   var PASSOS_RAIO_X=['1. cstdelivery = pegue o último dígito antes da vírgula do price e some com todos os demais dígitos (respeitando as casas decimais) que vierem após a vírgula do código price. Estes formam o cstdelivery.',
     '2. profit = (price - cstdelivery) x 0,1.','3. gaindelivery = profit.','4. gainseller = profit.','5. gainproducer = profit.',
     '6. insumos = price - (cstdelivery + profit + gaindelivery + gainseller + gainproducer).'].join('\n');
@@ -2980,7 +2980,7 @@ window.vgMoeda=function(inp){
     '5. ganho = meta − custo = custo × aliquota (card "Ganho líquido", à direita da meta)',
     '','Ordem no site: número de pessoas, salário médio, gasto total com pessoal, gasto com transporte, gasto com gás e comunicações no topo; depois os demais campos; no fim custo operacional total, alíquota de ganho, meta de faturamento e ganho líquido.'].join('\n');
   var DEF={
-    'raio-x':{nome:'Raio X da Venda',descricao:'Para onde vai cada real que você vende',instrucoes:'Preencha o campo de preço de vendas.',
+    'raio-x':{nome:'Particionamento da Venda',descricao:'Para onde vai cada real que você vende',instrucoes:'Preencha o campo de preço de vendas.',
       passos:PASSOS_RAIO_X,
       campos:[{id:'preco',rotulo:'Preço de venda',descricao:'',fixo:true}]},
     'raio-x-preco':{nome:'Raio X do Preço',descricao:'Quanto o seu negócio precisa faturar por mês',instrucoes:INSTR_PRECO,passos:PASSOS_PRECO,
@@ -3092,6 +3092,8 @@ window.vgMoeda=function(inp){
       if(d.passos&&passosAntigo(o.passos)){o.passos=d.passos;o.comandos=null;}
       /* nome antigo "Formação do preço": mostra o novo, na mesma caixa (Salvar grava o novo) */
       o.nome=nomeNovo(o.nome);
+      /* simulador 1 passou a se chamar "Particionamento da Venda" ("Raio X da Venda" agora é o antigo Particionamento do preço) */
+      if(id==='raio-x'&&semAcento(o.nome).trim().toLowerCase().replace(/\s+/g,' ')==='raio x da venda')o.nome=DEF['raio-x'].nome;
       /* Formação da meta de faturamento: instruções antigas salvas ou passo a passo vazio mostram os atuais (Salvar grava) */
       if(id==='raio-x-preco'){if(o.instrucoes.trim()===INSTR_PRECO_ANTIGA||o.instrucoes.trim()===INSTR_PRECO_V2)o.instrucoes=d.instrucoes;if(!o.passos.trim()){o.passos=d.passos;o.comandos=null;}}
       o.especial=r.especial===true;o.preco=Math.min(LIM.preco,Math.max(0,Math.round((parseFloat(r.preco)||0)*100)/100));o.desconto=Math.min(o.preco,Math.max(0,Math.round((parseFloat(r.desconto)||0)*100)/100));
@@ -3338,22 +3340,24 @@ window.vgMoeda=function(inp){
     recalcular();
   }
   aplicarSims();
-  /* Particionamento do preço: definido aqui no código (campos, passo a passo e cálculos). Ao carregar o site, o simulador novo
-     com esse nome recebe esta definição (o administrador continua escolhendo nome, visibilidade e preço); se ainda não existir,
+  /* Raio X da Venda (criado como "Particionamento do preço"): definido aqui no código (nome, campos, passo a passo e cálculos).
+     Ao carregar o site, o simulador novo com um desses nomes recebe esta definição (o administrador continua escolhendo
+     visibilidade e preço); se ainda não existir,
      entra como simulador novo oculto (visível no site desmarcado), que só administradores veem.
      Regra: energia logística = último dígito antes da vírgula junto com os centavos; planejamento logístico = 10 quando o
      penúltimo dígito é 1 ou mais; o que sobra das dezenas vai metade para cada ganho; o resto (a centena) são os insumos. */
-  var PARTICIONAMENTO={nome:"Particionamento do preço",descricao:"Como o valor de uma venda se divide entre energia logística, ganhos e insumos",
+  var PARTICIONAMENTO={nome:"Raio X da Venda",descricao:"Como o valor de uma venda se divide entre energia logística, ganhos e insumos",
     instrucoes:"1. Preencha o valor das vendas (faturamento).\n2. O simulador calcula o valor da Energia logística.\n3. O simulador calcula o Planejamento logístico.\n4. O restante dos valores serve para remunerar o produtor e o cliente.\n5. O valor restante das vendas são os insumos.",
     passos:["1. energialog = vendas % 10", "2. planejamento = min(10; piso(vendas) % 100 - piso(vendas) % 10)", "3. ganhoprodutor = piso((piso(vendas) % 100 - piso(vendas) % 10 - planejamento) / 2)", "4. ganhocliente = ganhoprodutor", "5. insumos = vendas - energialog - planejamento - ganhoprodutor - ganhocliente"].join('\n'),
     campos:[{"id": "vendas", "codigo": "vendas", "rotulo": "Vendas (faturamento)", "descricao": "Valor total das vendas", "extra": true, "valor": 355}, {"id": "energialog", "codigo": "energialog", "rotulo": "Energia Logística", "descricao": "Último dígito antes da vírgula junto com os centavos", "extra": true, "valor": 0}, {"id": "planejamento", "codigo": "planejamento", "rotulo": "Planejamento Logístico", "descricao": "10 quando o penúltimo dígito é 1 ou mais; senão 0", "extra": true, "valor": 0}, {"id": "ganhoprodutor", "codigo": "ganhoprodutor", "rotulo": "Ganho Produtor", "descricao": "Metade do que sobra das dezenas", "extra": true, "valor": 0}, {"id": "ganhocliente", "codigo": "ganhocliente", "rotulo": "Ganho Cliente", "descricao": "Metade do que sobra das dezenas", "extra": true, "valor": 0}, {"id": "insumos", "codigo": "insumos", "rotulo": "Insumos", "descricao": "Matéria-prima: vendas menos logística e ganhos", "extra": true, "valor": 0}]};
-  function ehParticionamento(n){return semAcento(String(n||'')).trim().toLowerCase().replace(/\s+/g,' ')==='particionamento do preco';}
+  /* o simulador foi criado como "Particionamento do preço" e passou a se chamar "Raio X da Venda": vale qualquer um dos dois nomes */
+  function ehParticionamento(n){var t=semAcento(String(n||'')).trim().toLowerCase().replace(/\s+/g,' ');return t==='particionamento do preco'||t==='raio x da venda';}
   function comParticionamento(v){
     v=v&&typeof v==='object'?v:{};var p=PARTICIONAMENTO,out={},achou=false,n=3;Object.keys(v).forEach(function(k){out[k]=v[k];});
     var cmds={resumo:'Particionamento do preço (definido no código do site).',duvidas:[],
       comandos:p.passos.split('\n').map(function(l,i){var m=/^\d+\.\s*([a-z_][a-z0-9_]*)\s*=\s*(.+)$/.exec(l);
         return {ordem:i+1,acao:'calculo',descricao:m[1],campos:[],formula:m[2],resultado:m[1]};})};
-    function aplicar(o){o.descricao=p.descricao;o.instrucoes=p.instrucoes;o.passos=p.passos;o.comandos=cmds;
+    function aplicar(o){o.nome=p.nome;o.descricao=p.descricao;o.instrucoes=p.instrucoes;o.passos=p.passos;o.comandos=cmds;
       o.campos=JSON.parse(JSON.stringify(p.campos));return o;}
     Object.keys(out).forEach(function(k){if(ehNovo(k)&&out[k]&&typeof out[k]==='object'&&ehParticionamento(out[k].nome)){
       var o={};for(var c in out[k])o[c]=out[k][c];out[k]=aplicar(o);achou=true;}});
