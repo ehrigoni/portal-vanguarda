@@ -1160,6 +1160,7 @@ body.adm-prev-on{overflow:hidden}
       <ul class="mix" id="r-mix"></ul>
     </div>
   </div>
+  <div class="sim-salvar" id="preco-salvar"><a class="btn go" href="#cadastro" data-cadastre>Cadastre-se para salvar</a></div>
 </div></section>
 <section class="band"><div class="in">
   <div class="loop"><span class="eyebrow">Gostou?</span><p><b>Os simuladores continuam gratuitos porque alguém apoia.</b></p><div class="loop-acts"><a class="btn" id="indicar" href="#painel">Indique para outros empreendedores</a><a class="btn go" href="#apoiar">Apadrinhe vanguardistas a partir de 1 mês</a></div></div>
@@ -3260,9 +3261,11 @@ window.vgMoeda=function(inp){
       box.hidden=!ul.children.length;
     },function(){box.hidden=true;});
   }
+  /* Formação da meta de faturamento: "Cadastre-se para salvar" logo abaixo do simulador, só para quem não tem conta */
+  function precoSalvar(){var b=document.querySelector('#preco-salvar');if(b)b.hidden=!!usuarioSim;}
   if(sb&&sb.auth){
-    sb.auth.getSession().then(function(r){usuarioSim=r&&r.data&&r.data.session&&r.data.session.user||null;SIMS.forEach(function(id){if(ehNovo(id))atualizarHistorico(id);});});
-    sb.auth.onAuthStateChange(function(ev,sess){var u=sess&&sess.user||null;if((u&&u.id)===(usuarioSim&&usuarioSim.id))return;usuarioSim=u;SIMS.forEach(function(id){if(ehNovo(id))atualizarHistorico(id);});});
+    sb.auth.getSession().then(function(r){usuarioSim=r&&r.data&&r.data.session&&r.data.session.user||null;precoSalvar();SIMS.forEach(function(id){if(ehNovo(id))atualizarHistorico(id);});});
+    sb.auth.onAuthStateChange(function(ev,sess){var u=sess&&sess.user||null;if((u&&u.id)===(usuarioSim&&usuarioSim.id))return;usuarioSim=u;precoSalvar();SIMS.forEach(function(id){if(ehNovo(id))atualizarHistorico(id);});});
   }
   function recalcular(){SIMS.forEach(aplicarFormulas);SIMS.forEach(function(id){if(ehNovo(id))resultadosNovo(id);});if(typeof window.vgSimRecalc==='function')window.vgSimRecalc();}
   ['calc','custos'].forEach(function(f){var form=$(f);if(form)form.addEventListener('input',function(e){if(!e.target.readOnly)recalcular();});});
