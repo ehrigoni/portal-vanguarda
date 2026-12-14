@@ -1,7 +1,7 @@
 {
   "nome": "Particionamento do preço",
   "descricao": "Como o valor de uma venda se divide entre energia logística, ganhos e insumos",
-  "instrucoes": "1. Preencha o valor das vendas.\n2. Energia logística: o último dígito antes da vírgula junto com os centavos (358,40 → 8,40).\n3. Planejamento logístico: 10, quando o penúltimo dígito é 1 ou mais.\n4. O que sobra das dezenas vai metade para o ganho do produtor e metade para o do cliente.\n5. O restante das vendas são os insumos.",
+  "instrucoes": "1. Preencha o valor das vendas (faturamento).\n2. O simulador calcula o valor da Energia logística.\n3. O simulador calcula o Planejamento logístico.\n4. O restante dos valores serve para remunerar o produtor e o cliente.\n5. O valor restante das vendas são os insumos.",
   "campos": [
     {
       "nome": "Vendas (faturamento)",
