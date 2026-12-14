@@ -1,7 +1,7 @@
 {
   "nome": "Particionamento do preço",
   "descricao": "Como o valor de uma venda se divide entre energia logística, ganhos e insumos",
-  "instrucoes": "1. Preencha o valor das vendas.\n2. A energia são os dois últimos dígitos antes da vírgula (355 → 55).\n3. Se ela for 9 ou mais, saem 15 de logística: 5 de energia logística e 10 de planejamento logístico.\n4. O que sobra vai metade para o ganho do produtor e metade para o do cliente (total par).\n5. O restante das vendas são os insumos.",
+  "instrucoes": "1. Preencha o valor das vendas.\n2. Energia logística: o último dígito antes da vírgula junto com os centavos (358,40 → 8,40).\n3. Planejamento logístico: 10, quando o penúltimo dígito é 1 ou mais.\n4. O que sobra das dezenas vai metade para o ganho do produtor e metade para o do cliente.\n5. O restante das vendas são os insumos.",
   "campos": [
     {
       "nome": "Vendas (faturamento)",
@@ -12,22 +12,22 @@
     {
       "nome": "Energia Logística",
       "codigo": "energialog",
-      "descricao": "5 quando os dois últimos dígitos formam 9 ou mais; senão 0"
+      "descricao": "Último dígito antes da vírgula junto com os centavos"
     },
     {
       "nome": "Planejamento Logístico",
       "codigo": "planejamento",
-      "descricao": "10 quando os dois últimos dígitos formam 9 ou mais; senão 0"
+      "descricao": "10 quando o penúltimo dígito é 1 ou mais; senão 0"
     },
     {
       "nome": "Ganho Produtor",
       "codigo": "ganhoprodutor",
-      "descricao": "Metade do que sobra dos dois últimos dígitos"
+      "descricao": "Metade do que sobra das dezenas"
     },
     {
       "nome": "Ganho Cliente",
       "codigo": "ganhocliente",
-      "descricao": "Metade do que sobra dos dois últimos dígitos"
+      "descricao": "Metade do que sobra das dezenas"
     },
     {
       "nome": "Insumos",
@@ -36,9 +36,9 @@
     }
   ],
   "passos": [
-    "1. energialog = (piso(vendas) % 100 >= 9) * 5",
-    "2. planejamento = (piso(vendas) % 100 >= 9) * 10",
-    "3. ganhoprodutor = piso(max(piso(vendas) % 100 - energialog - planejamento; 0) / 2)",
+    "1. energialog = vendas % 10",
+    "2. planejamento = min(10; piso(vendas) % 100 - piso(vendas) % 10)",
+    "3. ganhoprodutor = piso((piso(vendas) % 100 - piso(vendas) % 10 - planejamento) / 2)",
     "4. ganhocliente = ganhoprodutor",
     "5. insumos = vendas - energialog - planejamento - ganhoprodutor - ganhocliente"
   ]
