@@ -1,7 +1,7 @@
 {
   "nome": "Particionamento do preço",
-  "descricao": "Como o valor de uma venda se divide entre entrega, planejamento, ganhos e insumos",
-  "instrucoes": "1. Preencha o valor das vendas.\n2. A energia são os dois últimos dígitos antes da vírgula (355 → 55).\n3. Primeiro sai o valor de entrega: o último dígito (5).\n4. Depois o planejamento logístico: 10, com preferência sobre os ganhos.\n5. O que sobra da energia vai metade para cada ganho.\n6. O restante das vendas são os insumos.",
+  "descricao": "Como o valor de uma venda se divide entre energia logística, ganhos e insumos",
+  "instrucoes": "1. Preencha o valor das vendas.\n2. A energia são os dois últimos dígitos antes da vírgula (355 → 55).\n3. Se ela for 9 ou mais, saem 15 de energia logística.\n4. O que sobra da energia vai metade para o ganho do produtor e metade para o do cliente (total sempre par).\n5. O restante das vendas são os insumos.",
   "campos": [
     {
       "nome": "Vendas (faturamento)",
@@ -10,14 +10,9 @@
       "valor": 355
     },
     {
-      "nome": "Valor de Entrega",
-      "codigo": "entrega",
-      "descricao": "Último dígito antes da vírgula"
-    },
-    {
-      "nome": "Planejamento Logístico",
-      "codigo": "planejamento",
-      "descricao": "Remuneração da organização: 10, antes dos ganhos"
+      "nome": "Energia Logística",
+      "codigo": "logistica",
+      "descricao": "15 quando os dois últimos dígitos formam 9 ou mais; senão 0"
     },
     {
       "nome": "Ganho Produtor",
@@ -32,14 +27,13 @@
     {
       "nome": "Insumos",
       "codigo": "insumos",
-      "descricao": "Matéria-prima: vendas menos entrega, planejamento e ganhos"
+      "descricao": "Matéria-prima: vendas menos energia logística e ganhos"
     }
   ],
   "passos": [
-    "1. entrega = piso(vendas) % 10",
-    "2. planejamento = min(10; piso(vendas) % 100 - entrega)",
-    "3. ganhoprodutor = piso((piso(vendas) % 100 - entrega - planejamento) / 2)",
-    "4. ganhocliente = ganhoprodutor",
-    "5. insumos = vendas - entrega - planejamento - ganhoprodutor - ganhocliente"
+    "1. logistica = (piso(vendas) % 100 >= 9) * 15",
+    "2. ganhoprodutor = piso(max(piso(vendas) % 100 - logistica; 0) / 2)",
+    "3. ganhocliente = ganhoprodutor",
+    "4. insumos = vendas - logistica - ganhoprodutor - ganhocliente"
   ]
 }
