@@ -55,7 +55,7 @@ const ESQUEMA = {
           acao: { type: "string", enum: ["entrada", "calculo", "exibicao", "condicao", "outro"] },
           descricao: { type: "string", description: "O passo, reescrito de forma clara e curta." },
           campos: { type: "array", items: { type: "string" }, description: "Códigos dos campos envolvidos." },
-          formula: { type: "string", description: "Expressão com códigos de campos, números, + - * / % e parênteses (% é o resto da divisão); vazio se não houver." },
+          formula: { type: "string", description: "Expressão com códigos de campos, números, + - * / % e parênteses (% é o resto da divisão), comparações >= <= > < (valem 1 ou 0) e as funções piso(x), max(a; b), min(a; b); vazio se não houver." },
           resultado: { type: "string", description: "Código ou nome do valor produzido; vazio se não houver." },
         },
         required: ["ordem", "acao", "descricao", "campos", "formula", "resultado"],
@@ -73,6 +73,10 @@ const SISTEMA =
   "para pequenos negócios, junto com a lista de campos do simulador. Converta o texto em uma lista ordenada de comandos objetivos. " +
   "Use os códigos de campo da lista sempre que o passo se referir a um deles; para valores calculados que não são campos, invente um código curto em minúsculas, sem acentos. " +
   "As fórmulas aceitam só códigos, números, + - * / % e parênteses; % é o resto da divisão. " +
+  "Aceitam também comparações >= <= > < (valem 1 se verdadeira e 0 se falsa) e as funções piso(x) (parte inteira, sem os centavos), " +
+  "max(a; b) e min(a; b), com os argumentos separados por ponto e vírgula (a vírgula é a dos decimais). " +
+  "Uma condição \"se A, então X, senão 0\" se escreve (A) * X; por exemplo, \"se energia for maior ou igual a 9, 15\" vira (energia >= 9) * 15. " +
+  "\"Dois últimos dígitos (antes da vírgula)\" de x se escreve piso(x) % 100 (ex.: 355,40 → 55). " +
   "\"Último dígito (antes da vírgula) somado aos decimais/centavos\" de um valor x se escreve x % 10 (ex.: 1234,56 % 10 = 4,56). " +
   "Quando um passo calcula um campo da lista, use o código desse campo em resultado (assim o campo é preenchido no site). " +
   "Não invente regras que o texto não diz: o que estiver ambíguo ou faltando vai em duvidas. " +
