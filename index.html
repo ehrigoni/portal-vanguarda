@@ -182,6 +182,10 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .sim-novo .fields label,.sim-novo .fields input,.sim-novo .sim-painel-nome{text-align:center}
 /* simulador 3: nomes dos campos em maiúsculo */
 #sim-3 .fields .sim-rot{text-transform:uppercase}
+/* Raio X do Preço dos simuladores novos (antigo Particionamento do preço): títulos das caixas em maiúsculo e letras um pouco maiores */
+.sim-partic .fields .sim-rot{text-transform:uppercase;font-size:15px}
+.sim-partic .fields input{font-size:28px}
+.sim-partic .fields .sim-desc{font-size:14px}
 #raio-x-preco .out-row b{font-size:20px;color:var(--glow);font-family:var(--mono);font-weight:400}
 #raio-x-preco .out-row p{font-size:13px}
 /* no fim: custo operacional total, alíquota de ganho e a meta por último */
@@ -3339,6 +3343,7 @@ window.vgMoeda=function(inp){
     /* o Raio X do Preço dos simuladores novos (antigo Particionamento do preço) troca de lugar com o primeiro simulador */
     var part=SIMS.filter(function(k){return ehNovo(k)&&cfgRaw[k]&&typeof cfgRaw[k]==='object'&&ehParticionamento(cfgRaw[k].nome);})[0],
       sp=part&&$(part),s1=$('raio-x');
+    if(sp)sp.classList.add('sim-partic');
     if(sp&&s1&&(s1.compareDocumentPosition(sp)&Node.DOCUMENT_POSITION_FOLLOWING)){
       var marca=document.createComment('');sp.parentNode.insertBefore(marca,sp);s1.parentNode.insertBefore(sp,s1);marca.parentNode.insertBefore(s1,marca);marca.remove();}
     nenhum=nenhum&&!admin();
@@ -3356,7 +3361,7 @@ window.vgMoeda=function(inp){
   var PARTICIONAMENTO={nome:"Raio X do Preço",descricao:"Como o valor de uma venda se divide entre energia logística, ganhos e insumos",
     instrucoes:"1. Preencha o valor das vendas (faturamento).\n2. O simulador calcula o valor da Energia logística.\n3. O simulador calcula o Planejamento logístico.\n4. O restante dos valores serve para remunerar o produtor e o cliente.\n5. O valor restante das vendas são os insumos.",
     passos:["1. energialog = vendas % 10", "2. planejamento = min(10; piso(vendas) % 100 - piso(vendas) % 10)", "3. ganhoprodutor = piso((piso(vendas) % 100 - piso(vendas) % 10 - planejamento) / 2)", "4. ganhocliente = ganhoprodutor", "5. insumos = vendas - energialog - planejamento - ganhoprodutor - ganhocliente"].join('\n'),
-    campos:[{"id": "vendas", "codigo": "vendas", "rotulo": "Vendas (faturamento)", "descricao": "Valor total das vendas", "extra": true, "valor": 355}, {"id": "energialog", "codigo": "energialog", "rotulo": "Energia Logística", "descricao": "Último dígito antes da vírgula junto com os centavos", "extra": true, "valor": 0}, {"id": "planejamento", "codigo": "planejamento", "rotulo": "Planejamento Logístico", "descricao": "10 quando o penúltimo dígito é 1 ou mais; senão 0", "extra": true, "valor": 0}, {"id": "ganhoprodutor", "codigo": "ganhoprodutor", "rotulo": "Ganho Produtor", "descricao": "Metade do que sobra das dezenas", "extra": true, "valor": 0}, {"id": "ganhocliente", "codigo": "ganhocliente", "rotulo": "Ganho Cliente", "descricao": "Metade do que sobra das dezenas", "extra": true, "valor": 0}, {"id": "insumos", "codigo": "insumos", "rotulo": "Insumos", "descricao": "Matéria-prima: vendas menos logística e ganhos", "extra": true, "valor": 0}]};
+    campos:[{"id": "vendas", "codigo": "vendas", "rotulo": "Vendas (faturamento)", "descricao": "Valor total das vendas", "extra": true, "valor": 355}, {"id": "energialog", "codigo": "energialog", "rotulo": "Energia Logística", "descricao": "Último dígito antes da vírgula junto com os centavos", "extra": true, "valor": 0}, {"id": "planejamento", "codigo": "planejamento", "rotulo": "Planejamento Logístico", "descricao": "10 é a referência-padrão", "extra": true, "valor": 0}, {"id": "ganhoprodutor", "codigo": "ganhoprodutor", "rotulo": "Ganho Produtor", "descricao": "Metade do que sobra das dezenas", "extra": true, "valor": 0}, {"id": "ganhocliente", "codigo": "ganhocliente", "rotulo": "Ganho Cliente", "descricao": "Metade do que sobra das dezenas", "extra": true, "valor": 0}, {"id": "insumos", "codigo": "insumos", "rotulo": "Insumos", "descricao": "Matéria-prima: vendas menos logística e ganhos", "extra": true, "valor": 0}]};
   /* o simulador foi criado como "Particionamento do preço" e passou a se chamar "Raio X do Preço" (só entre os simuladores novos;
      o segundo simulador fixo, da meta de faturamento, também se chama Raio X do Preço e não é afetado) */
   function ehParticionamento(n){var t=semAcento(String(n||'')).trim().toLowerCase().replace(/\s+/g,' ');return t==='particionamento do preco'||t==='raio x da venda'||t==='raio x do preco';}

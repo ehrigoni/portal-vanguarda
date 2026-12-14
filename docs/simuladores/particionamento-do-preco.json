@@ -17,7 +17,7 @@
     {
       "nome": "Planejamento Logístico",
       "codigo": "planejamento",
-      "descricao": "10 quando o penúltimo dígito é 1 ou mais; senão 0"
+      "descricao": "10 é a referência-padrão"
     },
     {
       "nome": "Ganho Produtor",
