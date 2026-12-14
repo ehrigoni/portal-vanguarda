@@ -3111,6 +3111,8 @@ window.vgMoeda=function(inp){
     if(id==='raio-x-preco')o.campos=o.campos.filter(function(c){return !(c.extra&&/^(gasto (total com pessoal|com transporte|com gas)( r\$)?|comunicacoes.*)$/.test(semAcento(c.rotulo).trim().toLowerCase().replace(/\s+/g,' ')));});
     if(conferirCodigos(o.campos))o.campos.forEach(function(c){c.codigo=c.id;}); /* códigos repetidos: volta aos originais */
     if(conferirFormulas(o.campos))o.campos.forEach(function(c){c.formula='';}); /* configuração inválida: ignora as fórmulas */
+    /* Particionamento da Venda (simulador 1) fica oculto para o público, definido no código */
+    if(id==='raio-x')o.visivel=false;
     return o;
   }
   /* simulador novo procura só os próprios campos: um código igual ao de um campo do Raio X do Preço (ex.: insumos)
@@ -3334,6 +3336,11 @@ window.vgMoeda=function(inp){
         }
       }
     });
+    /* o Raio X do Preço dos simuladores novos (antigo Particionamento do preço) troca de lugar com o primeiro simulador */
+    var part=SIMS.filter(function(k){return ehNovo(k)&&cfgRaw[k]&&typeof cfgRaw[k]==='object'&&ehParticionamento(cfgRaw[k].nome);})[0],
+      sp=part&&$(part),s1=$('raio-x');
+    if(sp&&s1&&(s1.compareDocumentPosition(sp)&Node.DOCUMENT_POSITION_FOLLOWING)){
+      var marca=document.createComment('');sp.parentNode.insertBefore(marca,sp);s1.parentNode.insertBefore(sp,s1);marca.parentNode.insertBefore(s1,marca);marca.remove();}
     nenhum=nenhum&&!admin();
     var av=$('sim-pausa');if(!av){var ph=document.querySelector('[data-view="simuladores"] .pagehead .in');if(ph){av=document.createElement('p');av.className='notice';av.id='sim-pausa';av.innerHTML='<b>Em manutenção</b><span>Os simuladores estão passando por ajustes e voltam em breve.</span>';ph.appendChild(av);}}
     if(av)av.hidden=!nenhum;
@@ -3358,7 +3365,8 @@ window.vgMoeda=function(inp){
     var cmds={resumo:'Particionamento do preço (definido no código do site).',duvidas:[],
       comandos:p.passos.split('\n').map(function(l,i){var m=/^\d+\.\s*([a-z_][a-z0-9_]*)\s*=\s*(.+)$/.exec(l);
         return {ordem:i+1,acao:'calculo',descricao:m[1],campos:[],formula:m[2],resultado:m[1]};})};
-    function aplicar(o){o.nome=p.nome;o.descricao=p.descricao;o.instrucoes=p.instrucoes;o.passos=p.passos;o.comandos=cmds;
+    /* visível no site, definido no código */
+    function aplicar(o){o.visivel=true;o.nome=p.nome;o.descricao=p.descricao;o.instrucoes=p.instrucoes;o.passos=p.passos;o.comandos=cmds;
       o.campos=JSON.parse(JSON.stringify(p.campos));return o;}
     Object.keys(out).forEach(function(k){if(ehNovo(k)&&out[k]&&typeof out[k]==='object'&&ehParticionamento(out[k].nome)){
       var o={};for(var c in out[k])o[c]=out[k][c];out[k]=aplicar(o);achou=true;}});
