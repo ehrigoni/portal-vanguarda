@@ -1,9 +1,7 @@
 {
   "nome": "Particionamento do preço",
   "descricao": "Como o valor de uma venda se divide entre entrega, planejamento, ganhos e insumos",
-  "instrucoes": "1. Preencha o valor das vendas.\n2. A energia são os dois últimos dígitos antes da vírgula (355 → 55).\n3. Primeiro sai o valor de entrega: o último dígito (5). A entrega é ativa quando ele é 5 ou mais.\n4. Depois o planejamento logístico: 10, com preferência sobre os ganhos.\n5. O que sobra da energia vai metade para cada ganho.\n6. O restante das vendas são os insumos.",
-  "especial": false,
-  "visivel": false,
+  "instrucoes": "1. Preencha o valor das vendas.\n2. A energia são os dois últimos dígitos antes da vírgula (355 → 55).\n3. Primeiro sai o valor de entrega: o último dígito (5).\n4. Depois o planejamento logístico: 10, com preferência sobre os ganhos.\n5. O que sobra da energia vai metade para cada ganho.\n6. O restante das vendas são os insumos.",
   "campos": [
     {
       "nome": "Vendas (faturamento)",
@@ -12,39 +10,24 @@
       "valor": 355
     },
     {
-      "nome": "Energia (dois últimos dígitos)",
-      "codigo": "energia",
-      "descricao": "Dois últimos dígitos antes da vírgula das vendas"
-    },
-    {
       "nome": "Valor de Entrega",
       "codigo": "entrega",
-      "descricao": "Último dígito antes da vírgula",
-      "painel": "Energia logística"
-    },
-    {
-      "nome": "Entrega Ativa",
-      "codigo": "entregaativa",
-      "descricao": "Valor de entrega quando é 5 ou mais; senão 0",
-      "painel": "Energia logística"
+      "descricao": "Último dígito antes da vírgula"
     },
     {
       "nome": "Planejamento Logístico",
       "codigo": "planejamento",
-      "descricao": "Remuneração da organização: 10, antes dos ganhos",
-      "painel": "Energia logística"
+      "descricao": "Remuneração da organização: 10, antes dos ganhos"
     },
     {
       "nome": "Ganho Produtor",
       "codigo": "ganhoprodutor",
-      "descricao": "Metade do que sobra da energia",
-      "painel": "Ganho Produtor & Ganho Cliente"
+      "descricao": "Metade do que sobra da energia"
     },
     {
       "nome": "Ganho Cliente",
       "codigo": "ganhocliente",
-      "descricao": "Metade do que sobra da energia",
-      "painel": "Ganho Produtor & Ganho Cliente"
+      "descricao": "Metade do que sobra da energia"
     },
     {
       "nome": "Insumos",
@@ -53,12 +36,10 @@
     }
   ],
   "passos": [
-    "1. energia = piso(vendas) % 100",
-    "2. entrega = piso(vendas) % 10",
-    "3. entregaativa = (entrega >= 5) * entrega",
-    "4. planejamento = min(10; energia - entrega)",
-    "5. ganhoprodutor = piso((energia - entrega - planejamento) / 2)",
-    "6. ganhocliente = ganhoprodutor",
-    "7. insumos = vendas - entrega - planejamento - ganhoprodutor - ganhocliente"
+    "1. entrega = piso(vendas) % 10",
+    "2. planejamento = min(10; piso(vendas) % 100 - entrega)",
+    "3. ganhoprodutor = piso((piso(vendas) % 100 - entrega - planejamento) / 2)",
+    "4. ganhocliente = ganhoprodutor",
+    "5. insumos = vendas - entrega - planejamento - ganhoprodutor - ganhocliente"
   ]
 }
