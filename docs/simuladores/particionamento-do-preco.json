@@ -1,5 +1,5 @@
 {
-  "nome": "Particionamento do preço",
+  "nome": "Raio X do Preço",
   "descricao": "Como o valor de uma venda se divide entre energia logística, ganhos e insumos",
   "instrucoes": "1. Preencha o valor das vendas (faturamento).\n2. O simulador calcula o valor da Energia logística.\n3. O simulador calcula o Planejamento logístico.\n4. O restante dos valores serve para remunerar o produtor e o cliente.\n5. O valor restante das vendas são os insumos.",
   "campos": [
