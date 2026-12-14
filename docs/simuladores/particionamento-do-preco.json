@@ -1,0 +1,28 @@
+{
+  "nome": "Particionamento do preço",
+  "descricao": "Como o valor de uma venda se divide entre energia logística, ganhos e insumos",
+  "instrucoes": "1. Preencha o valor das vendas.\n2. A energia vem dos dois últimos dígitos antes da vírgula (355 → 55).\n3. Se ela for 9 ou mais, saem 15 de energia logística (5 do produtor, 5 do cliente e 5 do planejamento).\n4. O que sobra da energia é dividido igualmente entre o ganho do produtor e o do cliente (sempre um total par).\n5. O restante das vendas são os insumos.",
+  "especial": false,
+  "visivel": false,
+  "campos": [
+    {"nome": "Vendas (faturamento)", "codigo": "vendas", "descricao": "Valor total das vendas", "valor": 355},
+    {"nome": "Energia (dois últimos dígitos)", "codigo": "energia", "descricao": "Dois últimos dígitos antes da vírgula das vendas"},
+    {"nome": "Energia logística", "codigo": "logistica", "descricao": "15 quando a energia é 9 ou mais; senão 0", "painel": "Energia logística"},
+    {"nome": "Contrapartida produtor", "codigo": "contraprodutor", "descricao": "Um terço da energia logística", "painel": "Energia logística"},
+    {"nome": "Contrapartida cliente", "codigo": "contracliente", "descricao": "Um terço da energia logística", "painel": "Energia logística"},
+    {"nome": "Contrapartida planejamento", "codigo": "contraplanejamento", "descricao": "Um terço da energia logística", "painel": "Energia logística"},
+    {"nome": "Ganho do produtor", "codigo": "ganhoprodutor", "descricao": "Metade do que sobra da energia", "painel": "Ganhos"},
+    {"nome": "Ganho do cliente", "codigo": "ganhocliente", "descricao": "Metade do que sobra da energia", "painel": "Ganhos"},
+    {"nome": "Insumos", "codigo": "insumos", "descricao": "Matéria-prima: vendas menos energia logística e ganhos"}
+  ],
+  "passos": [
+    "1. energia = piso(vendas) % 100",
+    "2. logistica = (energia >= 9) * 15",
+    "3. contraprodutor = logistica / 3",
+    "4. contracliente = logistica / 3",
+    "5. contraplanejamento = logistica / 3",
+    "6. ganhoprodutor = piso(max(energia - logistica; 0) / 2)",
+    "7. ganhocliente = ganhoprodutor",
+    "8. insumos = vendas - logistica - ganhoprodutor - ganhocliente"
+  ]
+}

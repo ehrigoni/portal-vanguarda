@@ -3006,14 +3006,17 @@ window.vgMoeda=function(inp){
   function txt(v,n,d){v=typeof v==='string'?v.trim().slice(0,n):'';return v||d;}
   function okId(id){return typeof id==='string'&&/^[a-z][a-z0-9_]{0,19}$/.test(id);}
 
-  /* fórmulas: números, códigos de campos, + − × ÷ e parênteses (sem eval) */
+  /* fórmulas: números, códigos de campos, + − × ÷ e parênteses (sem eval); comparações (>= <= > < valem 1 ou 0)
+     e as funções piso(x), max(a; b) e min(a; b) (argumentos separados por ";", porque a vírgula é a dos decimais) */
+  var FUNCS={piso:1,max:2,min:2};
   function tokens(f){
-    var t=[],s=String(f||'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-'),i=0,m;
+    var t=[],s=String(f||'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/≥/g,'>=').replace(/≤/g,'<='),i=0,m;
     while(i<s.length){var c=s[i];
       if(/\s/.test(c)){i++;continue;}
       if((m=/^\d+(?:[.,]\d+)?/.exec(s.slice(i)))){t.push({n:parseFloat(m[0].replace(',','.'))});i+=m[0].length;continue;}
       if((m=/^[A-Za-z_][A-Za-z0-9_]*/.exec(s.slice(i)))){t.push({id:m[0].toLowerCase()});i+=m[0].length;continue;}
-      if('+-*/%()'.indexOf(c)>=0){t.push({op:c});i++;continue;}
+      if((m=/^[<>]=?/.exec(s.slice(i)))){t.push({op:m[0]});i+=m[0].length;continue;}
+      if('+-*/%();,'.indexOf(c)>=0){t.push({op:c===','?';':c});i++;continue;}
       throw new Error('Caractere inválido: '+c);}
     return t;
   }
@@ -3023,10 +3026,16 @@ window.vgMoeda=function(inp){
     function ver(o){return t[p]&&t[p].op===o;}
     function prim(){var k=t[p++];if(!k)throw new Error('Fórmula incompleta');
       if(k.n!=null)return function(){return k.n;};
+      if(k.id&&FUNCS[k.id]&&ver('(')){p++;var args=[cmp()];while(ver(';')){p++;args.push(cmp());}
+        if(!ver(')'))throw new Error('Falta fechar parênteses');p++;
+        if(args.length!==FUNCS[k.id])throw new Error(k.id+'() precisa de '+FUNCS[k.id]+(FUNCS[k.id]>1?' valores separados por ";"':' valor'));
+        if(k.id==='piso')return function(v){return Math.floor(limpo(args[0](v)));};
+        if(k.id==='max')return function(v){return Math.max(args[0](v),args[1](v));};
+        return function(v){return Math.min(args[0](v),args[1](v));};}
       if(k.id){if(ids.indexOf(k.id)<0)ids.push(k.id);return function(v){return v[k.id]||0;};}
       if(k.op==='-'){var a=prim();return function(v){return -a(v);};}
       if(k.op==='+')return prim();
-      if(k.op==='('){var e=soma();if(!ver(')'))throw new Error('Falta fechar parênteses');p++;return e;}
+      if(k.op==='('){var e=cmp();if(!ver(')'))throw new Error('Falta fechar parênteses');p++;return e;}
       throw new Error('Fórmula incompleta');}
     /* % = resto da divisão: "vendas % 10" é o último dígito antes da vírgula somado aos centavos (1.234,56 → 4,56) */
     /* cada operação guarda os próprios operandos (com var dentro do laço, "a / 5 * 2" ou "a + b + c" apontavam para o último e davam loop) */
@@ -3038,7 +3047,10 @@ window.vgMoeda=function(inp){
       return function(v){return x(v)-y(v);};}
     function mult(){var a=prim();while(ver('*')||ver('/')||ver('%')){var o=t[p++].op;a=op2(o,a,prim());}return a;}
     function soma(){var a=mult();while(ver('+')||ver('-')){var o=t[p++].op;a=op2(o,a,mult());}return a;}
-    var r=soma();if(p<t.length)throw new Error('Sobrou "'+(t[p].op||t[p].id||t[p].n)+'" na fórmula');
+    /* comparação: 1 se verdadeira, 0 se falsa (ex.: "(energia >= 9) * 15" dá 15 ou 0) */
+    function cmp(){var a=soma();while(ver('>=')||ver('<=')||ver('>')||ver('<')){var o=t[p++].op;a=(function(o,x,y){
+        return function(v){var l=limpo(x(v)),r=limpo(y(v));return (o==='>='?l>=r:o==='<='?l<=r:o==='>'?l>r:l<r)?1:0;};})(o,a,soma());}return a;}
+    var r=cmp();if(p<t.length)throw new Error('Sobrou "'+(t[p].op||t[p].id||t[p].n)+'" na fórmula');
     return {ids:ids,calc:r};
   }
   /* confere as fórmulas de um simulador: códigos existentes, sem referência a si mesmo nem ciclos */
@@ -3377,7 +3389,7 @@ window.vgMoeda=function(inp){
       if(Array.isArray(r.passos))r.passos=r.passos.join('\n');
       if(Array.isArray(r.campos))r.campos=r.campos.map(function(x){if(typeof x==='string')return {rotulo:x};x=x||{};var y={};
         Object.keys(x).forEach(function(k){var kk=semAcento(k).replace(/[^a-z]/g,'');
-          if(/^(nome|rotulo|nomedocampo|campo)$/.test(kk))y.rotulo=x[k];else if(kk==='codigo')y.codigo=x[k];else if(/^(descricao|textodescritivo|texto)$/.test(kk))y.descricao=x[k];else if(/^(painel|grupo)$/.test(kk))y.painel=x[k];});return y;});
+          if(/^(nome|rotulo|nomedocampo|campo)$/.test(kk))y.rotulo=x[k];else if(kk==='codigo')y.codigo=x[k];else if(/^(descricao|textodescritivo|texto)$/.test(kk))y.descricao=x[k];else if(/^(painel|grupo)$/.test(kk))y.painel=x[k];else if(/^(valor|exemplo|valordeexemplo)$/.test(kk))y.valor=x[k];});return y;});
     }else{
       var sec='',multi={campos:[],passos:[],imagem:[],instrucoes:[],descricao:[]};
       texto.split(/\r?\n/).forEach(function(lin){
@@ -3409,7 +3421,7 @@ window.vgMoeda=function(inp){
       if(cs.length>LIM.extras){av.push('só os '+LIM.extras+' primeiros campos foram usados');cs=cs.slice(0,LIM.extras);}
       var usados={};o.campos=[];
       cs.forEach(function(x){var k=codigoDe(x.codigo)||codigoDe(x.rotulo)||'campo';var b=k,i=2;while(usados[k]){k=(b.slice(0,17)+'_'+i);i++;}usados[k]=1;
-        o.campos.push({id:k,codigo:k,rotulo:String(x.rotulo).trim().slice(0,LIM.rotulo),descricao:String(x.descricao||'').trim().slice(0,LIM.campoDesc),formula:'',painel:String(x.painel||'').trim().slice(0,LIM.painel),valor:0,extra:true});});}
+        o.campos.push({id:k,codigo:k,rotulo:String(x.rotulo).trim().slice(0,LIM.rotulo),descricao:String(x.descricao||'').trim().slice(0,LIM.campoDesc),formula:'',painel:String(x.painel||'').trim().slice(0,LIM.painel),valor:Math.max(0,numArq(x.valor)),extra:true});});}
     return av.length?'Atenção: '+av.join('; ')+'.':'';
   }
 
