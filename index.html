@@ -748,6 +748,12 @@ details.opcional[open] summary{margin-bottom:12px}
 .adm-req td.cat{min-width:170px}
 .adm-sw{display:flex;gap:8px;align-items:center;font-size:15px}
 .adm-ed .fields{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.adm-ed .fields .adm-wide{grid-column:1/-1}
+.adm-ed textarea{width:100%;min-height:58px;resize:vertical;background:transparent;border:0;color:var(--fg);font:500 15px/1.5 var(--body);outline:none;padding:0}
+.adm-passos-lista{display:grid;gap:12px}
+.adm-passo{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px;background:var(--bg)}
+.adm-passo-cab{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.adm-passo-cab .btn{padding:6px 12px;min-height:0}
 .adm-sim{display:flex;gap:10px;align-items:flex-start;font-size:15px}
 .adm-sim input{width:18px;height:18px;margin-top:3px;accent-color:var(--amber)}
 .adm-sim small{display:block;color:var(--muted);font-size:13px}
@@ -1587,7 +1593,7 @@ body.adm-prev-on{overflow:hidden}
 <section class="pagehead"><div class="in">
   <p class="eyebrow">Administrador</p>
   <h1>Administração do portal</h1>
-  <p class="lede">Abra cada painel para ver e ajustar simuladores, selos, impacto, apoiadores e usuários. O banco confere se a conta é de administrador em cada consulta.</p>
+  <p class="lede">Abra cada painel para ver e ajustar simuladores, conteúdo, selos, impacto, apoiadores e usuários. O banco confere se a conta é de administrador em cada consulta.</p>
   <div class="adm-topo fields" data-admin hidden>
     <label for="adm-amb"><span>Ambiente dos apoios</span><select id="adm-amb"><option value="producao">Produção</option><option value="sandbox">Teste (sandbox)</option></select></label>
   </div>
@@ -1596,6 +1602,7 @@ body.adm-prev-on{overflow:hidden}
 </div></section>
 <section class="band adm" data-admin hidden><div class="in">
   <details class="adm-p" id="adm-sim"><summary><span>Simuladores</span><small>Nome, descrição, instruções, campos e visibilidade de cada simulador</small></summary><div class="adm-c"></div></details>
+  <details class="adm-p" id="adm-cont"><summary><span>Conteúdo</span><small>Trilhas com passos: texto explicativo, vídeo, rascunho ou publicada e amostra pública</small></summary><div class="adm-c"></div></details>
   <details class="adm-p" id="adm-preco"><summary><span>Preço e períodos</span><small>Número de vanguardistas e linhas de preço com período e valor total</small></summary><div class="adm-c"></div></details>
   <details class="adm-p" id="adm-req"><summary><span>Requisitos dos selos</span><small>Ícone, nome, tipo de meta e o que cada selo exige para desbloquear</small></summary><div class="adm-c"></div></details>
   <details class="adm-p" id="adm-selos"><summary><span>Selos</span><small>Selos escolhidos, visitas e cadastros pelo link de cada apoiador</small></summary><div class="adm-c"></div></details>
@@ -3976,7 +3983,71 @@ window.vgMoeda=function(inp){
     },function(e){c.innerHTML=falhou(c,e);});
   }
 
-  var PAINEIS={'adm-sim':pSim,'adm-preco':pPreco,'adm-req':pReq,'adm-selos':pSelos,'adm-imp':pImp,'adm-apo':pApo,'adm-usu':pUsu};
+  /* Conteúdo: trilhas com passos (texto explicativo e vídeo). Banco: supabase/conteudo-2026-12.sql */
+  var VIDEO_OK=/^https:\/\/(www\.|m\.|player\.)?(youtube\.com|youtu\.be|vimeo\.com)\//;
+  function contFalhou(e){var m=String(e&&e.message||'');
+    return '<p class="msg bad">'+esc(/trilha|relation .* does not exist|Could not find the (table|function)|schema cache/i.test(m)?'Falta rodar o supabase/conteudo-2026-12.sql no Supabase.':/apenas administradores|42501|permission/i.test(m)?'Esta conta não tem acesso de administrador.':'Não foi possível carregar agora. Tente de novo.')+'</p>';}
+  function pCont(c){
+    c.innerHTML='<p class="msg">Trilhas aparecem em Conteúdo para quem tem conta. Cada passo traz primeiro o texto e depois o vídeo. Passos marcados como amostra pública aparecem também para quem não tem conta.</p><div class="adm-bar"><button type="button" class="btn go" data-a="nova">Nova trilha</button></div><div class="adm-ed-slot"></div><div class="adm-lista"><p class="msg">Carregando...</p></div>';
+    var L=c.querySelector('.adm-lista'),slot=c.querySelector('.adm-ed-slot');
+    c.querySelector('[data-a="nova"]').onclick=function(){editarTrilha(c,slot,{titulo:'',resumo:'',ordem:0,publicada:false,acesso:'gratis'},[]);};
+    if(!sb){L.innerHTML='<p class="msg bad">O banco ainda não está ligado.</p>';return;}
+    Promise.all([sb.from('trilhas').select('*').order('ordem').order('criado_em'),sb.from('trilha_passos').select('*').order('ordem')]).then(function(rs){
+      if(rs[0].error)throw rs[0].error;if(rs[1].error)throw rs[1].error;
+      var trilhas=rs[0].data||[],passos=rs[1].data||[];
+      function dela(t){return passos.filter(function(p){return p.trilha_id===t.id;});}
+      L.innerHTML=tabela(['Ordem','Trilha','Passos','Situação','Acesso',''],trilhas.map(function(t,i){var ps=dela(t),am=ps.filter(function(p){return p.amostra_publica;}).length;
+        return '<tr><td class="n">'+num(t.ordem)+'</td><td>'+esc(t.titulo)+'</td><td class="n">'+num(ps.length)+(am?' ('+num(am)+' de amostra)':'')+'</td><td>'+(t.publicada?'Publicada':'Rascunho')+'</td><td>'+(t.acesso==='plano'?'Plano':'Grátis')+'</td><td><button type="button" class="btn" data-ed="'+i+'">Editar</button></td></tr>';}));
+      L.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){var t=trilhas[+b.dataset.ed];editarTrilha(c,slot,t,dela(t));};});
+    }).catch(function(e){L.innerHTML=contFalhou(e);});
+  }
+  function editarTrilha(c,slot,t,passos){
+    var ps=passos.map(function(p){return {titulo:p.titulo||'',texto:p.texto||'',video_url:p.video_url||'',amostra_publica:!!p.amostra_publica};});
+    if(!ps.length)ps.push({titulo:'',texto:'',video_url:'',amostra_publica:false});
+    slot.innerHTML='<div class="adm-ed adm-trilha"><b>'+(t.id?'Editar trilha':'Nova trilha')+'</b><div class="fields">'+
+      '<label><span>Título da trilha</span><input data-f="titulo" maxlength="120" value="'+esc(t.titulo)+'"></label>'+
+      '<label><span>Ordem na lista</span><input data-f="ordem" type="number" step="1" value="'+esc(t.ordem||0)+'"></label>'+
+      '<label><span>Acesso</span><select data-f="acesso"><option value="gratis"'+(t.acesso!=='plano'?' selected':'')+'>Grátis para quem tem conta</option><option value="plano"'+(t.acesso==='plano'?' selected':'')+'>Plano (para os planos futuros)</option></select></label>'+
+      '<label class="adm-wide"><span>Resumo (aparece na lista de trilhas)</span><textarea data-f="resumo" maxlength="600" rows="3">'+esc(t.resumo)+'</textarea></label>'+
+      '</div><label class="adm-ok"><input type="checkbox" data-f="publicada"'+(t.publicada?' checked':'')+'> Publicada (sem marcar, fica como rascunho e só o administrador vê)</label>'+
+      '<div class="adm-passos-lista"></div><div class="adm-bar"><button type="button" class="btn" data-a="add">Adicionar passo</button></div>'+
+      '<p class="msg"></p><div class="adm-bar"><button type="button" class="btn go" data-a="ok">Salvar trilha</button><button type="button" class="btn" data-a="x">Cancelar</button>'+(t.id?'<button type="button" class="btn" data-a="del">Excluir trilha</button>':'')+'</div></div>';
+    var P=slot.querySelector('.adm-passos-lista'),m=slot.querySelector('.msg');
+    function ler(){P.querySelectorAll('.adm-passo').forEach(function(d,i){['titulo','texto','video_url'].forEach(function(f){ps[i][f]=d.querySelector('[data-f="'+f+'"]').value;});ps[i].amostra_publica=d.querySelector('[data-f="amostra_publica"]').checked;});}
+    function desenhar(){
+      P.innerHTML=ps.map(function(p,i){return '<div class="adm-passo"><div class="adm-passo-cab"><b>Passo '+(i+1)+'</b><span class="adm-bar"><button type="button" class="btn" data-mv="'+i+'" data-d="-1"'+(i?'':' disabled')+' aria-label="Subir o passo '+(i+1)+'">↑</button><button type="button" class="btn" data-mv="'+i+'" data-d="1"'+(i<ps.length-1?'':' disabled')+' aria-label="Descer o passo '+(i+1)+'">↓</button><button type="button" class="btn" data-rm="'+i+'">Remover</button></span></div><div class="fields">'+
+        '<label class="adm-wide"><span>Título do passo</span><input data-f="titulo" maxlength="120" value="'+esc(p.titulo)+'"></label>'+
+        '<label class="adm-wide"><span>Texto explicativo</span><textarea data-f="texto" maxlength="20000" rows="6">'+esc(p.texto)+'</textarea></label>'+
+        '<label class="adm-wide"><span>Link do vídeo (YouTube ou Vimeo, opcional)</span><input data-f="video_url" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." value="'+esc(p.video_url)+'"></label>'+
+        '</div><label class="adm-ok"><input type="checkbox" data-f="amostra_publica"'+(p.amostra_publica?' checked':'')+'> Amostra pública (aparece também para quem não tem conta)</label></div>';}).join('');
+      P.querySelectorAll('[data-mv]').forEach(function(b){b.onclick=function(){ler();var i=+b.dataset.mv,j=i+(+b.dataset.d),x=ps[i];ps[i]=ps[j];ps[j]=x;desenhar();};});
+      P.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=function(){ler();ps.splice(+b.dataset.rm,1);desenhar();};});
+    }
+    desenhar();
+    slot.scrollIntoView({block:'nearest'});
+    slot.querySelector('[data-a="add"]').onclick=function(){ler();ps.push({titulo:'',texto:'',video_url:'',amostra_publica:false});desenhar();var u=P.lastElementChild;if(u)u.querySelector('input').focus();};
+    slot.querySelector('[data-a="x"]').onclick=function(){slot.innerHTML='';};
+    var del=slot.querySelector('[data-a="del"]');
+    if(del)del.onclick=function(){
+      if(!del.dataset.conf){del.dataset.conf='1';del.textContent='Clique de novo para excluir';m.className='msg bad';m.textContent='Excluir apaga a trilha e todos os passos. Não dá para desfazer.';return;}
+      del.disabled=true;m.className='msg';m.textContent='Excluindo...';
+      rpc('admin_excluir_trilha',{p_id:t.id}).then(function(){pCont(c);},function(e){del.disabled=false;m.className='msg bad';m.textContent='Não foi possível excluir: '+String(e&&e.message||'erro');});};
+    slot.querySelector('[data-a="ok"]').onclick=function(){
+      ler();var g=function(f){return slot.querySelector('.adm-trilha > .fields [data-f="'+f+'"]');};
+      var d={id:t.id||'',titulo:g('titulo').value.trim(),resumo:g('resumo').value.trim(),ordem:parseInt(g('ordem').value,10)||0,acesso:g('acesso').value,publicada:slot.querySelector('.adm-trilha > .adm-ok [data-f="publicada"]').checked};
+      var lista=ps.map(function(p){return {titulo:p.titulo.trim(),texto:p.texto.trim(),video_url:p.video_url.trim(),amostra_publica:p.amostra_publica};}).filter(function(p){return p.titulo||p.texto||p.video_url;});
+      if(!d.titulo)return (m.className='msg bad',m.textContent='Dê um título para a trilha.');
+      for(var i=0;i<lista.length;i++){
+        if(!lista[i].titulo)return (m.className='msg bad',m.textContent='Dê um título para cada passo.');
+        if(lista[i].video_url&&!VIDEO_OK.test(lista[i].video_url))return (m.className='msg bad',m.textContent='O vídeo do passo "'+lista[i].titulo+'" precisa ser um link https do YouTube ou do Vimeo.');
+      }
+      if(d.publicada&&!lista.length)return (m.className='msg bad',m.textContent='Para publicar, a trilha precisa de pelo menos um passo.');
+      m.className='msg';m.textContent='Salvando...';
+      rpc('admin_salvar_trilha',{p_trilha:d,p_passos:lista}).then(function(){pCont(c);},function(e){var s=String(e&&e.message||'');
+        m.className='msg bad';m.textContent=/Could not find the function|does not exist/i.test(s)?'Falta rodar o supabase/conteudo-2026-12.sql no Supabase.':/check constraint/i.test(s)?'Algum campo está fora do formato aceito.':'Não foi possível salvar: '+s;});
+    };
+  }
+  var PAINEIS={'adm-sim':pSim,'adm-cont':pCont,'adm-preco':pPreco,'adm-req':pReq,'adm-selos':pSelos,'adm-imp':pImp,'adm-apo':pApo,'adm-usu':pUsu};
   Object.keys(PAINEIS).forEach(function(id){var d=$(id);d.addEventListener('toggle',function(){if(d.open&&admin())PAINEIS[id](d.querySelector('.adm-c'));});});
   $('adm-amb').addEventListener('change',function(){['adm-imp','adm-apo'].forEach(function(id){var d=$(id);if(d.open)PAINEIS[id](d.querySelector('.adm-c'));});});
   document.addEventListener('vg:perfil',function(){var a=admin();$('adm-fora').hidden=a;$('adm-fora-acts').hidden=a;aplicarSims();
