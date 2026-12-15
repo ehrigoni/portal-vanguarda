@@ -70,6 +70,26 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 [data-view="conteudo"] .pagehead h1,[data-view="conteudo"] .pagehead .lede,[data-view="simuladores-pagos"] .pagehead h1,[data-view="simuladores-pagos"] .pagehead .lede,.conteudo .head h2,.conteudo .head .lede{max-width:none}
 .conteudo{display:grid;gap:24px}
 .ct-corpo{display:grid;gap:28px;justify-items:center}
+#trilhas .in{display:grid;gap:20px}
+.trilhas{display:grid;gap:14px}
+.trilha{border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.trilha>summary{cursor:pointer;list-style:none;padding:16px 48px 16px 18px;display:grid;gap:4px;position:relative}
+.trilha>summary::-webkit-details-marker{display:none}
+.trilha>summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:22px;color:var(--glow)}
+.trilha[open]>summary::after{content:"−"}
+.trilha>summary b{font-family:var(--display);font-size:20px;font-weight:500}
+.trilha>summary small{color:var(--muted);font-size:14.5px}
+.trilha>.note{padding:0 18px 18px}
+.tr-passos{list-style:none;margin:0;padding:0 18px 18px;display:grid;gap:18px}
+.tr-passo{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+.tr-passo h4{margin:0;font-family:var(--display);font-weight:500;font-size:17px;display:flex;gap:10px;align-items:center}
+.tr-n{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid var(--glow);border-radius:50%;color:var(--glow);font-family:var(--mono);font-size:13px}
+.tr-txt{margin:0;white-space:pre-line;max-width:72ch;color:var(--fg)}
+.tr-video{position:relative;aspect-ratio:16/9;max-width:720px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.tr-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pn-sims{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pn-sims li{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel)}
+.pn-sims li small{display:block;color:var(--muted);font-size:13px}
 .ct-corpo>p{max-width:72ch;color:var(--fg);justify-self:stretch}
 .ct-fig{margin:0;width:100%;max-width:680px;display:grid;gap:12px}
 .ct-fig svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px}
@@ -1347,7 +1367,7 @@ body.adm-prev-on{overflow:hidden}
 <section class="band" id="pilares"><div class="in">
   <article class="conteudo">
     <div class="head">
-      <p class="eyebrow">Conteúdo · Pilares</p>
+      <p class="eyebrow">Conteúdo · Pilares · aberto para todos</p>
       <h2>Pilares estruturantes para negócios sustentáveis</h2>
       <p class="lede">Esses são os quatro Pilares que constituem um negócio à prova de falhas: Recursos, Custeio, Planejamento da Produção e Entregas. Cada análise envolve um par de pilares.</p>
     </div>
@@ -1355,6 +1375,11 @@ body.adm-prev-on{overflow:hidden}
       <figure class="ct-fig" id="figura-1"><svg class="pilares" viewBox="0 0 800 550" role="img" aria-label="Os quatro pilares: Planejamento da Produção no alto, Recursos à direita, Custeio embaixo e Entregas à esquerda, unidos por um círculo e uma cruz." xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="pil0-bg" cx="50%" cy="52%" r="60%"><stop offset="0" stop-color="#14304a"/><stop offset="1" stop-color="#0b1b2c"/></radialGradient><linearGradient id="pil0-ar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3f0"/><stop offset="1" stop-color="#4f8fb0"/></linearGradient><marker id="pil0-m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b84b"/></marker></defs><rect width="800" height="550" fill="url(#pil0-bg)"/><g stroke="#7fd3f0" stroke-opacity=".06"><path d="M40 0V550"/><path d="M80 0V550"/><path d="M120 0V550"/><path d="M160 0V550"/><path d="M200 0V550"/><path d="M240 0V550"/><path d="M280 0V550"/><path d="M320 0V550"/><path d="M360 0V550"/><path d="M400 0V550"/><path d="M440 0V550"/><path d="M480 0V550"/><path d="M520 0V550"/><path d="M560 0V550"/><path d="M600 0V550"/><path d="M640 0V550"/><path d="M680 0V550"/><path d="M720 0V550"/><path d="M760 0V550"/><path d="M0 30H800"/><path d="M0 70H800"/><path d="M0 110H800"/><path d="M0 150H800"/><path d="M0 190H800"/><path d="M0 230H800"/><path d="M0 270H800"/><path d="M0 310H800"/><path d="M0 350H800"/><path d="M0 390H800"/><path d="M0 430H800"/><path d="M0 470H800"/><path d="M0 510H800"/></g><g opacity="1"><circle cx="400" cy="300" r="170" fill="none" stroke="url(#pil0-ar)" stroke-width="6"/><path d="M538.4 339.7A144 144 0 0 1 439.7 438.4" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M360.3 438.4A144 144 0 0 1 261.6 339.7" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M261.6 260.3A144 144 0 0 1 360.3 161.6" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M439.7 161.6A144 144 0 0 1 538.4 260.3" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><g fill="none" stroke="#7fd3f0" stroke-width="9"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g fill="#0f2639"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g stroke="#7fd3f0" stroke-opacity=".55" stroke-width="1.5"><path d="M400 152V448"/><path d="M252 300H548"/></g></g><circle cx="570.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" stroke-width="5"/><circle cx="400.0" cy="470.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" stroke-width="5"/><circle cx="400.0" cy="130.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" stroke-width="5"/><circle cx="230.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" stroke-width="5"/><g font-family="Space Grotesk,system-ui,sans-serif" font-weight="700" font-size="34" letter-spacing=".5"><text x="400" y="50" text-anchor="middle" fill="#e8f2f8">PLANEJAMENTO</text><text x="400" y="88" text-anchor="middle" fill="#e8f2f8">DA PRODUÇÃO</text><text x="400" y="528" text-anchor="middle" fill="#e8f2f8">CUSTEIO</text><text x="604" y="312" text-anchor="start" fill="#e8f2f8">RECURSOS</text><text x="196" y="312" text-anchor="end" fill="#e8f2f8">ENTREGAS</text></g></svg><figcaption><b>Os quatro pilares.</b> Recursos, Custeio, Planejamento da Produção e Entregas formam um só círculo.</figcaption></figure><figure class="ct-fig"><svg class="pilares" viewBox="0 0 800 550" role="img" aria-label="Variação: uma seta âmbar sai de Recursos e chega a Custeio, mostrando que os recursos se transformam em custeio." xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="pil1-bg" cx="50%" cy="52%" r="60%"><stop offset="0" stop-color="#14304a"/><stop offset="1" stop-color="#0b1b2c"/></radialGradient><linearGradient id="pil1-ar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3f0"/><stop offset="1" stop-color="#4f8fb0"/></linearGradient><marker id="pil1-m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b84b"/></marker></defs><rect width="800" height="550" fill="url(#pil1-bg)"/><g stroke="#7fd3f0" stroke-opacity=".06"><path d="M40 0V550"/><path d="M80 0V550"/><path d="M120 0V550"/><path d="M160 0V550"/><path d="M200 0V550"/><path d="M240 0V550"/><path d="M280 0V550"/><path d="M320 0V550"/><path d="M360 0V550"/><path d="M400 0V550"/><path d="M440 0V550"/><path d="M480 0V550"/><path d="M520 0V550"/><path d="M560 0V550"/><path d="M600 0V550"/><path d="M640 0V550"/><path d="M680 0V550"/><path d="M720 0V550"/><path d="M760 0V550"/><path d="M0 30H800"/><path d="M0 70H800"/><path d="M0 110H800"/><path d="M0 150H800"/><path d="M0 190H800"/><path d="M0 230H800"/><path d="M0 270H800"/><path d="M0 310H800"/><path d="M0 350H800"/><path d="M0 390H800"/><path d="M0 430H800"/><path d="M0 470H800"/><path d="M0 510H800"/></g><g opacity=".22"><circle cx="400" cy="300" r="170" fill="none" stroke="url(#pil1-ar)" stroke-width="6"/><path d="M538.4 339.7A144 144 0 0 1 439.7 438.4" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M360.3 438.4A144 144 0 0 1 261.6 339.7" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M261.6 260.3A144 144 0 0 1 360.3 161.6" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M439.7 161.6A144 144 0 0 1 538.4 260.3" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><g fill="none" stroke="#7fd3f0" stroke-width="9"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g fill="#0f2639"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g stroke="#7fd3f0" stroke-opacity=".55" stroke-width="1.5"><path d="M400 152V448"/><path d="M252 300H548"/></g></g><path d="M400 300L566.0 300.0A166 166 0 0 1 400.0 466.0Z" fill="#f2b84b" fill-opacity=".16"/><path d="M570.0 300.0A170 170 0 0 1 400.0 470.0" fill="none" stroke="#7fd3f0" stroke-width="6"/><path d="M538.4 339.7A144 144 0 0 1 439.7 438.4" fill="none" stroke="#7fd3f0" stroke-opacity=".6" stroke-width="2"/><path d="M588.2 326.4A190 190 0 0 1 426.4 488.2" fill="none" stroke="#f2b84b" stroke-width="6" stroke-linecap="round" marker-end="url(#pil1-m)"/><circle cx="570.0" cy="300.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><circle cx="400.0" cy="470.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><circle cx="400.0" cy="130.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><circle cx="230.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><g font-family="Space Grotesk,system-ui,sans-serif" font-weight="700" font-size="34" letter-spacing=".5"><text x="400" y="50" text-anchor="middle" fill="#9fb7c8" fill-opacity=".3">PLANEJAMENTO</text><text x="400" y="88" text-anchor="middle" fill="#9fb7c8" fill-opacity=".3">DA PRODUÇÃO</text><text x="400" y="528" text-anchor="middle" fill="#f2b84b">CUSTEIO</text><text x="604" y="312" text-anchor="start" fill="#f2b84b">RECURSOS</text><text x="196" y="312" text-anchor="end" fill="#9fb7c8" fill-opacity=".3">ENTREGAS</text></g></svg><figcaption><b>Recursos → Custeio.</b> Os recursos do negócio se transformam no custeio.</figcaption></figure><figure class="ct-fig"><svg class="pilares" viewBox="0 0 800 550" role="img" aria-label="Variação: uma seta âmbar sobe de Custeio até Planejamento da Produção, mostrando que o custeio se transforma no planejamento da produção." xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="pil2-bg" cx="50%" cy="52%" r="60%"><stop offset="0" stop-color="#14304a"/><stop offset="1" stop-color="#0b1b2c"/></radialGradient><linearGradient id="pil2-ar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3f0"/><stop offset="1" stop-color="#4f8fb0"/></linearGradient><marker id="pil2-m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b84b"/></marker></defs><rect width="800" height="550" fill="url(#pil2-bg)"/><g stroke="#7fd3f0" stroke-opacity=".06"><path d="M40 0V550"/><path d="M80 0V550"/><path d="M120 0V550"/><path d="M160 0V550"/><path d="M200 0V550"/><path d="M240 0V550"/><path d="M280 0V550"/><path d="M320 0V550"/><path d="M360 0V550"/><path d="M400 0V550"/><path d="M440 0V550"/><path d="M480 0V550"/><path d="M520 0V550"/><path d="M560 0V550"/><path d="M600 0V550"/><path d="M640 0V550"/><path d="M680 0V550"/><path d="M720 0V550"/><path d="M760 0V550"/><path d="M0 30H800"/><path d="M0 70H800"/><path d="M0 110H800"/><path d="M0 150H800"/><path d="M0 190H800"/><path d="M0 230H800"/><path d="M0 270H800"/><path d="M0 310H800"/><path d="M0 350H800"/><path d="M0 390H800"/><path d="M0 430H800"/><path d="M0 470H800"/><path d="M0 510H800"/></g><g opacity=".22"><circle cx="400" cy="300" r="170" fill="none" stroke="url(#pil2-ar)" stroke-width="6"/><path d="M538.4 339.7A144 144 0 0 1 439.7 438.4" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M360.3 438.4A144 144 0 0 1 261.6 339.7" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M261.6 260.3A144 144 0 0 1 360.3 161.6" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M439.7 161.6A144 144 0 0 1 538.4 260.3" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><g fill="none" stroke="#7fd3f0" stroke-width="9"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g fill="#0f2639"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g stroke="#7fd3f0" stroke-opacity=".55" stroke-width="1.5"><path d="M400 152V448"/><path d="M252 300H548"/></g></g><g fill="none" stroke="#7fd3f0" stroke-width="4.5"><rect x="370" y="130" width="60" height="340" rx="24.0"/></g><rect x="373" y="133" width="54" height="334" rx="21.0" fill="#f2b84b" fill-opacity=".16"/><path d="M400 440V160" fill="none" stroke="#f2b84b" stroke-width="6" stroke-linecap="round" marker-end="url(#pil2-m)"/><circle cx="570.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><circle cx="400.0" cy="470.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><circle cx="400.0" cy="130.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><circle cx="230.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><g font-family="Space Grotesk,system-ui,sans-serif" font-weight="700" font-size="34" letter-spacing=".5"><text x="400" y="50" text-anchor="middle" fill="#f2b84b">PLANEJAMENTO</text><text x="400" y="88" text-anchor="middle" fill="#f2b84b">DA PRODUÇÃO</text><text x="400" y="528" text-anchor="middle" fill="#f2b84b">CUSTEIO</text><text x="604" y="312" text-anchor="start" fill="#9fb7c8" fill-opacity=".3">RECURSOS</text><text x="196" y="312" text-anchor="end" fill="#9fb7c8" fill-opacity=".3">ENTREGAS</text></g></svg><figcaption><b>Custeio → Planejamento da Produção.</b> O custeio se transforma no planejamento da produção.</figcaption></figure><figure class="ct-fig"><svg class="pilares" viewBox="0 0 800 550" role="img" aria-label="Variação: uma seta âmbar vai de Planejamento da Produção até Entregas, mostrando como os dois pilares se relacionam." xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="pil3-bg" cx="50%" cy="52%" r="60%"><stop offset="0" stop-color="#14304a"/><stop offset="1" stop-color="#0b1b2c"/></radialGradient><linearGradient id="pil3-ar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3f0"/><stop offset="1" stop-color="#4f8fb0"/></linearGradient><marker id="pil3-m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b84b"/></marker></defs><rect width="800" height="550" fill="url(#pil3-bg)"/><g stroke="#7fd3f0" stroke-opacity=".06"><path d="M40 0V550"/><path d="M80 0V550"/><path d="M120 0V550"/><path d="M160 0V550"/><path d="M200 0V550"/><path d="M240 0V550"/><path d="M280 0V550"/><path d="M320 0V550"/><path d="M360 0V550"/><path d="M400 0V550"/><path d="M440 0V550"/><path d="M480 0V550"/><path d="M520 0V550"/><path d="M560 0V550"/><path d="M600 0V550"/><path d="M640 0V550"/><path d="M680 0V550"/><path d="M720 0V550"/><path d="M760 0V550"/><path d="M0 30H800"/><path d="M0 70H800"/><path d="M0 110H800"/><path d="M0 150H800"/><path d="M0 190H800"/><path d="M0 230H800"/><path d="M0 270H800"/><path d="M0 310H800"/><path d="M0 350H800"/><path d="M0 390H800"/><path d="M0 430H800"/><path d="M0 470H800"/><path d="M0 510H800"/></g><g opacity=".22"><circle cx="400" cy="300" r="170" fill="none" stroke="url(#pil3-ar)" stroke-width="6"/><path d="M538.4 339.7A144 144 0 0 1 439.7 438.4" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M360.3 438.4A144 144 0 0 1 261.6 339.7" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M261.6 260.3A144 144 0 0 1 360.3 161.6" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><path d="M439.7 161.6A144 144 0 0 1 538.4 260.3" fill="none" stroke="#7fd3f0" stroke-opacity=".45" stroke-width="2"/><g fill="none" stroke="#7fd3f0" stroke-width="9"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g fill="#0f2639"><rect x="370" y="130" width="60" height="340" rx="24.0"/><rect x="230" y="270" width="340" height="60" rx="24.0"/></g><g stroke="#7fd3f0" stroke-opacity=".55" stroke-width="1.5"><path d="M400 152V448"/><path d="M252 300H548"/></g></g><path d="M400 300L234.0 300.0A166 166 0 0 1 400.0 134.0Z" fill="#f2b84b" fill-opacity=".16"/><path d="M230.0 300.0A170 170 0 0 1 400.0 130.0" fill="none" stroke="#7fd3f0" stroke-width="6"/><path d="M261.6 260.3A144 144 0 0 1 360.3 161.6" fill="none" stroke="#7fd3f0" stroke-opacity=".6" stroke-width="2"/><path d="M367.0 112.9A190 190 0 0 0 211.8 273.6" fill="none" stroke="#f2b84b" stroke-width="6" stroke-linecap="round" marker-end="url(#pil3-m)"/><circle cx="570.0" cy="300.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><circle cx="400.0" cy="470.0" r="12" fill="#0b1b2c" stroke="#7fd3f0" opacity=".3" stroke-width="5"/><circle cx="400.0" cy="130.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><circle cx="230.0" cy="300.0" r="12" fill="#f2b84b" stroke="#f2b84b" stroke-width="5"/><g font-family="Space Grotesk,system-ui,sans-serif" font-weight="700" font-size="34" letter-spacing=".5"><text x="400" y="50" text-anchor="middle" fill="#f2b84b">PLANEJAMENTO</text><text x="400" y="88" text-anchor="middle" fill="#f2b84b">DA PRODUÇÃO</text><text x="400" y="528" text-anchor="middle" fill="#9fb7c8" fill-opacity=".3">CUSTEIO</text><text x="604" y="312" text-anchor="start" fill="#9fb7c8" fill-opacity=".3">RECURSOS</text><text x="196" y="312" text-anchor="end" fill="#f2b84b">ENTREGAS</text></g></svg><figcaption><b>Planejamento da Produção → Entregas.</b> Como o planejamento da produção se relaciona com as entregas.</figcaption></figure>
     </div>
   </article>
+</div></section>
+<section class="band" id="trilhas"><div class="in">
+  <div class="head"><p class="eyebrow">Conteúdo · Trilhas</p><h2>Trilhas para estruturar o seu negócio</h2><p class="lede">Cada trilha tem passos em ordem: primeiro o texto explicativo, depois o vídeo.</p></div>
+  <div class="loop" id="trilhas-fora"><span class="eyebrow">Grátis</span><p><b>Crie sua conta para ver todas as trilhas.</b> Os Pilares acima e os passos de amostra ficam abertos; o resto do conteúdo é para quem tem conta, sem custo.</p><div class="loop-acts"><a class="btn go" href="#cadastro">Criar conta</a><a class="btn" href="#entrar">Entrar</a></div></div>
+  <div class="trilhas" id="trilhas-lista"></div>
 </div></section>
 </div>
 <div data-view="vanguardistas">
@@ -1427,6 +1452,7 @@ body.adm-prev-on{overflow:hidden}
 <section class="pn-abas-band"><div class="in">
   <div class="pn-abas" role="tablist" aria-label="Seções do painel">
     <button type="button" role="tab" id="pn-tab-negocio" data-aba="negocio" aria-controls="pn-aba-negocio" aria-selected="true">Meu negócio</button>
+    <button type="button" role="tab" id="pn-tab-simulacoes" data-aba="simulacoes" aria-controls="pn-aba-simulacoes" aria-selected="false" tabindex="-1">Minhas simulações</button>
     <button type="button" role="tab" id="pn-tab-selos" data-aba="selos" aria-controls="pn-aba-selos" aria-selected="false" tabindex="-1" hidden>Selos e divulgação</button>
     <button type="button" role="tab" id="pn-tab-grupos" data-aba="grupos" aria-controls="pn-aba-grupos" aria-selected="false" tabindex="-1" hidden>Vanguardistas</button>
     <button type="button" role="tab" id="pn-tab-conta" data-aba="conta" aria-controls="pn-aba-conta" aria-selected="false" tabindex="-1">Dados da conta</button>
@@ -1450,6 +1476,12 @@ body.adm-prev-on{overflow:hidden}
     </div>
     <div class="pn-acts"><button class="btn go" type="submit" id="pn-perfil-btn">Salvar</button><span class="note" id="pn-perfil-msg" aria-live="polite"></span></div>
   </form>
+</div></section>
+</div>
+<div id="pn-aba-simulacoes" class="pn-aba" role="tabpanel" aria-labelledby="pn-tab-simulacoes" hidden>
+<section class="band" id="pn-simulacoes"><div class="in">
+  <div class="head"><p class="eyebrow">Minhas simulações</p><h2>Histórico das suas simulações</h2><p class="lede">Tudo o que você salvou nos simuladores, da mais recente para a mais antiga. Só você vê.</p></div>
+  <div id="pn-sims-lista"></div>
 </div></section>
 </div>
 <div id="pn-aba-selos" class="pn-aba" role="tabpanel" aria-labelledby="pn-tab-selos" hidden>
@@ -2666,12 +2698,27 @@ window.vgMoeda=function(inp){
   function temApoio(){return !!(st.fin&&Number(st.fin.apoios)>0);}
   /* abas de Minha conta: Meu negócio e Dados da conta para todos; Selos e divulgação e Vanguardistas só para quem apoia.
      Os 3 selos de desenvolvimento humano (ODS 4, 8 e 10) ficam na lista de selos, com cadeado até o primeiro apoio pago. */
-  var ABAS=['negocio','selos','grupos','conta'],SO_APOIADOR={selos:1,grupos:1};
+  var ABAS=['negocio','simulacoes','selos','grupos','conta'],SO_APOIADOR={selos:1,grupos:1};
   function abaVisivel(q){return !SO_APOIADOR[q]||apoiador();}
   function aba(qual,foco){
     if(ABAS.indexOf(qual)<0||!abaVisivel(qual))qual='negocio';
     ABAS.forEach(function(q){var on=q===qual,b=$('pn-tab-'+q);$('pn-aba-'+q).hidden=!on;b.hidden=!abaVisivel(q);
       b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;if(on&&foco)b.focus();});
+    if(qual==='simulacoes')carregarMinhasSims();
+  }
+  /* Minhas simulações: todo o histórico gravado pelo Salvar simulação (tabela simulacoes, só a própria pessoa lê) */
+  function carregarMinhasSims(){
+    var box=$('pn-sims-lista');if(!box)return;
+    var sb=VG.sb;if(!sb||!st.perfil){box.innerHTML='';return;}
+    box.innerHTML='<p class="note">Carregando...</p>';
+    sb.from('simulacoes').select('id,simulador,nome,criado_em').order('criado_em',{ascending:false}).limit(200).then(function(r){
+      if(r.error)throw r.error;var rows=r.data||[];
+      if(!rows.length){box.innerHTML='<p class="note">Você ainda não salvou nenhuma simulação. Use um simulador e clique em Salvar simulação.</p>';return;}
+      function nomeSim(id){var s=document.getElementById(id),n=s&&s.querySelector('.sim-nome');return n?n.textContent:id;}
+      function quando(d){try{return new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});}catch(e){return '';}}
+      box.innerHTML='<p class="note">'+rows.length+(rows.length===1?' simulação salva.':' simulações salvas.')+(rows.length>=200?' Mostrando as 200 mais recentes.':'')+'</p><ul class="pn-sims">'+rows.map(function(x){
+        return '<li><span><b>'+esc(nomeSim(x.simulador))+'</b>'+(x.nome?' · '+esc(x.nome):'')+'<small>'+esc(quando(x.criado_em))+'</small></span><a class="btn" href="#'+esc(x.simulador)+'">Abrir no simulador</a></li>';}).join('')+'</ul>';
+    }).catch(function(){box.innerHTML='<p class="note">Não foi possível carregar suas simulações agora. Tente de novo.</p>';});
   }
   ABAS.forEach(function(q){$('pn-tab-'+q).addEventListener('click',function(){aba(q);});});
   document.querySelector('.pn-abas').addEventListener('keydown',function(e){
@@ -4056,6 +4103,45 @@ window.vgMoeda=function(inp){
 })();
 </script>
 
+<script>
+/* Conteúdo: trilhas (supabase/conteudo-2026-12.sql). Quem tem conta vê as trilhas publicadas;
+   sem conta, só os passos marcados como amostra pública e o convite para criar a conta.
+   Cada passo traz primeiro o texto explicativo e depois o vídeo. */
+(function(){
+  var VG=window.VG,box=document.getElementById('trilhas-lista'),fora=document.getElementById('trilhas-fora');if(!VG||!box)return;
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  /* link do YouTube ou do Vimeo no endereço de incorporar; outro link não vira vídeo */
+  function embed(u){var m;u=String(u||'');
+    if((m=/^https:\/\/(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)([\w-]{6,20})/.exec(u))||(m=/^https:\/\/youtu\.be\/([\w-]{6,20})/.exec(u)))return 'https://www.youtube-nocookie.com/embed/'+m[1];
+    if((m=/^https:\/\/(?:www\.|player\.)?vimeo\.com\/(?:video\/)?(\d{5,12})/.exec(u)))return 'https://player.vimeo.com/video/'+m[1];
+    return null;}
+  function passo(p,i){var v=embed(p.video_url);
+    return '<li class="tr-passo"><h4><span class="tr-n">'+(i+1)+'</span>'+esc(p.titulo)+'</h4>'+(p.texto?'<p class="tr-txt">'+esc(p.texto)+'</p>':'')+
+      (v?'<div class="tr-video"><iframe src="'+esc(v)+'" title="Vídeo: '+esc(p.titulo)+'" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>':'')+'</li>';}
+  var ult=null;
+  function desenhar(){
+    var conta=!!VG.perfil();if(fora)fora.hidden=conta;
+    var chave=conta?'c':'v';if(ult===chave&&box.dataset.ok)return;ult=chave;
+    if(!VG.sb){box.innerHTML='';return;}
+    box.innerHTML='<p class="note">Carregando as trilhas...</p>';
+    Promise.all([VG.sb.from('trilhas').select('id,titulo,resumo,ordem,publicada').eq('publicada',true).order('ordem').order('criado_em'),
+                 VG.sb.from('trilha_passos').select('trilha_id,ordem,titulo,texto,video_url,amostra_publica').order('ordem')]).then(function(rs){
+      if(rs[0].error||rs[1].error)throw rs[0].error||rs[1].error;
+      var ps=rs[1].data||[],ts=(rs[0].data||[]).map(function(t){t.passos=ps.filter(function(p){return p.trilha_id===t.id;});return t;}).filter(function(t){return t.passos.length;});
+      box.dataset.ok='1';
+      if(!ts.length){box.innerHTML=conta?'<p class="note">As primeiras trilhas estão sendo preparadas. Volte em breve.</p>':'';return;}
+      box.innerHTML=ts.map(function(t,k){
+        return '<details class="trilha"'+(k===0?' open':'')+'><summary><span class="eyebrow">Trilha · '+t.passos.length+(t.passos.length===1?' passo':' passos')+(conta?'':' de amostra')+'</span><b>'+esc(t.titulo)+'</b>'+(t.resumo?'<small>'+esc(t.resumo)+'</small>':'')+'</summary><ol class="tr-passos">'+t.passos.map(passo).join('')+'</ol>'+
+          (conta?'':'<p class="note">Crie sua conta grátis para ver a trilha completa.</p>')+'</details>';}).join('');
+    }).catch(function(){box.dataset.ok='';box.innerHTML='';});
+  }
+  function naTela(){var h=decodeURIComponent(location.hash.slice(1));return h==='conteudo'||h==='pilares'||h==='trilhas'||h==='figura-1';}
+  window.addEventListener('hashchange',function(){if(naTela())desenhar();});
+  /* a conta carrega depois da página: confere de novo por alguns segundos */
+  var n=0,t=setInterval(function(){if(naTela())desenhar();if(++n>8)clearInterval(t);},700);
+  if(naTela())desenhar();
+})();
+</script>
 <script>
 /* Conteúdo: mini simulador do pilar Recursos */
 (function(){
