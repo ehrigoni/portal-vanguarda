@@ -3294,7 +3294,8 @@ window.vgMoeda=function(inp){
       if(ehNovo(id)&&cfgRaw[id]&&typeof cfgRaw[id]==='object')secNovo(id);
       var o=cfgDe(id),sec=$(id);if(!sec)return;
       if(o.visivel)nenhum=false;
-      sec.classList.toggle('sim-off',!o.visivel&&!admin());
+      /* Particionamento da Venda (simulador 1) fica fora do site para todos, inclusive administradores */
+      sec.classList.toggle('sim-off',id==='raio-x'||(!o.visivel&&!admin()));
       var head=sec.querySelector('.head'),eb=head.querySelector('.eyebrow');
       eb.textContent='Simulador · ';var nm=document.createElement('span');nm.className='sim-nome';nm.textContent=o.nome;eb.appendChild(nm);
       /* card "Usar os simuladores" do início: mesmo nome configurado */
