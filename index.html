@@ -458,7 +458,7 @@ details.opcional[open] summary{margin-bottom:12px}
 #pn-impacto .kpi{text-align:center;justify-items:center;align-content:center}
 #como-funciona-vanguardistas .head h2{text-wrap:wrap}
 @media (min-width:861px){#como-funciona .head h2{font-size:clamp(22px,2.6vw,34px)}}
-.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 @media (max-width:860px){.doors{grid-template-columns:1fr}}
 .door{display:grid;gap:10px;align-content:start;border:1px solid var(--line);border-radius:12px;padding:20px;text-decoration:none;color:var(--fg);background:var(--panel)}
 .door:hover{border-color:var(--glow)}
@@ -863,10 +863,10 @@ body.adm-prev-on{overflow:hidden}
 <header class="top"><div class="in">
   <a class="brand" href="#inicio">Portal <span>Vanguarda</span></a>
   <nav aria-label="Páginas">
-    <a href="#inicio" data-nav="inicio">Início</a><a class="hl" href="#simuladores" data-nav="simuladores">Simuladores</a><a href="#simuladores-pagos" data-nav="simuladores-pagos" data-admin hidden>Simuladores pagos</a><a href="#vanguardistas" data-nav="vanguardistas">Vanguardistas</a><a href="#apoiar" data-nav="apoiar">Apoiar</a><a href="#conteudo" data-nav="conteudo">Conteúdo</a><a href="#painel" data-nav="painel" data-conta hidden>Minha conta</a><a href="/admin" data-nav="admin" data-admin hidden>Administrador</a>
+    <a class="hl" href="#simuladores" data-nav="simuladores">Simuladores</a><a href="#simuladores-pagos" data-nav="simuladores-pagos" data-admin hidden>Simuladores pagos</a><a href="#apoiar" data-nav="apoiar">Apoiar</a><a href="#conteudo" data-nav="conteudo" data-conta hidden>Conteúdo</a><a href="#painel" data-nav="painel" data-conta hidden>Minha conta</a><a href="/admin" data-nav="admin" data-admin hidden>Administrador</a>
   </nav>
   <div class="acc-top">
-    <a class="btn go" href="#entrar" data-guest>Entrar</a>
+    <a class="btn go" href="#entrar" data-guest>Entrar</a><a class="btn" href="#cadastro" data-guest>Criar conta</a>
     <span class="me" data-user hidden>Olá, <b id="me-nome"></b><span class="adm-a" id="me-a" title="Administrador" hidden>A</span> <button type="button" class="copy" id="sair">Sair</button></span>
   </div>
 </div></header>
@@ -1018,13 +1018,17 @@ body.adm-prev-on{overflow:hidden}
 </div>
   <div class="doors">
     <a class="door" href="#simuladores"><span class="tag">Grátis</span><h3>Usar os simuladores</h3><p><b class="sim-nome preco">Raio X do Preço</b> e outros simuladores para precificar e planejar o mês. Sem cadastro.</p><b>Simular agora →</b></a>
-    <a class="door" href="#apoiar"><span class="tag">Pessoas</span><h3>Apoiar o portal</h3><p>Apoie vanguardistas a partir de 1 mês.</p><b>Apoiar agora</b></a>
+    <a class="door" href="#cadastro" data-guest><span class="tag">Conta</span><h3>Criar conta</h3><p>Salve suas simulações e acesse o conteúdo para quem empreende. Leva um minuto.</p><b>Criar conta grátis</b></a>
+    <a class="door" href="#apoiar"><span class="tag">Pessoas</span><h3>Apoiar vanguardistas</h3><p>Apadrinhe vanguardistas a partir de 1 mês e desbloqueie selos de impacto.</p><b>Apoiar agora</b></a>
   </div>
   <div class="facts">
     <div><b>100% gratuito</b><small>simuladores e trilhas para quem empreende</small></div>
     <div><b>Apoio Facilitado</b><small>no lançamento, cada apoio vai gerar a NFS-e sozinho</small></div>
     <div><b>Desenvolvimento Humano</b><small>educação, trabalho decente e menos desigualdade (ODS: 4 · 8 · 10).</small></div>
 </div></section>
+</div>
+<!-- Sobre: Manifesto, Como funciona, Como o portal se sustenta e Contato (ligada pelo rodapé) -->
+<div data-view="sobre">
 <section class="band" id="manifesto"><div class="in">
   <div class="mf-top">
     <div class="head"><p class="eyebrow">Manifesto · Arquitetura para negócios sustentáveis</p><h2>Construir um negócio não deveria ser um salto no escuro.</h2></div>
@@ -1603,7 +1607,7 @@ body.adm-prev-on{overflow:hidden}
 </main>
 
 <footer><div class="in">
-  <nav class="footnav" aria-label="Rodapé"><a href="#simuladores">Simuladores</a><a href="#vanguardistas">Vanguardistas</a><a href="#apoiar">Apoiar</a><a href="#conteudo">Conteúdo</a><a href="#sobre">Sobre</a></nav>
+  <nav class="footnav" aria-label="Rodapé"><a href="#simuladores">Simuladores</a><a href="#apoiar">Apoiar</a><a href="#vanguardistas">Vanguardistas</a><a href="#conteudo">Conteúdo</a><a href="#manifesto">Sobre</a></nav>
   <span>WhatsApp (51) 99291-0038 · contato@vanguarda.social.br</span>
 </div></footer>
 
