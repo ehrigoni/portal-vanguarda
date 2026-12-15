@@ -1145,7 +1145,7 @@ body.adm-prev-on{overflow:hidden}
           <label for="c-salario"><span>Salário médio por pessoa</span><input id="c-salario" type="number" min="0" step="100" value="2500" inputmode="decimal"></label>
           <label for="c-transporte"><span>Gasto com transporte</span><input id="c-transporte" type="number" min="0" step="50" value="300" inputmode="decimal"></label>
           <label for="c-gastogas"><span>Gasto com gás</span><input id="c-gastogas" type="number" min="0" step="10" value="50" inputmode="decimal"></label>
-          <label for="c-comunic"><span>Comunicações (celular, internet, ...)</span><input id="c-comunic" type="number" min="0" step="10" value="150" inputmode="decimal"></label>
+          <label for="c-comunic"><span>Celular, internet, ...</span><input id="c-comunic" type="number" min="0" step="10" value="150" inputmode="decimal"></label>
         </div>
       </fieldset>
       <fieldset>
@@ -1758,7 +1758,7 @@ window.vgMoeda=function(inp){
     document.querySelectorAll('#custos [data-extra] input').forEach(function(i){var n=parseFloat(i.value),k=i.dataset.cod||i.dataset.id,l=i.closest('label').querySelector('.sim-rot');if(!k)return;ent[k]=n>0?n:0;if(l)rot[k]=l.textContent;});
     rot.pessoal='Gasto total com pessoal';rot.custo='Custo operacional total';rot.meta='Meta de faturamento mensal';rot.ganho='Ganho líquido';
     window.vgPrecoSim={entradas:ent,resultados:off('salario')?{custo:total,meta:meta,ganho:meta-total}:{pessoal:equipe,custo:total,meta:meta,ganho:meta-total},formulas:null,rotulos:rot};
-    var rows=[['Pessoas',equipe],['Gasto com transporte',transp],['Gasto com gás',gas],['Comunicações',com],['Estrutura e contas',estrutura],['Cursos e treinamentos',conh],['Insumos',ins]].concat(ex);
+    var rows=[['Pessoas',equipe],['Gasto com transporte',transp],['Gasto com gás',gas],['Celular e internet',com],['Estrutura e contas',estrutura],['Cursos e treinamentos',conh],['Insumos',ins]].concat(ex);
     var mix=document.getElementById('r-mix');mix.textContent='';
     rows.forEach(function(r){var li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=r[0];b.textContent=fmt.format(r[1]);li.appendChild(a);li.appendChild(b);mix.appendChild(li);});
   }
@@ -2988,7 +2988,7 @@ window.vgMoeda=function(inp){
 
   /* simuladores: o administrador define nome, descrição, instruções, campos (texto, fórmula e ordem) e quais aparecem
      no site (config_site.simuladores). Tudo o que é salvo aqui vale para a página de simuladores. */
-  var PRECO_FIXOS=[['pessoas','Número de pessoas'],['salario','Salário médio por pessoa'],['aluguel','Aluguel'],['energia','Energia'],['agua','Água'],['cursos','Cursos e treinamentos'],['insumos','Insumos de produtos ou serviços'],['transporte','Gasto com transporte'],['gastogas','Gasto com gás'],['comunic','Comunicações (celular, internet, ...)']];
+  var PRECO_FIXOS=[['pessoas','Número de pessoas'],['salario','Salário médio por pessoa'],['aluguel','Aluguel'],['energia','Energia'],['agua','Água'],['cursos','Cursos e treinamentos'],['insumos','Insumos de produtos ou serviços'],['transporte','Gasto com transporte'],['gastogas','Gasto com gás'],['comunic','Celular, internet, ...']];
   /* passo a passo atual do simulador 1 (Particionamento da Venda, antes Raio X da Venda); o texto antigo salvo no site é trocado por este ao abrir o Administrador */
   var PASSOS_RAIO_X=['1. cstdelivery = pegue o último dígito antes da vírgula do price e some com todos os demais dígitos (respeitando as casas decimais) que vierem após a vírgula do código price. Estes formam o cstdelivery.',
     '2. profit = (price - cstdelivery) x 0,1.','3. gaindelivery = profit.','4. gainseller = profit.','5. gainproducer = profit.',
@@ -3010,7 +3010,7 @@ window.vgMoeda=function(inp){
     '3. aliquota = 10% (card "Alíquota de ganho": o usuário pode alterar no site, de 0% a 1000%)',
     '4. meta = custo × (1 + aliquota) (card "Meta de faturamento mensal")',
     '5. ganho = meta − custo = custo × aliquota (card "Ganho líquido", à direita da meta)',
-    '','Ordem no site: número de pessoas, salário médio, gasto total com pessoal, gasto com transporte, gasto com gás e comunicações no topo; depois os demais campos; no fim custo operacional total, alíquota de ganho, meta de faturamento e ganho líquido.'].join('\n');
+    '','Ordem no site: número de pessoas, salário médio, gasto total com pessoal, gasto com transporte, gasto com gás e celular, internet no topo; depois os demais campos; no fim custo operacional total, alíquota de ganho, meta de faturamento e ganho líquido.'].join('\n');
   var DEF={
     'raio-x':{nome:'Particionamento da Venda',descricao:'Para onde vai cada real que você vende',instrucoes:'Preencha o campo de preço de vendas.',
       passos:PASSOS_RAIO_X,
@@ -3140,6 +3140,8 @@ window.vgMoeda=function(inp){
     /* Gasto com transporte agora é campo fixo: um campo novo salvo com esse nome (ou o antigo "Gasto total com pessoal") não aparece em dobro */
     /* nome antigo "Gasto com transporte R$" salvo no Administrador: mostra "Gasto com transporte" (Salvar grava) */
     o.campos.forEach(function(c){if(c.id==='transporte'&&!c.extra&&/^gasto com transporte r\$$/i.test(String(c.rotulo||'').trim()))c.rotulo='Gasto com transporte';});
+    /* nome antigo "Comunicações (celular, internet, ...)" salvo no Administrador: mostra "Celular, internet, ..." (Salvar grava) */
+    o.campos.forEach(function(c){if(c.id==='comunic'&&!c.extra&&/^comunicacoes \(celular, internet, ?\.*\)$/.test(semAcento(String(c.rotulo||'')).trim().toLowerCase().replace(/\s+/g,' ')))c.rotulo='Celular, internet, ...';});
     if(id==='raio-x-preco')o.campos=o.campos.filter(function(c){return !(c.extra&&/^(gasto (total com pessoal|com transporte|com gas)( r\$)?|comunicacoes.*)$/.test(semAcento(c.rotulo).trim().toLowerCase().replace(/\s+/g,' ')));});
     if(conferirCodigos(o.campos))o.campos.forEach(function(c){c.codigo=c.id;}); /* códigos repetidos: volta aos originais */
     if(conferirFormulas(o.campos))o.campos.forEach(function(c){c.formula='';}); /* configuração inválida: ignora as fórmulas */
