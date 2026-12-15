@@ -203,20 +203,26 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 @media (max-width:900px){#raio-x-preco .pr,#raio-x-preco .pr-out{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){#raio-x-preco .pr{padding:16px}#raio-x-preco .pr-out{grid-template-columns:1fr}
   #raio-x-preco .fields label,#raio-x-preco .out-row.pessoal{padding:12px 8px}#raio-x-preco .fields input,#raio-x-preco .out-row.pessoal b{font-size:17px}} /* valores inteiros no celular */
-#raio-x-preco .aliq-in{display:flex;justify-content:center;align-items:baseline;gap:4px;font-family:var(--mono);font-size:20px;color:var(--glow)}
-#raio-x-preco .aliq-in input{width:5ch;min-width:0;background:transparent;border:0;border-bottom:1px dashed var(--line);color:var(--glow);font:inherit;text-align:center;padding:0;outline:none}
+#raio-x-preco .aliq-in{display:flex;justify-content:center;align-items:baseline;gap:4px;font-family:var(--mono);font-size:20px;color:var(--amber)}
+#raio-x-preco .aliq-in input{width:5ch;min-width:0;background:transparent;border:0;border-bottom:1px dashed var(--line);color:var(--amber);font:inherit;text-align:center;padding:0;outline:none}
 #raio-x-preco .out-row.aliq{cursor:text}
-#raio-x-preco .out-row.aliq:focus-within{border-color:var(--glow)}
-#raio-x-preco .out-row.aliq:focus-within .aliq-in input{border-bottom-color:var(--glow)}
+#raio-x-preco .out-row.aliq:focus-within{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 25%,transparent)}
+#raio-x-preco .out-row.aliq:focus-within .aliq-in input{border-bottom-color:var(--amber)}
 #raio-x-preco .fields label>span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 #raio-x-preco .fields input{-moz-appearance:textfield;appearance:textfield}
 #raio-x-preco .fields input::-webkit-inner-spin-button,#raio-x-preco .fields input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-#raio-x-preco .goalbox,#raio-x-preco .out-row.custo,#raio-x-preco .out-row.ganho{border-color:var(--amber)}
-#raio-x-preco .goalbox b,#raio-x-preco .out-row.custo b,#raio-x-preco .out-row.ganho b{color:var(--amber);font-size:20px}
-#raio-x-preco .out-row.custo small,#raio-x-preco .out-row.ganho small{color:var(--amber)} /* custo e ganho líquido em âmbar, como a meta */
+/* número de pessoas e alíquota de ganho em âmbar (borda, título e valor) */
+#raio-x-preco label:has(>#c-pessoas),#raio-x-preco .out-row.aliq{border-color:var(--amber)}
+#raio-x-preco label:has(>#c-pessoas)>span,#raio-x-preco .out-row.aliq small{color:var(--amber)}
+#raio-x-preco .fields #c-pessoas{color:var(--amber)}
+#raio-x-preco label:has(>#c-pessoas):focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 25%,transparent)}
+/* custo operacional total, meta de faturamento e ganho líquido em azul (borda, título e valor) */
+#raio-x-preco .goalbox,#raio-x-preco .out-row.custo,#raio-x-preco .out-row.ganho{border-color:var(--glow)}
+#raio-x-preco .goalbox b,#raio-x-preco .out-row.custo b,#raio-x-preco .out-row.ganho b{color:var(--glow);font-size:20px}
+#raio-x-preco .goalbox small,#raio-x-preco .out-row.custo small,#raio-x-preco .out-row.ganho small{color:var(--glow)}
 #raio-x-preco .out-row[data-edit]{cursor:pointer}
 #raio-x-preco .out-row[data-edit]:hover,#raio-x-preco .out-row[data-edit]:focus-visible{border-color:var(--glow);outline:none}
-#raio-x-preco .goalbox[data-edit]:hover,#raio-x-preco .goalbox[data-edit]:focus-visible,#raio-x-preco .out-row.custo[data-edit]:hover,#raio-x-preco .out-row.custo[data-edit]:focus-visible{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 25%,transparent)}
+#raio-x-preco .goalbox[data-edit]:hover,#raio-x-preco .goalbox[data-edit]:focus-visible,#raio-x-preco .out-row.custo[data-edit]:hover,#raio-x-preco .out-row.custo[data-edit]:focus-visible{border-color:var(--glow);box-shadow:0 0 0 3px color-mix(in srgb,var(--glow) 25%,transparent)}
 .bones li[data-edit]{cursor:pointer;transition:border-color .15s}
 .bones li[data-edit]:hover,.bones li[data-edit]:focus-visible{border-color:var(--glow);outline:none}
 .bones .v-in,.out-row .v-in{width:100%;min-width:0;box-sizing:border-box;background:var(--bg);border:1px solid var(--glow);border-radius:6px;color:var(--glow);font:inherit;padding:2px 8px}
