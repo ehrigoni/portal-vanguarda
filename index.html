@@ -384,6 +384,9 @@ section.band#apoiadores > .in{padding-top:48px}
 /* simuladores novos: botão Salvar simulação e histórico da conta (× à esquerda de cada simulação) */
 .sim-salvar{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-top:-12px} /* 16px abaixo do simulador (o .in já põe 28px entre os blocos) */
 .sim-salvar .hint{margin:0}
+/* "Indique para um amigo" ao lado do "Cadastre-se para salvar" / "Salvar simulação", com a mesma largura; no celular um embaixo do outro */
+.sim-botoes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.sim-botoes .btn{min-width:209px;line-height:24px}
 .sim-salvar [data-msg]:empty{display:none}
 .sim-salvar [data-msg].bad{color:var(--amber)}
 .sim-salvar .sim-aviso{max-width:70ch}
@@ -1181,7 +1184,7 @@ body.adm-prev-on{overflow:hidden}
       <ul class="mix" id="r-mix"></ul>
     </div>
   </div>
-  <div class="sim-salvar" id="preco-salvar"><button type="button" class="btn go" data-salvar hidden>Salvar simulação</button><a class="btn go" href="#cadastro" data-cadastre>Cadastre-se para salvar</a><p class="hint" data-msg role="status"></p><p class="hint sim-aviso" data-aviso></p></div>
+  <div class="sim-salvar" id="preco-salvar"><div class="sim-botoes"><button type="button" class="btn go" data-salvar hidden>Salvar simulação</button><a class="btn go" href="#cadastro" data-cadastre>Cadastre-se para salvar</a><button type="button" class="btn go" data-indicar>Indique para um amigo</button></div><p class="hint" data-msg role="status"></p><p class="hint sim-aviso" data-aviso></p></div>
   <div class="sim-hist" data-hist hidden><p class="sim-hist-tit">Minhas simulações salvas</p><ul></ul></div>
 </div></section>
 <section class="band"><div class="in">
@@ -3188,7 +3191,7 @@ window.vgMoeda=function(inp){
     sec.innerHTML='<div class="in"><div class="head"><p class="eyebrow">Simulador · <span class="sim-nome"></span></p><h2></h2><p class="lede"></p></div>'+
       '<div class="pr"><form class="pr-in" onsubmit="return false"><div class="fields two sim-extras" data-extras="'+id+'"></div><p class="hint" data-vazio hidden>Este simulador ainda não tem campos.</p></form>'+
       '<div class="pr-out" aria-live="polite" data-res></div></div>'+
-      '<div class="sim-salvar"><button type="button" class="btn go" data-salvar hidden>Salvar simulação</button><a class="btn go" href="#cadastro" data-cadastre hidden>Cadastre-se para salvar</a><p class="hint" data-msg role="status"></p><p class="hint sim-aviso" data-aviso></p></div>'+
+      '<div class="sim-salvar"><div class="sim-botoes"><button type="button" class="btn go" data-salvar hidden>Salvar simulação</button><a class="btn go" href="#cadastro" data-cadastre hidden>Cadastre-se para salvar</a><button type="button" class="btn go" data-indicar>Indique para um amigo</button></div><p class="hint" data-msg role="status"></p><p class="hint sim-aviso" data-aviso></p></div>'+
       '<div class="sim-hist" data-hist hidden><p class="sim-hist-tit">Minhas simulações salvas</p><ul></ul></div></div>';
     /* depois do último simulador (antes do "Gostou?") */
     var ult=null;view.querySelectorAll('section.band[id]').forEach(function(x){if(SIMS.indexOf(x.id)>=0&&SIMS.indexOf(x.id)<SIMS.indexOf(id))ult=x;});
@@ -3258,6 +3261,20 @@ window.vgMoeda=function(inp){
   var AVISO_CONTA='A simulação fica no histórico da sua conta, com data e hora, até você excluir (botão × ao lado de cada uma). Só você vê. Se excluir a conta, o histórico sai junto.',
       AVISO_ANON='Salvar o histórico de simulações é só para quem tem conta. Sem conta, nada é guardado: o simulador calcula aqui na tela e pronto. Já tem conta? Entre para salvar.';
   function msgSim(id,t,ruim){var sec=$(id),m=sec&&sec.querySelector('[data-msg]');if(!m)return;m.textContent=t;m.classList.toggle('bad',!!ruim);}
+  /* "Indique para um amigo": compartilha o link do simulador. No celular abre o menu de compartilhar do aparelho;
+     onde não houver (computador), copia o link e avisa */
+  function indicarSimulador(id){
+    var sec=$(id),nome=(sec&&sec.querySelector('.sim-nome')||{}).textContent||(cfgDe(id)||{}).nome||'';
+    var url=location.origin+'/#'+id,txt='Conheça o simulador '+(nome?nome+' ':'')+'do Portal Vanguarda: '+url;
+    var copiar=function(){
+      var ok=function(){msgSim(id,'Link copiado. Cole no WhatsApp, e-mail ou onde preferir para enviar ao seu amigo.');};
+      var falhou=function(){msgSim(id,'Envie este link ao seu amigo: '+url);};
+      try{navigator.clipboard.writeText(txt).then(ok,falhou);}catch(e){falhou();}
+    };
+    if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:'Portal Vanguarda',text:'Conheça o simulador '+(nome?nome+' ':'')+'do Portal Vanguarda',url:url}).catch(function(e){if(e&&e.name!=='AbortError')copiar();});
+    else copiar();
+  }
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-indicar]'),sec=b&&b.closest('section[id]');if(sec)indicarSimulador(sec.id);});
   function dataHora(v){var d=new Date(v);return isNaN(d)?'':d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
   function salvarSimulacao(id){
     var s=id==='raio-x-preco'&&window.vgPrecoSim?Object.assign({nome:(document.querySelector('#'+id+' .sim-nome')||{}).textContent||cfgDe(id).nome},window.vgPrecoSim):ultimaSim[id],sec=$(id),b=sec&&sec.querySelector('[data-salvar]');if(!s||!b)return;
