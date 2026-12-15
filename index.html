@@ -389,6 +389,7 @@ section.band#apoiadores > .in{padding-top:48px}
 .sim-botoes .btn{min-width:209px;line-height:24px}
 .sim-salvar [data-msg]:empty{display:none}
 .sim-salvar [data-msg].bad{color:var(--amber)}
+.sim-salvar [data-msg].ambar{color:var(--amber)} /* aviso "Link copiado" do Indique para um amigo */
 .sim-salvar .sim-aviso{max-width:70ch}
 .sim-hist{margin-top:-16px;border:1px solid var(--glow);border-radius:12px;padding:12px 16px} /* 12px abaixo do aviso do histórico (o .in já põe 28px entre os blocos) */
 .sim-hist-tit{margin:0 0 8px;font-family:var(--display);font-size:16px}
@@ -3260,14 +3261,14 @@ window.vgMoeda=function(inp){
   var ultimaSim={},usuarioSim=null;
   var AVISO_CONTA='A simulação fica no histórico da sua conta, com data e hora, até você excluir (botão × ao lado de cada uma). Só você vê. Se excluir a conta, o histórico sai junto.',
       AVISO_ANON='Salvar o histórico de simulações é só para quem tem conta. Sem conta, nada é guardado: o simulador calcula aqui na tela e pronto. Já tem conta? Entre para salvar.';
-  function msgSim(id,t,ruim){var sec=$(id),m=sec&&sec.querySelector('[data-msg]');if(!m)return;m.textContent=t;m.classList.toggle('bad',!!ruim);}
+  function msgSim(id,t,ruim){var sec=$(id),m=sec&&sec.querySelector('[data-msg]');if(!m)return;m.textContent=t;m.classList.toggle('bad',!!ruim);m.classList.remove('ambar');}
   /* "Indique para um amigo": compartilha o link do simulador. No celular abre o menu de compartilhar do aparelho;
      onde não houver (computador), copia o link e avisa */
   function indicarSimulador(id){
     var sec=$(id),nome=(sec&&sec.querySelector('.sim-nome')||{}).textContent||(cfgDe(id)||{}).nome||'';
     var url=location.origin+'/#'+id,txt='Conheça o simulador '+(nome?nome+' ':'')+'do Portal Vanguarda: '+url;
     var copiar=function(){
-      var ok=function(){msgSim(id,'Link copiado. Cole no WhatsApp, e-mail ou onde preferir para enviar ao seu amigo.');};
+      var ok=function(){msgSim(id,'Link copiado. Cole no WhatsApp, e-mail ou onde preferir para enviar ao seu amigo.');var m=sec&&sec.querySelector('[data-msg]');if(m)m.classList.add('ambar');};
       var falhou=function(){msgSim(id,'Envie este link ao seu amigo: '+url);};
       try{navigator.clipboard.writeText(txt).then(ok,falhou);}catch(e){falhou();}
     };
