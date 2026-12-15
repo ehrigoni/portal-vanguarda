@@ -168,7 +168,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 /* onze caixas, com a de insumos ocupando duas colunas: 3 linhas de 4 no computador e 6 linhas de 2 em telas menores; a linha final (custo, alíquota, meta) ocupa a largura toda */
 #raio-x-preco .pr{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch;grid-auto-flow:row dense;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
 #raio-x-preco .pr-in,#raio-x-preco .pr-in fieldset,#raio-x-preco .pr-in .fields{display:contents}
-#raio-x-preco .pr-in legend,#raio-x-preco .hint,#raio-x-preco .mix{display:none}
+#raio-x-preco .pr-in legend,#raio-x-preco .pr-in .hint,#raio-x-preco .mix{display:none}
 #raio-x-preco .fields label,#raio-x-preco .out-row{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg);display:grid;gap:4px;align-content:start;min-width:0}
 #raio-x-preco .fields input{color:var(--glow);font-size:20px;font-weight:400}
 #raio-x-preco .fields input.sim-auto{color:var(--fg)}
@@ -1176,7 +1176,8 @@ body.adm-prev-on{overflow:hidden}
       <ul class="mix" id="r-mix"></ul>
     </div>
   </div>
-  <div class="sim-salvar" id="preco-salvar"><a class="btn go" href="#cadastro" data-cadastre>Cadastre-se para salvar</a></div>
+  <div class="sim-salvar" id="preco-salvar"><button type="button" class="btn go" data-salvar hidden>Salvar simulação</button><a class="btn go" href="#cadastro" data-cadastre>Cadastre-se para salvar</a><p class="hint" data-msg role="status"></p><p class="hint sim-aviso" data-aviso></p></div>
+  <div class="sim-hist" data-hist hidden><p class="sim-hist-tit">Minhas simulações salvas</p><ul></ul></div>
 </div></section>
 <section class="band"><div class="in">
   <div class="loop"><span class="eyebrow">Gostou?</span><p><b>Os simuladores continuam gratuitos porque alguém apoia.</b></p><div class="loop-acts"><a class="btn" id="indicar" href="#painel">Indique para outros empreendedores</a><a class="btn go" href="#apoiar">Apadrinhe vanguardistas a partir de 1 mês</a></div></div>
@@ -1750,6 +1751,12 @@ window.vgMoeda=function(inp){
     document.getElementById('r-pessoal').parentNode.hidden=off('salario'); /* sem salário médio, não há gasto com pessoal */
     document.getElementById('r-meta').textContent=fmt.format(meta);
     document.getElementById('r-ganho').textContent=fmt.format(meta-total); /* ganho líquido = meta − custo operacional total */
+    /* retrato da simulação para o "Salvar simulação" (só para quem tem conta): entradas, alíquota e resultados com todas as casas */
+    var ent={},rot={};ids.forEach(function(k){if(off(k))return;ent[k]=v(k);var l=document.querySelector('label[for="c-'+k+'"] span');if(l)rot[k]=l.textContent;});
+    ent.aliquota=Math.round(aliq()*10000)/100;rot.aliquota='Alíquota de ganho';
+    document.querySelectorAll('#custos [data-extra] input').forEach(function(i){var n=parseFloat(i.value),k=i.dataset.cod||i.dataset.id,l=i.closest('label').querySelector('.sim-rot');if(!k)return;ent[k]=n>0?n:0;if(l)rot[k]=l.textContent;});
+    rot.pessoal='Gasto total com pessoal';rot.custo='Custo operacional total';rot.meta='Meta de faturamento mensal';rot.ganho='Ganho líquido';
+    window.vgPrecoSim={entradas:ent,resultados:off('salario')?{custo:total,meta:meta,ganho:meta-total}:{pessoal:equipe,custo:total,meta:meta,ganho:meta-total},formulas:null,rotulos:rot};
     var rows=[['Pessoas',equipe],['Gasto com transporte',transp],['Gasto com gás',gas],['Comunicações',com],['Estrutura e contas',estrutura],['Cursos e treinamentos',conh],['Insumos',ins]].concat(ex);
     var mix=document.getElementById('r-mix');mix.textContent='';
     rows.forEach(function(r){var li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=r[0];b.textContent=fmt.format(r[1]);li.appendChild(a);li.appendChild(b);mix.appendChild(li);});
@@ -3246,10 +3253,10 @@ window.vgMoeda=function(inp){
   function msgSim(id,t,ruim){var sec=$(id),m=sec&&sec.querySelector('[data-msg]');if(!m)return;m.textContent=t;m.classList.toggle('bad',!!ruim);}
   function dataHora(v){var d=new Date(v);return isNaN(d)?'':d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
   function salvarSimulacao(id){
-    var s=ultimaSim[id],sec=$(id),b=sec&&sec.querySelector('[data-salvar]');if(!s||!b)return;
+    var s=id==='raio-x-preco'&&window.vgPrecoSim?Object.assign({nome:(document.querySelector('#'+id+' .sim-nome')||{}).textContent||cfgDe(id).nome},window.vgPrecoSim):ultimaSim[id],sec=$(id),b=sec&&sec.querySelector('[data-salvar]');if(!s||!b)return;
     if(!sb||!usuarioSim){msgSim(id,'Entre na sua conta ou cadastre-se para salvar simulações.',true);return;}
     var vals=Object.keys(s.entradas).map(function(k){return s.entradas[k];});
-    if(!vals.some(function(v){return isFinite(v)&&v>0;})||vals.some(function(v){return !isFinite(v)||v<0;})){msgSim(id,'Digite as vendas, um valor maior que zero, antes de salvar.',true);return;}
+    if(!vals.some(function(v){return isFinite(v)&&v>0;})||vals.some(function(v){return !isFinite(v)||v<0;})){msgSim(id,id==='raio-x-preco'?'Preencha os custos, com valores maiores que zero, antes de salvar.':'Digite as vendas, um valor maior que zero, antes de salvar.',true);return;}
     b.disabled=true;msgSim(id,'Salvando...');
     var reg={user_id:usuarioSim.id,simulador:id,nome:String(s.nome||'').slice(0,60),entradas:s.entradas,resultados:s.resultados,formulas:s.formulas};
     sb.from('simulacoes').insert(reg).select('id,criado_em,entradas,resultados').then(function(r){b.disabled=false;
@@ -3264,7 +3271,9 @@ window.vgMoeda=function(inp){
       sb.from('simulacoes').delete().eq('id',x.id).then(function(r){if(r.error){bx.disabled=false;msgSim(id,'Não foi possível excluir. Tente de novo.',true);return;}
         var ul=li.parentNode;li.remove();msgSim(id,'Simulação excluída.');if(ul&&!ul.children.length)ul.closest('[data-hist]').hidden=true;},function(){bx.disabled=false;});});
     var e=x.entradas||{},r=x.resultados||{};
-    var ent=Object.keys(e).map(function(k){return (rot[k]||k)+' '+fmtNum(e[k]);}).join(' · ');
+    /* Formação da meta: número de pessoas sem R$ e alíquota em % */
+    function vf(k,v){return id==='raio-x-preco'&&k==='pessoas'?Number(v).toLocaleString('pt-BR'):id==='raio-x-preco'&&k==='aliquota'?Number(v).toLocaleString('pt-BR')+'%':fmtNum(v);}
+    var ent=Object.keys(e).map(function(k){return (rot[k]||k)+' '+vf(k,e[k]);}).join(' · ');
     var res=Object.keys(r).filter(function(k){return !(k in e);}).map(function(k){return (rot[k]||k)+' '+fmtNum(r[k]);}).join(' · ');
     tx.className='sim-hist-txt';tx.innerHTML='<b>'+esc(dataHora(x.criado_em))+'</b> · '+esc(ent)+(res?'<small>'+esc(res)+'</small>':'');
     li.appendChild(bx);li.appendChild(tx);return li;
@@ -3275,14 +3284,20 @@ window.vgMoeda=function(inp){
     var bs=sec.querySelector('[data-salvar]'),bc=sec.querySelector('[data-cadastre]');if(bs)bs.hidden=!usuarioSim;if(bc)bc.hidden=!!usuarioSim;
     if(!sb||!usuarioSim){box.hidden=true;box.querySelector('ul').innerHTML='';return;}
     var rot=cfgDe(id).campos.reduce(function(a,c){a[cod(c)]=c.rotulo;return a;},{});
+    if(id==='raio-x-preco'&&window.vgPrecoSim)rot=Object.assign({},window.vgPrecoSim.rotulos,rot);
     sb.from('simulacoes').select('id,criado_em,entradas,resultados').eq('simulador',id).eq('user_id',usuarioSim.id).order('criado_em',{ascending:false}).limit(50).then(function(r){
       var ul=box.querySelector('ul');ul.innerHTML='';
       (r.data||[]).forEach(function(x){ul.appendChild(linhaHist(id,x,rot));});
       box.hidden=!ul.children.length;
     },function(){box.hidden=true;});
   }
-  /* Formação da meta de faturamento: "Cadastre-se para salvar" logo abaixo do simulador, só para quem não tem conta */
-  function precoSalvar(){var b=document.querySelector('#preco-salvar');if(b)b.hidden=!!usuarioSim;}
+  /* Formação da meta de faturamento: "Salvar simulação" logo abaixo do simulador, só para quem entrou na conta;
+     sem conta aparece "Cadastre-se para salvar". O histórico fica embaixo, como nos outros simuladores */
+  function precoSalvar(){atualizarHistorico('raio-x-preco');}
+  (function(){var b=document.querySelector('#preco-salvar [data-salvar]'),f=$('custos');
+    if(b)b.addEventListener('click',function(){salvarSimulacao('raio-x-preco');});
+    if(f)f.addEventListener('input',function(){msgSim('raio-x-preco','');});
+    var a=$('c-aliquota');if(a)a.addEventListener('input',function(){msgSim('raio-x-preco','');});})();
   if(sb&&sb.auth){
     sb.auth.getSession().then(function(r){usuarioSim=r&&r.data&&r.data.session&&r.data.session.user||null;precoSalvar();SIMS.forEach(function(id){if(ehNovo(id))atualizarHistorico(id);});});
     sb.auth.onAuthStateChange(function(ev,sess){var u=sess&&sess.user||null;if((u&&u.id)===(usuarioSim&&usuarioSim.id))return;usuarioSim=u;precoSalvar();SIMS.forEach(function(id){if(ehNovo(id))atualizarHistorico(id);});});
