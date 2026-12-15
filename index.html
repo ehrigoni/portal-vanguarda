@@ -218,11 +218,12 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 #raio-x-preco .fields label>span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 #raio-x-preco .fields input{-moz-appearance:textfield;appearance:textfield}
 #raio-x-preco .fields input::-webkit-inner-spin-button,#raio-x-preco .fields input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-/* número de pessoas e alíquota de ganho em âmbar (borda, título e valor) */
-#raio-x-preco label:has(>#c-pessoas),#raio-x-preco .out-row.aliq{border-color:var(--amber)}
-#raio-x-preco label:has(>#c-pessoas)>span,#raio-x-preco .out-row.aliq small{color:var(--amber)}
-#raio-x-preco .fields #c-pessoas{color:var(--amber)}
-#raio-x-preco label:has(>#c-pessoas):focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 25%,transparent)}
+/* todas as caixas em âmbar (borda, título e valor): campos digitados, campos novos, gasto total com pessoal e alíquota de ganho;
+   só custo operacional total, meta de faturamento e ganho líquido ficam em azul (abaixo) */
+#raio-x-preco .fields label,#raio-x-preco .out-row.pessoal,#raio-x-preco .out-row.aliq{border-color:var(--amber)}
+#raio-x-preco .fields label>span,#raio-x-preco .out-row.pessoal small,#raio-x-preco .out-row.aliq small{color:var(--amber)}
+#raio-x-preco .fields input,#raio-x-preco .fields input.sim-auto,#raio-x-preco .out-row.pessoal b{color:var(--amber)}
+#raio-x-preco .fields label:focus-within,#raio-x-preco .out-row.pessoal[data-edit]:hover,#raio-x-preco .out-row.pessoal[data-edit]:focus-visible,#raio-x-preco .out-row.pessoal:focus-within{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 25%,transparent)}
 /* custo operacional total, meta de faturamento e ganho líquido em azul (borda, título e valor) */
 #raio-x-preco .goalbox,#raio-x-preco .out-row.custo,#raio-x-preco .out-row.ganho{border-color:var(--glow)}
 #raio-x-preco .goalbox b,#raio-x-preco .out-row.custo b,#raio-x-preco .out-row.ganho b{color:var(--glow);font-size:20px}
