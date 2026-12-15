@@ -43,10 +43,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .top nav a:hover{color:var(--fg)}
 .top nav a.hl{color:var(--glow)}
 .top nav a.hl:hover{color:var(--fg)}
-.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:500;font-size:15px;padding:11px 18px;border-radius:999px;text-decoration:none;border:1px solid var(--line);color:var(--fg);background:transparent;cursor:pointer;white-space:nowrap;justify-content:center;text-align:center}
-.btn:hover{border-color:var(--glow)}
-.btn.go{background:var(--amber);border-color:var(--amber);color:var(--btn-ink)}
-.btn.go:hover{filter:brightness(1.08)}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:500;font-size:15px;padding:11px 18px;border-radius:999px;text-decoration:none;border:1px solid var(--amber);color:var(--btn-ink);background:var(--amber);cursor:pointer;white-space:nowrap;justify-content:center;text-align:center} /* todos os botões em âmbar, como o Cadastrar-se */
+.btn:hover{filter:brightness(1.08)}
 .top .btn{padding:8px 14px;font-size:14px}
 @media (max-width:760px){.top nav{display:none}}
 
@@ -369,8 +367,8 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .contact li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .contact span{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .contact b{font-family:var(--mono);font-weight:400;font-size:14px;overflow-wrap:anywhere;user-select:all}
-.copy{font:inherit;font-size:12px;color:var(--glow);background:transparent;border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer}
-.copy:hover{border-color:var(--glow)}
+.copy{font:inherit;font-size:12px;color:var(--btn-ink);background:var(--amber);border:1px solid var(--amber);border-radius:6px;padding:4px 8px;cursor:pointer}
+.copy:hover{filter:brightness(1.08)}
 footer .in{padding-block:28px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 
 [id]{scroll-margin-top:90px}
@@ -602,7 +600,7 @@ details.opcional[open] summary{margin-bottom:12px}
 .fields label.bad{border-color:var(--amber)}
 .fields .err-campo{display:block;font-size:13px;color:var(--amber);margin-top:4px}
 .excluir{display:grid;justify-items:center;gap:12px;margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
-.excluir-abrir{color:var(--muted);font-size:14px}
+.excluir-abrir{font-size:14px}
 .excluir-box{width:100%;border:1px solid var(--amber);border-radius:12px;padding:16px;display:grid;gap:12px;background:color-mix(in srgb,var(--amber) 6%,transparent)}
 .excluir-box h4{margin:0;font-family:var(--display);font-size:18px}
 .excluir-box p{margin:0;font-size:14px;line-height:1.5}
@@ -610,7 +608,6 @@ details.opcional[open] summary{margin-bottom:12px}
 .excluir-ok{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
 .excluir-ok input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--amber)}
 .excluir-acts{display:flex;gap:10px;flex-wrap:wrap}
-.excluir-sim{background:var(--amber);border-color:var(--amber);color:var(--btn-ink)}
 .excluir-sim:disabled{opacity:.45;cursor:not-allowed}
 .footnav{display:flex;gap:16px;flex-wrap:wrap}
 .footnav a{color:var(--muted);text-decoration:none}
@@ -735,7 +732,6 @@ details.opcional[open] summary{margin-bottom:12px}
 .adm-novo .btn{flex:1 1 220px;justify-content:center;border-style:dashed}
 .adm-link{background:none;border:0;padding:0;font:inherit;color:var(--glow);text-decoration:underline;cursor:pointer}
 .adm-excluir{margin-left:auto}
-.btn.bad{border-color:var(--amber);color:var(--amber)}
 .adm-bar input,.adm-bar select{min-width:0}
 .adm-bar.adm-add{justify-content:center} /* Acrescentar campo centralizado no card */
 .adm-bar.busca{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));align-items:end}
