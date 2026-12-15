@@ -1774,17 +1774,16 @@ window.vgMoeda=function(inp){
   var reset=document.getElementById('bones-reset');
   if(reset)reset.addEventListener('click',function(){var p=parseFloat(num.defaultValue)||355;AJ={};num.value=p;rng.max=200;ajustarLimite(p);rng.value=p;
     document.querySelectorAll('.bone-rng').forEach(function(sl){if(sl.dataset.k!=='cst')sl.max=rng.max;});render(p);});
-  /* cards do raio X do preço: custo total e meta também são editáveis; o novo valor é distribuído
-     proporcionalmente entre os campos em reais (o número de pessoas fica como está) */
-  function aplicarCusto(alvo,atual){
-    var lista=[].slice.call(document.querySelectorAll('#custos input[type=number],#custos input[data-moeda]')).filter(function(i){
-      return i.id!=='c-pessoas'&&!i.readOnly&&!i.closest('.sim-campo-off');});
-    if(atual>0){var f=alvo/atual;lista.forEach(function(i){var n=parseFloat(i.value);if(n>0)i.value=Math.round(n*f*100)/100;});}
-    else if(lista[0])lista[0].value=Math.round(alvo*100)/100;
+  /* Formação da meta de faturamento: todos os campos são editáveis, menos custo operacional total, meta de faturamento e ganho líquido
+     (só calculados). O card "Gasto total com pessoal" também se edita: o novo valor é dividido pelo número de pessoas e vira o salário médio */
+  function aplicarPessoal(alvo){
+    var p=document.getElementById('c-pessoas'),sal=document.getElementById('c-salario'),n=v('pessoas');
+    if(!(n>0)&&!off('pessoas')){n=1;p.value=1;}
+    sal.value=Math.round(alvo/(n||1)*100)/100;
     document.getElementById('custos').dispatchEvent(new Event('input',{bubbles:true}));custos();
   }
-  [['r-custo',function(v){return v;}],['r-meta',function(v){return v/(1+aliq());}]].forEach(function(x){
-    var b=document.getElementById(x[0]),card=b.closest('.out-row'),ida=x[1];
+  [['r-pessoal',aplicarPessoal]].forEach(function(x){
+    var b=document.getElementById(x[0]),card=b.closest('.out-row'),aplicar=x[1];
     card.setAttribute('data-edit','');card.tabIndex=0;card.setAttribute('role','button');card.title='Clique para alterar o valor';
     function abrir(){
       if(b.querySelector('input'))return;
@@ -1794,12 +1793,14 @@ window.vgMoeda=function(inp){
       inp.value=atual.toFixed(2).replace('.',',');vgMoeda(inp);b.textContent='';b.appendChild(inp);inp.focus();inp.select();
       function fechar(ok,teclado){
         if(feito)return;feito=true;var n=lerValor(inp.value);
-        if(ok&&n>=0&&isFinite(n))aplicarCusto(ida(n),ida(atual));else custos();
+        if(ok&&n>=0&&isFinite(n))aplicar(n);else custos();
         if(teclado)card.focus();
       }
       inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();fechar(true,true);}else if(e.key==='Escape'){e.preventDefault();fechar(false,true);}});
       inp.addEventListener('blur',function(){fechar(true);});
       inp.addEventListener('click',function(e){e.stopPropagation();});
+      /* o card fica dentro do formulário dos custos: a digitação não recalcula o simulador antes da hora (o que apagaria o campo) */
+      inp.addEventListener('input',function(e){e.stopPropagation();});
     }
     card.addEventListener('click',abrir);
     card.addEventListener('keydown',function(e){if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();abrir();}});
