@@ -202,6 +202,11 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 /* números alinhados na horizontal: cada card ocupa 3 linhas da grade (título, valor, texto) e usa subgrid, então os valores de uma mesma fileira ficam na mesma altura */
 #raio-x-preco .fields label,#raio-x-preco .out-row{grid-row:span 3;grid-template-rows:subgrid;row-gap:4px}
 #raio-x-preco .fields label>span,#raio-x-preco .out-row small{align-self:end}
+/* texto e número de todos os campos na mesma linha horizontal: títulos com a mesma altura de linha e valores com a mesma altura,
+   seja campo digitado, card calculado (gasto total com pessoal, custo, meta, ganho) ou a alíquota */
+#raio-x-preco .fields label>span,#raio-x-preco .out-row small{line-height:1.3}
+#raio-x-preco .fields input,#raio-x-preco .out-row>b,#raio-x-preco .aliq-in{height:32px;line-height:32px;box-sizing:border-box;margin:0}
+#raio-x-preco .aliq-in{align-items:center}#raio-x-preco .aliq-in input{height:32px;line-height:31px;box-sizing:border-box}
 @media (max-width:900px){#raio-x-preco .pr,#raio-x-preco .pr-out{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){#raio-x-preco .pr{padding:16px}#raio-x-preco .pr-out{grid-template-columns:1fr}
   #raio-x-preco .fields label,#raio-x-preco .out-row.pessoal{padding:12px 8px}#raio-x-preco .fields input,#raio-x-preco .out-row.pessoal b{font-size:17px}} /* valores inteiros no celular */
