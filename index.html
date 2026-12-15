@@ -183,8 +183,10 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 /* simulador 3: nomes dos campos em maiúsculo */
 #sim-3 .fields .sim-rot{text-transform:uppercase}
 /* Raio X do Preço dos simuladores novos (antigo Particionamento do preço): títulos das caixas em maiúsculo;
-   letras e números do mesmo tamanho da Estimativa da produção (o padrão dos simuladores novos) */
+   números do mesmo tamanho da Formação da meta de faturamento (20px, sem negrito; 17px no celular) */
 .sim-partic .fields .sim-rot{text-transform:uppercase}
+.sim-partic .fields input,.sim-partic .out-row b{font-size:20px;font-weight:400}
+@media (max-width:640px){.sim-partic .fields input,.sim-partic .out-row b{font-size:17px}}
 #raio-x-preco .out-row b{font-size:20px;color:var(--glow);font-family:var(--mono);font-weight:400}
 #raio-x-preco .out-row p{font-size:13px}
 /* no fim: custo operacional total, alíquota de ganho e a meta por último */
