@@ -1453,7 +1453,7 @@ body.adm-prev-on{overflow:hidden}
   <div class="pn-abas" role="tablist" aria-label="Seções do painel">
     <button type="button" role="tab" id="pn-tab-negocio" data-aba="negocio" aria-controls="pn-aba-negocio" aria-selected="true">Meu negócio</button>
     <button type="button" role="tab" id="pn-tab-simulacoes" data-aba="simulacoes" aria-controls="pn-aba-simulacoes" aria-selected="false" tabindex="-1">Minhas simulações</button>
-    <button type="button" role="tab" id="pn-tab-selos" data-aba="selos" aria-controls="pn-aba-selos" aria-selected="false" tabindex="-1" hidden>Selos e divulgação</button>
+    <button type="button" role="tab" id="pn-tab-selos" data-aba="selos" aria-controls="pn-aba-selos" aria-selected="false" tabindex="-1">Selos e divulgação</button>
     <button type="button" role="tab" id="pn-tab-grupos" data-aba="grupos" aria-controls="pn-aba-grupos" aria-selected="false" tabindex="-1" hidden>Vanguardistas</button>
     <button type="button" role="tab" id="pn-tab-conta" data-aba="conta" aria-controls="pn-aba-conta" aria-selected="false" tabindex="-1">Dados da conta</button>
   </div>
@@ -1485,7 +1485,7 @@ body.adm-prev-on{overflow:hidden}
 </div></section>
 </div>
 <div id="pn-aba-selos" class="pn-aba" role="tabpanel" aria-labelledby="pn-tab-selos" hidden>
-<section class="band" id="pn-intencao"><div class="in">
+<section class="band" id="pn-intencao" data-so-apoiador><div class="in">
   <div class="head"><p class="eyebrow">Reconhecimento</p><h2>Por qual impacto você quer ser reconhecido?</h2><p class="lede">Escolha que tipo de reconhecimento social ou de impacto na sociedade combina com a sua marca. Marque quantos quiser: ao salvar, o portal reordena os selos abaixo e destaca os que mais combinam com você.</p></div>
   <form class="pn-form" id="pn-form-obj" novalidate>
     <div class="fields">
@@ -1507,7 +1507,7 @@ body.adm-prev-on{overflow:hidden}
   <div class="selos" id="pn-lista-selos"></div>
   <div class="pn-acts"><span class="note" id="pn-selos-msg" aria-live="polite"></span></div>
 </div></section>
-<section class="band" id="pn-material"><div class="in">
+<section class="band" id="pn-material" data-so-apoiador><div class="in">
   <div class="head"><p class="eyebrow">Material de divulgação</p><h2>Divulgue no LinkedIn, Instagram ou WhatsApp</h2><p class="lede">Escolha um dos selos selecionados e o canal. O portal gera a imagem e o texto com os números do seu impacto, que mudam a cada novo apadrinhamento e conforme o desempenho dos vanguardistas, e com o convite para www.vanguarda.social.br.</p></div>
   <div class="impacto" id="pn-impacto">
     <div class="impacto-top"><h3>Seu impacto, atualizado a cada apoio</h3><button type="button" class="copy" id="pn-imp-atualizar">Atualizar</button></div>
@@ -2511,7 +2511,8 @@ window.vgMoeda=function(inp){
 
   /* estado */
   var st={perfil:null,ap:{marca:'',porte:'',setor:'',faturamento:'',objetivos:[],selos:[]},db:true,grupos:true,fin:null,reg:null};
-  function apoiador(){return !!(st.perfil&&st.perfil.tipo==='apoiador');}
+  /* dois papéis: quem tem conta de apoiador, ou vanguardista que já apadrinhou (apoio pago com o mesmo CPF/CNPJ) */
+  function apoiador(){return !!(st.perfil&&(st.perfil.tipo==='apoiador'||temApoio()));}
   var LS='vg-painel-';
   function lsGet(){try{return JSON.parse(localStorage.getItem(LS+(st.perfil&&st.perfil.id||'x'))||'null');}catch(e){return null;}}
   function lsSet(){try{localStorage.setItem(LS+(st.perfil&&st.perfil.id||'x'),JSON.stringify(st.ap));}catch(e){}}
@@ -2609,6 +2610,7 @@ window.vgMoeda=function(inp){
         (bloq?'':'<button type="button" class="btn go divulgar" data-divulgar="'+s.id+'">Divulgar</button>')+'</label>';
     }).join('');
     $('pn-selos-bloq').hidden=temApoio();
+    $('pn-selos-bloq').querySelector('a').href=st.perfil&&st.perfil.tipo==='apoiador'?'#pn-apoiar':'#apoiar';
     $('pn-selos-msg').textContent=top.length?'':'Preencha Meu negócio e o reconhecimento que você quer, logo acima, para ver os selos recomendados para você.';
   }
   /* Divulgar: seleciona o selo (se ainda não estiver) e abre o material já com ele */
@@ -2693,12 +2695,14 @@ window.vgMoeda=function(inp){
       st.fin=d?Object.assign({},d.financeiro):false;st.reg=d?d.regioes:false;
       st.codigo=d&&d.codigo||null;st.indic=d?{visitas:Number(d.visitas_selo)||0,cadastros:Number(d.cadastros_selo)||0}:null;
       $('pn-imp-atualizar').disabled=false;desenharImpacto();desenharSelos();$('pn-mat-txt').value='';material();
+      if(apoiador()!==st.eraAp){papel();if(apoiador())carregar().then(function(){preencherPerfil();desenharSelos();material();listarGrupos();conferirGrupo();});}
     });
   }
   function temApoio(){return !!(st.fin&&Number(st.fin.apoios)>0);}
-  /* abas de Minha conta: Meu negócio e Dados da conta para todos; Selos e divulgação e Vanguardistas só para quem apoia.
+  /* abas de Minha conta: Meu negócio, Minhas simulações, Selos e Dados da conta para todos; Vanguardistas só para quem apoia.
+     Quem ainda não apoia vê os selos como vitrine, com cadeado, sem o reconhecimento e o material de divulgação.
      Os 3 selos de desenvolvimento humano (ODS 4, 8 e 10) ficam na lista de selos, com cadeado até o primeiro apoio pago. */
-  var ABAS=['negocio','simulacoes','selos','grupos','conta'],SO_APOIADOR={selos:1,grupos:1};
+  var ABAS=['negocio','simulacoes','selos','grupos','conta'],SO_APOIADOR={grupos:1};
   function abaVisivel(q){return !SO_APOIADOR[q]||apoiador();}
   function aba(qual,foco){
     if(ABAS.indexOf(qual)<0||!abaVisivel(qual))qual='negocio';
@@ -3018,11 +3022,17 @@ window.vgMoeda=function(inp){
     st.perfil=p;
     if(location.hash==='#pn-apoiar'&&$('pn-apoiar').hidden){trazerApoio();$('pn-apoiar').scrollIntoView({block:'start'});}
     if(pronto===p.id)return;pronto=p.id;st.fin=null;st.ap={marca:'',porte:'',setor:'',faturamento:'',objetivos:[],selos:[]};
-    var ap=apoiador();aba(ap?'selos':'negocio');abaDoHash();
-    $('pn-titulo').textContent='Olá, '+String(p.nome||'').split(' ')[0]+'. '+(ap?'Este é o seu painel de impacto':'Esta é a sua conta');
-    $('pn-lede').textContent=ap?'Veja os selos sociais que combinam com o seu negócio, gere material para divulgar o seu apoio e acompanhe, de forma agregada, grupos de vanguardistas.':'Conte sobre o seu negócio e mantenha seus dados em dia. Para apoiar o portal, use Apadrinhar vanguardistas.';
+    var ap=apoiador();papel();aba(ap?'selos':'negocio');abaDoHash();
     preencherDados();
-    Promise.all([carregar(),VG.config||Promise.resolve({})]).then(function(rs){aplicarReqSelos((rs[1]||{}).selos);preencherPerfil();if(!ap)return;desenharSelos();material();listarGrupos();conferirGrupo();carregarImpacto();});
+    Promise.all([carregar(),VG.config||Promise.resolve({})]).then(function(rs){aplicarReqSelos((rs[1]||{}).selos);preencherPerfil();desenharSelos();material();if(ap){listarGrupos();conferirGrupo();}carregarImpacto();});
+  }
+  /* título, texto de abertura e partes do painel conforme o papel: quem apoia (apoiador ou vanguardista que apadrinhou) ou quem ainda não apoia */
+  function papel(){
+    var p=st.perfil;if(!p)return;var ap=apoiador();st.eraAp=ap;
+    $('pn-titulo').textContent='Olá, '+String(p.nome||'').split(' ')[0]+'. '+(ap?'Este é o seu painel de impacto':'Esta é a sua conta');
+    $('pn-lede').textContent=ap?(p.tipo==='apoiador'?'Veja os selos sociais que combinam com o seu negócio, gere material para divulgar o seu apoio e acompanhe, de forma agregada, grupos de vanguardistas.':'Além dos simuladores, você apadrinha vanguardistas: veja os selos que o seu apoio liberou, gere material para divulgar e acompanhe, de forma agregada, grupos de vanguardistas.'):'Conte sobre o seu negócio, veja suas simulações e mantenha seus dados em dia. Na aba Selos e divulgação estão os selos de impacto que você libera ao apadrinhar vanguardistas.';
+    document.querySelectorAll('[data-so-apoiador]').forEach(function(el){el.hidden=!ap;});
+    var at=(document.querySelector('.pn-abas [aria-selected="true"]')||{dataset:{}}).dataset.aba;if(at)aba(at);
   }
   function naTela(){return (decodeURIComponent(location.hash.slice(1))||'').indexOf('painel')===0||location.hash.indexOf('#pn-')===0;}
   window.addEventListener('hashchange',function(){if(naTela())abrir();});

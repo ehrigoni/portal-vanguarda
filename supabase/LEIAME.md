@@ -16,6 +16,7 @@ O site guarda as contas de vanguardistas e apoiadores no Supabase. Enquanto as c
 10. Registro dos apoios: em **Project Settings > API Keys**, copie a chave **service_role** (ou a **secret key**) e cole na Vercel como `SUPABASE_SERVICE_ROLE_KEY` (Production). Essa chave é secreta: só na Vercel, nunca no código. Depois, faça um redeploy.
 11. Histórico das simulações: em **SQL Editor > New query**, cole o conteúdo de `simulacoes-2026-12.sql` e clique em **Run**. Sem ele, os simuladores calculam normalmente, mas o Salvar simulação dá erro. Pode rodar de novo; não apaga nada.
 12. Conteúdo (trilhas): em **SQL Editor > New query**, cole o conteúdo de `conteudo-2026-12.sql` e clique em **Run** (depois do `admin.sql`). Sem ele, o painel Conteúdo do Administrador avisa que falta rodar o arquivo. Pode rodar de novo; não apaga nada.
+13. Dois papéis: em **SQL Editor > New query**, cole o conteúdo de `dois-papeis-2026-12.sql` e clique em **Run** (depois do `precos-selos-2026-11.sql`). Com ele, o vanguardista que apadrinha (apoio pago com o mesmo CPF/CNPJ e o mesmo celular ou e-mail da conta) libera os selos e os grupos de vanguardistas, sem precisar de outra conta. Pode rodar de novo; não apaga nada.
 
 ## Onde ficam os dados
 
