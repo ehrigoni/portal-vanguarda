@@ -464,11 +464,14 @@ details.opcional[open] summary{margin-bottom:12px}
 .steps li::before{content:counter(st);font-family:var(--mono);font-weight:600;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--glow);color:var(--glow);font-size:13px}
 .steps li:last-child::before{border-color:var(--amber);color:var(--amber)}
 /* Apoiar: destaque crescente do passo 1 ao 4 */
-#apoiadores .steps li:nth-child(1){--hl:var(--glow);border-color:color-mix(in srgb,var(--line) 85%,var(--hl))}
-#apoiadores .steps li:nth-child(2){--hl:color-mix(in srgb,var(--amber) 33%,var(--glow));border-color:color-mix(in srgb,var(--line) 70%,var(--hl))}
-#apoiadores .steps li:nth-child(3){--hl:color-mix(in srgb,var(--amber) 67%,var(--glow));border-color:color-mix(in srgb,var(--line) 50%,var(--hl))}
-#apoiadores .steps li:nth-child(4){--hl:var(--amber);border-color:var(--hl);background:color-mix(in srgb,var(--amber) 8%,transparent)}
-#apoiadores .steps li::before{border-color:var(--hl);color:var(--hl)}
+/* Cards de Vanguardistas e Apoiar: paleta da identidade do portal, do azul-claro (--glow) ao âmbar (--amber) */
+:is(#apoiadores,#como-funciona-vanguardistas) .steps li:nth-child(1){--hl:var(--glow)}
+:is(#apoiadores,#como-funciona-vanguardistas) .steps li:nth-child(2){--hl:color-mix(in srgb,var(--amber) 33%,var(--glow))}
+:is(#apoiadores,#como-funciona-vanguardistas) .steps li:nth-child(3){--hl:color-mix(in srgb,var(--amber) 67%,var(--glow))}
+:is(#apoiadores,#como-funciona-vanguardistas) .steps li:nth-child(4){--hl:var(--amber)}
+:is(#apoiadores,#como-funciona-vanguardistas) .steps li{border-color:color-mix(in srgb,var(--line) 55%,var(--hl));border-top:4px solid var(--hl);background:linear-gradient(180deg,color-mix(in srgb,var(--hl) 14%,var(--panel)),var(--panel) 75%)}
+:is(#apoiadores,#como-funciona-vanguardistas) .steps li::before{border-color:var(--hl);background:var(--hl);color:var(--ink)}
+:is(#apoiadores,#como-funciona-vanguardistas) .steps h3{color:color-mix(in srgb,var(--hl) 35%,var(--fg))}
 .steps p{color:var(--muted);font-size:14px}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .plan{border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:10px;align-content:start}
