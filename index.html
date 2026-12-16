@@ -679,7 +679,7 @@ details.opcional[open] summary{margin-bottom:12px}
 .pn-abas [role=tab]{font-family:var(--display);font-weight:500;font-size:15px;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 14px;cursor:pointer}
 .pn-abas [role=tab]:hover{color:var(--fg)}
 .pn-abas [role=tab][aria-selected=true]{color:var(--amber);border-bottom-color:var(--amber)}
-/* links na linha das abas (Meu negócio, Simuladores, Apadrinhar vanguardistas): mesmo visual de aba, mas levam a outro lugar */
+/* links na linha das abas (Simuladores, Apadrinhar vanguardistas): mesmo visual de aba, mas levam a outro lugar */
 .pn-abas .pn-link{font-family:var(--display);font-weight:500;font-size:15px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 14px}
 .pn-abas .pn-link:hover{color:var(--amber)}
 .selo.dh{cursor:default;border-color:var(--amber);background:var(--panel)}
@@ -1449,13 +1449,12 @@ body.adm-prev-on{overflow:hidden}
 </div></section>
 <section class="pn-abas-band"><div class="in">
   <div class="pn-abas" role="tablist" aria-label="Seções do painel">
-    <a class="pn-link" href="#pn-perfil" id="pn-link-negocio">Meu negócio</a>
+    <button type="button" role="tab" id="pn-tab-conta" data-aba="conta" aria-controls="pn-aba-conta" aria-selected="true">Meu negócio</button>
     <a class="pn-link" href="#simuladores">Simuladores</a>
     <button type="button" role="tab" id="pn-tab-simulacoes" data-aba="simulacoes" aria-controls="pn-aba-simulacoes" aria-selected="false" tabindex="-1">Minhas simulações</button>
     <a class="pn-link" href="#pn-apoiar" id="pn-link-apoiar">Apadrinhar vanguardistas</a>
     <button type="button" role="tab" id="pn-tab-selos" data-aba="selos" aria-controls="pn-aba-selos" aria-selected="false" tabindex="-1">Selos e divulgação</button>
     <button type="button" role="tab" id="pn-tab-grupos" data-aba="grupos" aria-controls="pn-aba-grupos" aria-selected="false" tabindex="-1" hidden>Vanguardistas</button>
-    <button type="button" role="tab" id="pn-tab-conta" data-aba="conta" aria-controls="pn-aba-conta" aria-selected="true">Dados da conta</button>
   </div>
 </div></section>
 <div id="pn-aba-simulacoes" class="pn-aba" role="tabpanel" aria-labelledby="pn-tab-simulacoes" hidden>
@@ -2697,8 +2696,8 @@ window.vgMoeda=function(inp){
     });
   }
   function temApoio(){return !!(st.fin&&Number(st.fin.apoios)>0);}
-  /* abas de Minha conta: Minhas simulações, Selos e Dados da conta (com Meu negócio) para todos; Vanguardistas só para quem apoia.
-     Meu negócio, Simuladores e Apadrinhar vanguardistas são links na mesma linha das abas.
+  /* abas de Minha conta: Meu negócio (com os dados da conta), Minhas simulações e Selos para todos; Vanguardistas só para quem apoia.
+     Simuladores e Apadrinhar vanguardistas são links na mesma linha das abas.
      Quem ainda não apoia vê os selos como vitrine, com cadeado, sem o reconhecimento e o material de divulgação.
      Os 3 selos de desenvolvimento humano (ODS 4, 8 e 10) ficam na lista de selos, com cadeado até o primeiro apoio pago. */
   var ABAS=['simulacoes','selos','grupos','conta'],SO_APOIADOR={grupos:1};
@@ -2735,10 +2734,6 @@ window.vgMoeda=function(inp){
     if(!pn)return;aba(pn.id.replace('pn-aba-',''));setTimeout(function(){el.scrollIntoView({block:'start'});},0);
   }
   window.addEventListener('hashchange',abaDoHash);
-  /* link Meu negócio: abre a aba Dados da conta e rola até Meu negócio, mesmo se o endereço já for #pn-perfil */
-  $('pn-link-negocio').addEventListener('click',function(e){
-    if(location.hash!=='#pn-perfil')return;e.preventDefault();aba('conta');$('pn-perfil').scrollIntoView({block:'start'});
-  });
   /* Dados da conta: nome, celular, e-mail, CPF/CNPJ e endereço. CPF/CNPJ e endereço podem ficar vazios
      (o Apoiar pede tudo na hora do apoio, para a nota fiscal). */
   var U=VG.util;
