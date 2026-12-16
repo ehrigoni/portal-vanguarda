@@ -1346,7 +1346,7 @@ body.adm-prev-on{overflow:hidden}
           <label><input type="radio" name="ap-p" value="A"><span>Todo mês (assinatura)</span></label>
           <label class="nmeses" hidden><input id="ap-meses" type="number" min="1" step="1" value="24" inputmode="numeric" aria-label="Número de meses"><span>meses</span></label>
         </fieldset>
-        <div class="sum wide" data-extra><small>Total em recursos</small><b class="mono" id="ap-total">R$ 1.872,00</b><p>Valor de cada apadrinhamento: <b class="mono" data-custo>R$ 156,00</b> por vanguardista, a cada mês.</p><p id="ap-datas">Início do apadrinhamento: <b class="mono" id="ap-inicio"></b><br>Fim do apadrinhamento: <b class="mono" id="ap-fim"></b></p><p class="note" id="ap-assin-nota" hidden>Assinatura: a cobrança se repete todo mês, no mesmo dia, e cada pagamento gera a sua nota fiscal. Você escolhe PIX, boleto ou cartão em cada fatura e pode cancelar quando quiser pelo WhatsApp (51) 99291-0038.</p></div>
+        <div class="sum wide" data-extra><small>Total em recursos</small><b class="mono" id="ap-total">R$ 1.872,00</b><p>Valor de cada apadrinhamento: <b class="mono" data-custo>R$ 156,00</b> por vanguardista, a cada mês.</p><p id="ap-datas">Início do apadrinhamento: <b id="ap-inicio"></b><br>Fim do apadrinhamento: <b id="ap-fim"></b></p><p class="note" id="ap-assin-nota" hidden>Assinatura: a cobrança se repete todo mês, no mesmo dia, e cada pagamento gera a sua nota fiscal. Você escolhe PIX, boleto ou cartão em cada fatura e pode cancelar quando quiser pelo WhatsApp (51) 99291-0038.</p></div>
         <h3 class="wide fields-tit">Seus dados para a nota fiscal</h3>
         <label for="ap-nome" class="wide"><span>Nome completo</span><input id="ap-nome" type="text" required autocomplete="name"></label>
         <label for="ap-whats"><span>Celular ou WhatsApp</span><input id="ap-whats" type="tel" required autocomplete="tel" inputmode="tel" placeholder="(51) 90000-0000" data-mask="fone"></label>
@@ -1911,10 +1911,10 @@ window.vgMoeda=function(inp){
   function ap(){var a=apP()==='A';apM.closest('label').hidden=apP()!=='N';document.getElementById('ap-assin-nota').hidden=!a;
     var m=meses(apP(),apM),pm=precoMes(m);document.querySelectorAll('[data-custo]').forEach(function(el){el.textContent=fmt.format(pm);});
     document.getElementById('ap-total').textContent=fmt.format(int(apN,1)*m*pm)+(a?' por mês':'');
-    /* início e fim do apadrinhamento: começa hoje e vai até a véspera do mesmo dia, m meses depois; na assinatura, até cancelar */
+    /* início e fim do apadrinhamento: começa na data do pagamento e termina m meses depois (datas de exemplo para pagamento hoje); na assinatura, até cancelar */
     var h=new Date(),dt=function(d){return d.toLocaleDateString('pt-BR');};
-    document.getElementById('ap-inicio').textContent=dt(h);
-    var fim=document.getElementById('ap-fim');fim.classList.toggle('mono',!a);fim.textContent=a?'quando você cancelar a assinatura':dt(new Date(h.getFullYear(),h.getMonth()+m,h.getDate()-1));}
+    document.getElementById('ap-inicio').textContent='na data do pagamento ('+dt(h)+', se pago hoje)';
+    document.getElementById('ap-fim').textContent=a?'quando você cancelar a assinatura':(m===1?'1 mês':m+' meses')+' após o pagamento ('+dt(new Date(h.getFullYear(),h.getMonth()+m,h.getDate()))+', se pago hoje)';}
   /* preço por vanguardista a cada mês para um período: a linha de maior período que não passe dos meses (igual a api/asaas/cobranca.js) */
   function precoMes(m){var l=APOIO.precos||[],p=l.length?l[0].valor_unitario:CUSTO_MEDIO;l.forEach(function(x){if(x.meses<=m)p=x.valor_unitario;});return p;}
   [apN,apM].forEach(function(el){el.addEventListener('input',ap);});
