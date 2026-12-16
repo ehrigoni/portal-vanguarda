@@ -470,7 +470,7 @@ details.opcional[open] summary{margin-bottom:12px}
 /* Apoiar: mesmo tamanho do botão "Cadastre-se para salvar" dos simuladores */
 #ap-btn-so{justify-self:center;width:auto;min-width:209px;line-height:24px;justify-content:center}
 #pn-apoiar>.in>.pn-acts{display:flex;justify-content:center}
-/* Minha conta: Apadrinhar vanguardistas e Usar os simuladores centralizados */
+/* Minha conta: título e Meu negócio */
 [data-view="painel"] .pagehead .in{text-align:left} /* título da Minha conta alinhado à esquerda, como as outras abas */
 #pn-perfil .pn-acts{justify-content:center;flex-direction:column}
 #pn-impacto .kpi{text-align:center;justify-items:center;align-content:center}
@@ -679,6 +679,9 @@ details.opcional[open] summary{margin-bottom:12px}
 .pn-abas [role=tab]{font-family:var(--display);font-weight:500;font-size:15px;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 14px;cursor:pointer}
 .pn-abas [role=tab]:hover{color:var(--fg)}
 .pn-abas [role=tab][aria-selected=true]{color:var(--amber);border-bottom-color:var(--amber)}
+/* links na linha das abas (Meu negócio, Simuladores, Apadrinhar vanguardistas): mesmo visual de aba, mas levam a outro lugar */
+.pn-abas .pn-link{font-family:var(--display);font-weight:500;font-size:15px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 14px}
+.pn-abas .pn-link:hover{color:var(--amber)}
 .selo.dh{cursor:default;border-color:var(--amber);background:var(--panel)}
 .selo.dh .selo-badge{border-color:var(--amber);color:var(--amber)}
 .selo.dh{display:flex;flex-direction:column;gap:10px}
@@ -1434,7 +1437,6 @@ body.adm-prev-on{overflow:hidden}
   <p class="eyebrow">Minha conta</p>
   <h1 id="pn-titulo">Sua conta no Portal Vanguarda</h1>
   <p class="lede" id="pn-lede">Conte sobre o seu negócio e mantenha seus dados em dia. Quem apoia também vê aqui os selos, o material de divulgação e os grupos de vanguardistas.</p>
-  <div class="pn-acts" data-user hidden><a class="btn go" href="#pn-apoiar">Apadrinhar vanguardistas</a><a class="btn" href="#simuladores">Usar os simuladores</a></div>
 </div></section>
 <section class="band" id="pn-fora" hidden><div class="in">
   <div class="loop"><span class="eyebrow">Acesso</span><p><b>Entre para ver a sua conta.</b> Ainda não tem uma? Crie a sua em um minuto como vanguardista, ou apoie e marque Guardar meus dados.</p><div class="loop-acts"><a class="btn go" href="#entrar">Entrar</a><a class="btn" href="#cadastro">Criar conta</a><a class="btn" href="#apoiar-cadastro">Apoiar</a></div></div>
@@ -1447,33 +1449,15 @@ body.adm-prev-on{overflow:hidden}
 </div></section>
 <section class="pn-abas-band"><div class="in">
   <div class="pn-abas" role="tablist" aria-label="Seções do painel">
-    <button type="button" role="tab" id="pn-tab-negocio" data-aba="negocio" aria-controls="pn-aba-negocio" aria-selected="true">Meu negócio</button>
+    <a class="pn-link" href="#pn-perfil" id="pn-link-negocio">Meu negócio</a>
+    <a class="pn-link" href="#simuladores">Simuladores</a>
     <button type="button" role="tab" id="pn-tab-simulacoes" data-aba="simulacoes" aria-controls="pn-aba-simulacoes" aria-selected="false" tabindex="-1">Minhas simulações</button>
+    <a class="pn-link" href="#pn-apoiar" id="pn-link-apoiar">Apadrinhar vanguardistas</a>
     <button type="button" role="tab" id="pn-tab-selos" data-aba="selos" aria-controls="pn-aba-selos" aria-selected="false" tabindex="-1">Selos e divulgação</button>
     <button type="button" role="tab" id="pn-tab-grupos" data-aba="grupos" aria-controls="pn-aba-grupos" aria-selected="false" tabindex="-1" hidden>Vanguardistas</button>
-    <button type="button" role="tab" id="pn-tab-conta" data-aba="conta" aria-controls="pn-aba-conta" aria-selected="false" tabindex="-1">Dados da conta</button>
+    <button type="button" role="tab" id="pn-tab-conta" data-aba="conta" aria-controls="pn-aba-conta" aria-selected="true">Dados da conta</button>
   </div>
 </div></section>
-<div id="pn-aba-negocio" class="pn-aba" role="tabpanel" aria-labelledby="pn-tab-negocio">
-<section class="band" id="pn-perfil"><div class="in">
-  <div class="head"><p class="eyebrow">Meu negócio</p><h2>Conte um pouco sobre a sua empresa</h2><p class="lede" id="pn-perfil-lede">Leva menos de um minuto e dá para mudar quando quiser. Tudo é opcional.</p></div>
-  <form class="pn-form" id="pn-form-perfil" novalidate>
-    <div class="fields two">
-      <label for="pn-marca" class="wide" data-so-apoiador><span>Nome da empresa ou marca (aparece no material)</span><input id="pn-marca" type="text" maxlength="80" autocomplete="organization"></label>
-      <fieldset class="chips wide" id="pn-porte"><legend>Porte</legend>
-        <label><input type="radio" name="pn-porte" value="autonomo"><span>Autônomo</span></label>
-        <label><input type="radio" name="pn-porte" value="mei"><span>MEI</span></label>
-        <label><input type="radio" name="pn-porte" value="me"><span>Microempresa</span></label>
-        <label><input type="radio" name="pn-porte" value="epp"><span>Pequena empresa</span></label>
-        <label><input type="radio" name="pn-porte" value="media"><span>Média ou grande</span></label>
-      </fieldset>
-      <label for="pn-setor"><span>Tipo de negócio</span><select id="pn-setor"><option value="">Prefiro não informar</option><option value="comercio">Comércio e varejo</option><option value="alimentacao">Alimentação</option><option value="servicos">Serviços</option><option value="tecnologia">Tecnologia</option><option value="industria">Indústria</option><option value="educacao">Educação</option><option value="saude">Saúde e bem-estar</option><option value="financas">Finanças, contabilidade e seguros</option><option value="construcao">Construção e imóveis</option><option value="outro">Outro</option></select></label>
-      <label for="pn-fat"><span>Faturamento mensal</span><select id="pn-fat"><option value="">Prefiro não informar</option><option value="ate5k">Até R$ 5 mil</option><option value="5a20k">De R$ 5 mil a R$ 20 mil</option><option value="20a50k">De R$ 20 mil a R$ 50 mil</option><option value="50a100k">De R$ 50 mil a R$ 100 mil</option><option value="acima100k">Acima de R$ 100 mil</option></select></label>
-    </div>
-    <div class="pn-acts"><button class="btn go" type="submit" id="pn-perfil-btn">Salvar</button><span class="note" id="pn-perfil-msg" aria-live="polite"></span></div>
-  </form>
-</div></section>
-</div>
 <div id="pn-aba-simulacoes" class="pn-aba" role="tabpanel" aria-labelledby="pn-tab-simulacoes" hidden>
 <section class="band" id="pn-simulacoes"><div class="in">
   <div class="head"><p class="eyebrow">Minhas simulações</p><h2>Histórico das suas simulações</h2><p class="lede">Tudo o que você salvou nos simuladores, da mais recente para a mais antiga. Só você vê.</p></div>
@@ -1548,7 +1532,25 @@ body.adm-prev-on{overflow:hidden}
   <div class="grupos" id="pn-lista-grupos"></div>
 </div></section>
 </div>
-<div id="pn-aba-conta" class="pn-aba" role="tabpanel" aria-labelledby="pn-tab-conta" hidden>
+<div id="pn-aba-conta" class="pn-aba" role="tabpanel" aria-labelledby="pn-tab-conta">
+<section class="band" id="pn-perfil"><div class="in">
+  <div class="head"><p class="eyebrow">Meu negócio</p><h2>Conte um pouco sobre a sua empresa</h2><p class="lede" id="pn-perfil-lede">Leva menos de um minuto e dá para mudar quando quiser. Tudo é opcional.</p></div>
+  <form class="pn-form" id="pn-form-perfil" novalidate>
+    <div class="fields two">
+      <label for="pn-marca" class="wide" data-so-apoiador><span>Nome da empresa ou marca (aparece no material)</span><input id="pn-marca" type="text" maxlength="80" autocomplete="organization"></label>
+      <fieldset class="chips wide" id="pn-porte"><legend>Porte</legend>
+        <label><input type="radio" name="pn-porte" value="autonomo"><span>Autônomo</span></label>
+        <label><input type="radio" name="pn-porte" value="mei"><span>MEI</span></label>
+        <label><input type="radio" name="pn-porte" value="me"><span>Microempresa</span></label>
+        <label><input type="radio" name="pn-porte" value="epp"><span>Pequena empresa</span></label>
+        <label><input type="radio" name="pn-porte" value="media"><span>Média ou grande</span></label>
+      </fieldset>
+      <label for="pn-setor"><span>Tipo de negócio</span><select id="pn-setor"><option value="">Prefiro não informar</option><option value="comercio">Comércio e varejo</option><option value="alimentacao">Alimentação</option><option value="servicos">Serviços</option><option value="tecnologia">Tecnologia</option><option value="industria">Indústria</option><option value="educacao">Educação</option><option value="saude">Saúde e bem-estar</option><option value="financas">Finanças, contabilidade e seguros</option><option value="construcao">Construção e imóveis</option><option value="outro">Outro</option></select></label>
+      <label for="pn-fat"><span>Faturamento mensal</span><select id="pn-fat"><option value="">Prefiro não informar</option><option value="ate5k">Até R$ 5 mil</option><option value="5a20k">De R$ 5 mil a R$ 20 mil</option><option value="20a50k">De R$ 20 mil a R$ 50 mil</option><option value="50a100k">De R$ 50 mil a R$ 100 mil</option><option value="acima100k">Acima de R$ 100 mil</option></select></label>
+    </div>
+    <div class="pn-acts"><button class="btn go" type="submit" id="pn-perfil-btn">Salvar</button><span class="note" id="pn-perfil-msg" aria-live="polite"></span></div>
+  </form>
+</div></section>
 <section class="band" id="pn-dados"><div class="in">
   <div class="head"><p class="eyebrow">Dados da conta</p><h2>Seus dados</h2><p class="lede">Celular e e-mail servem para entrar. CPF ou CNPJ e endereço são opcionais para vanguardistas e obrigatórios para apoiar, porque vão na nota fiscal.</p></div>
   <form class="pn-form" id="pn-form-dados" novalidate>
@@ -2695,13 +2697,14 @@ window.vgMoeda=function(inp){
     });
   }
   function temApoio(){return !!(st.fin&&Number(st.fin.apoios)>0);}
-  /* abas de Minha conta: Meu negócio, Minhas simulações, Selos e Dados da conta para todos; Vanguardistas só para quem apoia.
+  /* abas de Minha conta: Minhas simulações, Selos e Dados da conta (com Meu negócio) para todos; Vanguardistas só para quem apoia.
+     Meu negócio, Simuladores e Apadrinhar vanguardistas são links na mesma linha das abas.
      Quem ainda não apoia vê os selos como vitrine, com cadeado, sem o reconhecimento e o material de divulgação.
      Os 3 selos de desenvolvimento humano (ODS 4, 8 e 10) ficam na lista de selos, com cadeado até o primeiro apoio pago. */
-  var ABAS=['negocio','simulacoes','selos','grupos','conta'],SO_APOIADOR={grupos:1};
+  var ABAS=['simulacoes','selos','grupos','conta'],SO_APOIADOR={grupos:1};
   function abaVisivel(q){return !SO_APOIADOR[q]||apoiador();}
   function aba(qual,foco){
-    if(ABAS.indexOf(qual)<0||!abaVisivel(qual))qual='negocio';
+    if(ABAS.indexOf(qual)<0||!abaVisivel(qual))qual='conta';
     ABAS.forEach(function(q){var on=q===qual,b=$('pn-tab-'+q);$('pn-aba-'+q).hidden=!on;b.hidden=!abaVisivel(q);
       b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;if(on&&foco)b.focus();});
     if(qual==='simulacoes')carregarMinhasSims();
@@ -2732,6 +2735,10 @@ window.vgMoeda=function(inp){
     if(!pn)return;aba(pn.id.replace('pn-aba-',''));setTimeout(function(){el.scrollIntoView({block:'start'});},0);
   }
   window.addEventListener('hashchange',abaDoHash);
+  /* link Meu negócio: abre a aba Dados da conta e rola até Meu negócio, mesmo se o endereço já for #pn-perfil */
+  $('pn-link-negocio').addEventListener('click',function(e){
+    if(location.hash!=='#pn-perfil')return;e.preventDefault();aba('conta');$('pn-perfil').scrollIntoView({block:'start'});
+  });
   /* Dados da conta: nome, celular, e-mail, CPF/CNPJ e endereço. CPF/CNPJ e endereço podem ficar vazios
      (o Apoiar pede tudo na hora do apoio, para a nota fiscal). */
   var U=VG.util;
@@ -3018,7 +3025,7 @@ window.vgMoeda=function(inp){
     st.perfil=p;
     if(location.hash==='#pn-apoiar'&&$('pn-apoiar').hidden){trazerApoio();$('pn-apoiar').scrollIntoView({block:'start'});}
     if(pronto===p.id)return;pronto=p.id;st.fin=null;st.ap={marca:'',porte:'',setor:'',faturamento:'',objetivos:[],selos:[]};
-    var ap=apoiador();papel();aba(ap?'selos':'negocio');abaDoHash();
+    var ap=apoiador();papel();aba(ap?'selos':'conta');abaDoHash();
     preencherDados();
     Promise.all([carregar(),VG.config||Promise.resolve({})]).then(function(rs){aplicarReqSelos((rs[1]||{}).selos);preencherPerfil();desenharSelos();material();if(ap){listarGrupos();conferirGrupo();}carregarImpacto();});
   }
