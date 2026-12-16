@@ -607,6 +607,8 @@ details.opcional[open] summary{margin-bottom:12px}
 .entrar-painel .btn[type=submit]{justify-self:center}
 .entrar-head h1{font-size:clamp(26px,4vw,36px);line-height:1.1;font-weight:700}
 @media (max-width:560px){.entrar-painel{padding:20px}}
+.entrar-painel .fields label{border-color:var(--glow)} /* Entrar: contorno azul nos campos de celular e senha */
+.entrar-painel .fields label:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--glow) 25%,transparent)}
 .fields label.bad{border-color:var(--amber)}
 .fields .err-campo{display:block;font-size:13px;color:var(--amber);margin-top:4px}
 .excluir{display:grid;justify-items:center;gap:12px;margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
