@@ -12,7 +12,7 @@
     {
       "nome": "Energia Logística",
       "codigo": "energialog",
-      "descricao": "Último dígito antes da vírgula junto com os centavos"
+      "descricao": "Recursos para entrega"
     },
     {
       "nome": "Planejamento Logístico",
@@ -22,17 +22,17 @@
     {
       "nome": "Ganho Produtor",
       "codigo": "ganhoprodutor",
-      "descricao": "Metade do que sobra das dezenas"
+      "descricao": "Remuneração do trabalho"
     },
     {
       "nome": "Ganho Cliente",
       "codigo": "ganhocliente",
-      "descricao": "Metade do que sobra das dezenas"
+      "descricao": "Remuneração da área de vendas"
     },
     {
       "nome": "Insumos",
       "codigo": "insumos",
-      "descricao": "Matéria-prima: vendas menos logística e ganhos"
+      "descricao": "Matéria-prima para realizar trabalho"
     }
   ],
   "passos": [
