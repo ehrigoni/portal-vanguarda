@@ -625,8 +625,11 @@ details.opcional[open] summary{margin-bottom:12px}
 .fields .err-campo{display:block;font-size:13px;color:var(--amber);margin-top:4px}
 .excluir{display:grid;justify-items:center;gap:12px;margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
 .excluir-abrir{font-size:14px}
-.excluir-box{width:100%;border:1px solid var(--amber);border-radius:12px;padding:16px;display:grid;gap:12px;background:color-mix(in srgb,var(--amber) 6%,transparent)}
-.excluir-box h4{margin:0;font-family:var(--display);font-size:18px}
+.excluir-box{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border:1px solid var(--amber);border-radius:14px;padding:20px;background:var(--panel);color:var(--fg);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.excluir-box[open]{display:grid;gap:12px}
+.excluir-box:modal{overscroll-behavior:contain}
+.excluir-box::backdrop{background:rgba(5,14,24,.72);backdrop-filter:blur(3px);overflow:hidden;overscroll-behavior:contain}
+.excluir-box h1{margin:0;font-family:var(--display);font-size:20px;line-height:1.3}
 .excluir-box p{margin:0;font-size:14px;line-height:1.5}
 .excluir-box .excluir-fixo{color:var(--muted)}
 .excluir-ok{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
@@ -1596,14 +1599,14 @@ body.adm-prev-on{overflow:hidden}
   </form>
   <div class="excluir" data-user hidden>
     <button type="button" class="btn excluir-abrir">Excluir minha conta</button>
-    <div class="excluir-box" hidden>
-      <h4>Excluir sua conta?</h4>
+    <dialog class="excluir-box" id="excluir-dlg" aria-labelledby="excluir-tit">
+      <h1 id="excluir-tit">Tem certeza de que quer excluir sua conta?</h1>
       <p class="excluir-txt"></p>
       <p class="excluir-fixo">Pagamentos já feitos não são devolvidos por causa da exclusão. As cobranças e as notas fiscais já emitidas continuam guardadas no Asaas, nosso sistema de cobrança, porque a lei fiscal exige. Esta ação não pode ser desfeita: para voltar, será preciso fazer um novo cadastro.</p>
       <label class="excluir-ok"><input type="checkbox"> <span>Concordo. Entendi que minha conta e todos os dados ligados a ela serão apagados para sempre.</span></label>
       <p class="err" hidden></p>
-      <div class="excluir-acts"><button type="button" class="btn excluir-sim" disabled>Excluir</button><button type="button" class="btn excluir-nao">Cancelar</button></div>
-    </div>
+      <div class="excluir-acts"><button type="button" class="btn excluir-sim" disabled>Sim, excluir minha conta</button><button type="button" class="btn excluir-nao" autofocus>Não, manter minha conta</button></div>
+    </dialog>
   </div>
 </div></section>
 </div>
@@ -2095,30 +2098,36 @@ window.vgMoeda=function(inp){
   document.getElementById('hello-x').addEventListener('click',function(){document.getElementById('hello').hidden=true;});
   function limparApoio(){var f=document.querySelector('[data-form="ap"]');if(!f)return;f.querySelectorAll('.fields input:not([type=radio]):not(#ap-n):not(#ap-meses),.fields select').forEach(function(i){if(i.id==='ap-uf')i.selectedIndex=0;else i.value='';delete i.dataset.pre;});}
   document.getElementById('sair').addEventListener('click',function(){var done=function(){perfil=null;limparApoio();document.getElementById('hello').hidden=true;cabecalho();location.hash='inicio';};if(sb)sb.auth.signOut().then(done,done);else done();});
-  /* Excluir minha conta (Minha conta > Dados da conta): confirmação na própria página, com Concordo e Excluir.
+  /* Excluir minha conta (Minha conta): janela de confirmação (Tem certeza?), com Concordo e Sim, excluir.
      O banco (excluir_minha_conta) só apaga a conta logada; nenhum id vai do site para o banco. */
   var EXCLUIR_TXT={vanguardista:'Ao excluir, sua conta de vanguardista sai do portal: seu cadastro (nome, celular, e-mail, CPF ou CNPJ e endereço), os dados do seu negócio e todos os dados ligados às suas simulações. Você deixa de poder ser apadrinhado, e as vagas de apadrinhamento que você ocupava passam para outros vanguardistas. Se você também apoiou o portal, os registros desses apoios são apagados.',
     apoiador:'Ao excluir, sua conta de apoiador sai do portal: seu cadastro (nome, celular, e-mail, CPF ou CNPJ e endereço), o painel de impacto, os selos e o material escolhidos, os grupos que você acompanha, as visitas ao seu selo e todos os dados dos seus apoios. Os apadrinhamentos de vanguardistas ligados aos seus apoios são encerrados.'};
   document.querySelectorAll('.excluir').forEach(function(x){
     var abrir=x.querySelector('.excluir-abrir'),box=x.querySelector('.excluir-box'),ok=x.querySelector('.excluir-ok input'),
         sim=x.querySelector('.excluir-sim'),nao=x.querySelector('.excluir-nao'),err=x.querySelector('.err');
-    function fechar(){box.hidden=true;abrir.hidden=false;ok.checked=false;sim.disabled=true;err.hidden=true;}
+    /* Ao clicar em Excluir minha conta, abre uma janela na frente da página perguntando se a pessoa tem certeza.
+       Só exclui com Concordo marcado e Sim, excluir. Não, Esc ou voltar do celular fecham sem excluir. */
+    var excluindo=false;
+    function limpar(){ok.checked=false;sim.disabled=true;err.hidden=true;}
+    function fechar(){if(box.open)box.close();limpar();}
     abrir.addEventListener('click',function(){
       x.querySelector('.excluir-txt').textContent=EXCLUIR_TXT[perfil&&perfil.tipo==='apoiador'?'apoiador':'vanguardista'];
-      box.hidden=false;abrir.hidden=true;ok.focus();});
+      limpar();box.showModal();});
+    box.addEventListener('cancel',function(e){if(excluindo)e.preventDefault();});
+    box.addEventListener('close',limpar);
     nao.addEventListener('click',fechar);
     ok.addEventListener('change',function(){sim.disabled=!ok.checked;});
     document.addEventListener('vg:perfil',function(e){if(!e.detail)fechar();});
     sim.addEventListener('click',function(){
       if(!ok.checked||!sb||!perfil)return;
-      var id=perfil.id;sim.disabled=true;nao.disabled=true;sim.textContent='Excluindo...';err.hidden=true;
+      var id=perfil.id;sim.disabled=true;nao.disabled=true;sim.textContent='Excluindo...';err.hidden=true;excluindo=true;
       sb.rpc('excluir_minha_conta').then(function(r){
-        sim.textContent='Excluir';nao.disabled=false;
+        excluindo=false;sim.textContent='Sim, excluir minha conta';nao.disabled=false;
         if(r.error){sim.disabled=!ok.checked;err.textContent='Não foi possível excluir agora. Tente de novo em instantes ou fale com a gente pelo WhatsApp (51) 99291-0038.';err.hidden=false;return;}
         try{localStorage.removeItem('vg-painel-'+id);}catch(e){}
         var done=function(){perfil=null;limparApoio();fechar();cabecalho();ola('Sua conta foi excluída. Obrigado por ter feito parte do Portal Vanguarda.');location.hash='inicio';};
         sb.auth.signOut({scope:'local'}).then(done,done);
-      },function(){sim.textContent='Excluir';nao.disabled=false;sim.disabled=!ok.checked;err.textContent='Sem conexão. Confira a internet e tente de novo.';err.hidden=false;});
+      },function(){excluindo=false;sim.textContent='Sim, excluir minha conta';nao.disabled=false;sim.disabled=!ok.checked;err.textContent='Sem conexão. Confira a internet e tente de novo.';err.hidden=false;});
     });
   });
   /* Cadastre-se e Entrar: o aviso aparece embaixo do campo com problema e também no fim do formulário */
