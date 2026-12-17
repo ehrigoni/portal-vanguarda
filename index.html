@@ -686,7 +686,9 @@ details.opcional[open] summary{margin-bottom:12px}
 .selo-top{display:flex;gap:12px;align-items:center}
 .selo-badge{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:2px solid var(--glow);display:grid;place-items:center;font-family:var(--mono);font-weight:600;font-size:13px;color:var(--glow);text-align:center;line-height:1.05}
 .selo.on .selo-badge{border-color:var(--amber);color:var(--amber)}
-.selo h3{font-size:17px}
+.selo h3{font-size:17px;flex:1 1 auto;min-width:0;text-wrap:pretty;overflow-wrap:anywhere} /* quebra o nome dentro do cartão, nunca por cima dos outros selos */
+.selo h3 small{display:block;margin-top:2px;font-family:var(--body);font-size:13px;font-weight:400;line-height:1.35;color:var(--muted)}
+.selo-badge.longa{font-size:11px;letter-spacing:-.02em}
 .selo p{color:var(--muted);font-size:14px}
 .selo .por{font-size:13px;color:var(--fg);border-top:1px dashed var(--line);padding-top:8px}
 .selo .tags{display:flex;gap:6px;flex-wrap:wrap}
@@ -2477,6 +2479,11 @@ window.vgMoeda=function(inp){
      req:{meses:180}}
   ];
   VG.selos=SELOS; /* usado pela aba Administrador */
+  /* ícone e nome do selo: nomes longos ("Parceiro ODS 8 - Trabalho Decente e Crescimento Econômico") viram nome curto
+     e subtítulo menor, para o título não crescer demais nem invadir os outros selos */
+  function seloTopo(s){var n=String(s.nome||''),i=n.indexOf(' - '),sig=String(s.sigla||'');
+    return '<span class="selo-badge'+(sig.length>4?' longa':'')+'" aria-hidden="true">'+esc(sig)+'</span>'+
+      '<h3>'+(i>0?esc(n.slice(0,i))+'<small>'+esc(n.slice(i+3))+'</small>':esc(n))+'</h3>';}
   var SELO={};SELOS.forEach(function(s){SELO[s.id]=s;s.orig={nome:s.nome,sigla:s.sigla,cat:s.cat};});
   /* requisitos dos selos: config_site.selos, editado em Administrador > Requisitos dos selos (o banco confere os mesmos
      requisitos em _selos_liberados). Todo selo exige 1 apoio pago; valor, vanguardistas, convidados e meses se somam a isso. */
@@ -2629,7 +2636,7 @@ window.vgMoeda=function(inp){
     $('pn-lista-selos').innerHTML=ord.map(function(s){
       var bloq=!liberado(s.id),rec=!bloq&&top.indexOf(s.id)>=0,on=!bloq&&sel.indexOf(s.id)>=0,por=R[s.id].por.filter(Boolean).slice(0,2);
       return '<label class="selo'+(rec?' rec':'')+(on?' on':'')+(bloq?' bloq':' lib')+'"><input type="checkbox" value="'+s.id+'"'+(on?' checked':'')+(bloq?' disabled':'')+'>'+
-        '<div class="selo-top"><span class="selo-badge" aria-hidden="true">'+esc(s.sigla)+'</span><h3>'+esc(s.nome)+'</h3></div>'+
+        '<div class="selo-top">'+seloTopo(s)+'</div>'+
         '<div class="tags"><span class="tag meta">'+esc(s.cat)+'</span>'+(bloq?'<span class="tag bloq">Bloqueado</span>':'<span class="tag lib">Desbloqueado</span>')+(rec?'<span class="tag ok">Recomendado para você</span>':'')+(on?'<span class="tag sel">Selecionado</span>':'')+'</div>'+
         '<p class="desc">'+esc(s.desc)+'</p>'+(bloq?condHtml(s,faltaSelo(s)):'')+(rec&&por.length?'<p class="por">Por quê: '+esc(por.join('; '))+'.</p>':'')+
         (bloq?'':'<button type="button" class="btn go divulgar" data-divulgar="'+s.id+'">Divulgar</button>')+'</label>';
@@ -3031,7 +3038,7 @@ window.vgMoeda=function(inp){
       $('sp-nota').textContent=(d.regioes&&d.regioes.suficiente?'Dados somados dos vanguardistas custeados: região, porte, tipo de negócio e faturamento. Nenhum vanguardista é identificado; cada número reúne pelo menos 5 pessoas.':'Os números se atualizam a cada novo apadrinhamento.');
       $('sp-impacto').hidden=false;$('sp-erro').hidden=true;
       $('sp-selos').innerHTML=(d.selos||[]).filter(function(id){return SELO[id];}).map(function(id){var s=SELO[id];
-        return '<div class="selo on"><div class="selo-top"><span class="selo-badge" aria-hidden="true">'+esc(s.sigla)+'</span><h3>'+esc(s.nome)+'</h3></div>'+
+        return '<div class="selo on"><div class="selo-top">'+seloTopo(s)+'</div>'+
           '<div class="tags"><span class="tag meta">'+esc(s.cat)+'</span></div><p class="desc">'+esc(m)+' '+esc(s.frase)+'.</p></div>';}).join('');
     });
   }
