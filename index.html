@@ -94,7 +94,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .ct-fig figcaption{color:var(--muted);font-size:16px;line-height:1.6;text-align:center}
 .ct-fig figcaption b{color:var(--fg);font-weight:700}
 /* título do mini simulador em âmbar, com link para a figura 1; passos numerados abaixo */
-.rc-h2 a{color:var(--amber);text-decoration:none}
+.rc-h2,.rc-h2 a{color:var(--amber);text-decoration:none}
 .rc-h2 a:hover,.rc-h2 a:focus-visible{text-decoration:underline;text-underline-offset:.15em}
 .rc-passos,.rc-passos ol{list-style:none;margin:0;padding:0}
 .rc-passos ol{padding-left:1.6em}
@@ -106,6 +106,52 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 /* quadros Aquisição de Recursos para Custeio e Custeio das operações: contas nos balões dos números */
 .rc-ref.rc-cu{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:560px){.rc-ref.rc-cu{grid-template-columns:1fr}}
+/* Simuladores pagos: índice dos mini simuladores, logo abaixo do texto de abertura */
+.sp-indice{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 22px;display:grid;gap:10px;margin-block:8px 16px}
+.sp-indice[hidden]{display:none}
+.sp-indice h2{font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--glow)}
+.sp-indice ol,.sp-indice ul{list-style:none;margin:0;padding:0}
+.sp-indice>ol>li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline}
+.sp-indice>ol>li+li{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.sp-n{font-family:var(--mono);color:var(--fg)}
+.sp-indice a{display:inline-block;padding:6px 0;text-decoration:none}
+.sp-indice a:hover,.sp-indice a:focus-visible{text-decoration:underline;text-underline-offset:.2em}
+.sp-indice>ol>li>a{font-family:var(--display);font-size:18px;font-weight:500;color:var(--amber)}
+.sp-indice ul{grid-column:2;display:flex;flex-wrap:wrap;column-gap:22px;font-size:15px}
+/* mini simulador Arquitetura de empresa: um círculo de 4 lados; cada lado tem a cor e o número do seu quadro */
+#arquitetura-simulador,#rc-sim,#rc-aq,#dc-tit{scroll-margin-top:80px}
+@media (max-width:760px){#rc-sim,#rc-aq,#rc-cu,#dc-tit{scroll-margin-top:150px}} /* no celular o topo tem duas linhas */
+.aq-roda{width:100%;display:grid;gap:24px}
+.aq-roda .rc-in{width:100%;max-width:440px;justify-self:center}
+.aq-roda .aq-val{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:22px;letter-spacing:0;text-transform:none}
+.aq-roda .aq-val input{width:7ch;font-size:22px;text-align:left} /* a largura acompanha o que foi digitado */
+.aq-roda .rc-expr:empty{min-height:0}
+@media (min-width:1001px){.aq-q1.aq-quadro,.aq-q2.aq-quadro{align-self:end}.aq-q3.aq-quadro,.aq-q4.aq-quadro{align-self:start}}
+.aq-mapa{display:grid;gap:18px 24px;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,420px) minmax(0,1fr);grid-template-areas:"q1 roda q2" "q4 roda q3"}
+.aq-fig{grid-area:roda;display:block;width:100%;height:auto}
+.aq-q1{--q:var(--glow);grid-area:q1}
+.aq-q2{--q:color-mix(in srgb,var(--glow) 67%,var(--amber));grid-area:q2}
+.aq-q3{--q:color-mix(in srgb,var(--glow) 33%,var(--amber));grid-area:q3}
+.aq-q4{--q:var(--amber);grid-area:q4}
+.aq-lado path{fill:color-mix(in srgb,var(--q) 14%,var(--bg));stroke:var(--q);stroke-width:2}
+.aq-lado text,.aq-meio text{text-anchor:middle;font-family:var(--mono);fill:var(--fg)}
+.aq-lado .aq-t{font-size:14px;letter-spacing:.04em;fill:var(--q)}
+.aq-lado .aq-no{font-family:var(--display);font-size:24px;font-weight:700;fill:var(--q)}
+.aq-meio circle{fill:var(--bg);stroke:var(--line);stroke-width:2}
+.aq-meio .aq-t{font-size:14px;fill:var(--muted)}
+.aq-seta circle{fill:var(--bg);stroke:var(--line);stroke-width:2}
+.aq-seta path{fill:none;stroke:var(--fg);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.aq-quadro{border:1px solid var(--q);border-radius:14px;background:var(--panel);padding:16px 18px;display:grid;gap:10px;align-content:start;min-width:0}
+.aq-quadro h3{display:flex;gap:10px;align-items:baseline;font-size:18px;color:var(--q)}
+.aq-quadro dl{margin:0;display:grid}
+.aq-quadro dl div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 14px;padding:7px 0;border-top:1px solid var(--line)}
+.aq-quadro dt{color:var(--muted);font-size:15px;line-height:1.4}
+.aq-quadro dt small{display:block;font-size:13px}
+.aq-quadro dd{margin:0 0 0 auto;font-family:var(--mono);font-size:16px;white-space:nowrap}
+.aq-quadro .aq-soma dt{color:var(--fg);font-weight:600}
+.aq-quadro .aq-soma dd{color:var(--q);font-size:18px}
+@media (max-width:1000px){.aq-mapa{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"roda roda" "q1 q2" "q4 q3";align-items:stretch}.aq-fig{max-width:440px;justify-self:center}}
+@media (max-width:640px){.aq-mapa{grid-template-columns:minmax(0,1fr);grid-template-areas:"roda" "q1" "q2" "q3" "q4"}}
 /* figura dos pilares: o ponto Recursos leva ao mini simulador */
 #recursos-simulador{scroll-margin-top:80px}
 /* Conteúdo: mini simulador do pilar Recursos */
@@ -1255,8 +1301,89 @@ body.adm-prev-on{overflow:hidden}
   <p class="eyebrow">Simuladores pagos · para quem empreende</p>
   <h1>Simuladores pagos</h1>
   <p class="lede">Mini simuladores para aplicar os Pilares ao seu negócio.</p>
+  <nav class="sp-indice" aria-labelledby="sp-indice-t" data-admin hidden>
+    <h2 id="sp-indice-t">Índice</h2>
+    <ol>
+      <li><span class="sp-n" aria-hidden="true">1.</span><a href="#arquitetura-simulador">Arquitetura de empresa</a></li>
+      <li><span class="sp-n" aria-hidden="true">2.</span><a href="#recursos-simulador">Captação de recursos</a>
+        <ul>
+          <li><a href="#rc-sim">Recursos</a></li>
+          <li><a href="#rc-aq">Aquisição de Recursos para Custeio</a></li>
+          <li><a href="#rc-cu">Custeio das operações</a></li>
+          <li><a href="#dc-tit">Distribuição do custeio</a></li>
+        </ul>
+      </li>
+    </ol>
+  </nav>
   <div class="notice" data-nao-admin><b>Acesso restrito</b><span>Esta aba é só para administradores. <span data-guest>Se você é administrador, entre com o login de administrador.</span><span data-user hidden>A conta que está logada não é de administrador.</span></span></div>
   <div class="adm-fora-acts" data-nao-admin><a class="btn go" href="#entrar" data-guest>Entrar</a><a class="btn" href="#inicio">Voltar ao início</a></div>
+</div></section>
+<section class="band" id="arquitetura-simulador" data-admin hidden><div class="in">
+  <article class="conteudo">
+    <div class="head">
+      <p class="eyebrow">Simuladores pagos · Os quatro quadros</p>
+      <h2 class="rc-h2">Mini simulador: arquitetura de empresa</h2>
+      <ol class="lede rc-passos">
+        <li><span>1.</span> Digite em reais a <strong>meta de valor a ser buscada</strong>.</li>
+        <li><span>2.</span> O simulador divide a meta em <strong>729 partes</strong> e distribui as partes pelos quatro quadros.</li>
+        <li><span>3.</span> Leia o círculo na ordem das setas: captação, geração, meta e distribuição.</li>
+      </ol>
+    </div>
+    <div class="ct-corpo">
+      <div class="aq-roda">
+        <label class="rc-in" for="aq-valor"><span>Meta de valor a ser buscada</span><span class="aq-val">R$ <input id="aq-valor" type="text" inputmode="decimal" autocomplete="off" maxlength="14" value="729,00" enterkeyhint="done" aria-describedby="aq-msg"></span><small id="aq-msg" class="rc-expr" role="status"></small></label>
+        <div class="aq-mapa">
+          <svg class="aq-fig" viewBox="0 0 440 440" role="img" aria-label="Círculo de quatro lados, um para cada quadro: 1. Captação, 2. Geração, 3. Meta e 4. Distribuição. No centro, o valor de cada parte.">
+            <g class="aq-lado aq-q1"><path d="M215.0 134.1L215.0 16.1A204 204 0 0 0 16.1 215.0L134.1 215.0A86 86 0 0 1 215.0 134.1Z"/><text class="aq-no" x="123" y="78">1</text><text class="aq-t" x="123" y="102">CAPTAÇÃO</text><text data-aq="pedido" x="123" y="127" font-size="19"></text></g>
+            <g class="aq-lado aq-q2"><path d="M225.0 134.1L225.0 16.1A204 204 0 0 1 423.9 215.0L305.9 215.0A86 86 0 0 0 225.0 134.1Z"/><text class="aq-no" x="317" y="78">2</text><text class="aq-t" x="317" y="102">GERAÇÃO</text><text data-aq="gerado" x="317" y="127" font-size="19"></text></g>
+            <g class="aq-lado aq-q3"><path d="M225.0 305.9L225.0 423.9A204 204 0 0 0 423.9 225.0L305.9 225.0A86 86 0 0 1 225.0 305.9Z"/><text class="aq-no" x="317" y="288">3</text><text class="aq-t" x="317" y="312">META</text><text data-aq="meta" x="317" y="337" font-size="19"></text></g>
+            <g class="aq-lado aq-q4"><path d="M215.0 305.9L215.0 423.9A204 204 0 0 1 16.1 225.0L134.1 225.0A86 86 0 0 0 215.0 305.9Z"/><text class="aq-no" x="123" y="288">4</text><text class="aq-t" x="123" y="312">DISTRIBUIÇÃO</text><text data-aq="meta" x="123" y="337" font-size="19"></text></g>
+            <g class="aq-seta" transform="translate(220 75) rotate(0)"><circle r="14"/><path d="M-3 -6L4 0L-3 6"/></g>
+            <g class="aq-seta" transform="translate(365 220) rotate(90)"><circle r="14"/><path d="M-3 -6L4 0L-3 6"/></g>
+            <g class="aq-seta" transform="translate(220 365) rotate(180)"><circle r="14"/><path d="M-3 -6L4 0L-3 6"/></g>
+            <g class="aq-seta" transform="translate(75 220) rotate(270)"><circle r="14"/><path d="M-3 -6L4 0L-3 6"/></g>
+            <g class="aq-meio"><circle cx="220" cy="220" r="76"/><text class="aq-t" x="220" y="200">1 parte</text><text id="aq-parte" x="220" y="227" font-size="19"></text><text class="aq-t" x="220" y="250">valor ÷ 729</text></g>
+          </svg>
+          <section class="aq-quadro aq-q1" aria-labelledby="aq-q1-t">
+            <h3 id="aq-q1-t"><span>1.</span>Captação de pedidos e dinheiro</h3>
+            <dl>
+              <div><dt>Insumos para frete e carga</dt><dd data-aq="frete"></dd></div>
+              <div><dt>Insumos de operacionalização</dt><dd data-aq="oper"></dd></div>
+              <div class="aq-soma"><dt>Pedido mínimo</dt><dd data-aq="pedido"></dd></div>
+            </dl>
+          </section>
+          <section class="aq-quadro aq-q2" aria-labelledby="aq-q2-t">
+            <h3 id="aq-q2-t"><span>2.</span>Geração de valor</h3>
+            <dl>
+              <div><dt>Custeio do entregador</dt><dd data-aq="cEnt"></dd></div>
+              <div><dt>Custeio do valor a entregar</dt><dd data-aq="cVal"></dd></div>
+              <div><dt>Pagamento do entregador<small>custeio × 1,5</small></dt><dd data-aq="pEnt"></dd></div>
+              <div><dt>Pagamento da entrega<small>custeio × 1,5</small></dt><dd data-aq="pVal"></dd></div>
+              <div class="aq-soma"><dt>Valor total gerado</dt><dd data-aq="gerado"></dd></div>
+            </dl>
+          </section>
+          <section class="aq-quadro aq-q3" aria-labelledby="aq-q3-t">
+            <h3 id="aq-q3-t"><span>3.</span>Meta de valor a ser buscada</h3>
+            <dl>
+              <div><dt>Valor total gerado</dt><dd data-aq="gerado"></dd></div>
+              <div><dt>Ganho logístico</dt><dd data-aq="ganho"></dd></div>
+              <div class="aq-soma"><dt>Meta de valor</dt><dd data-aq="meta"></dd></div>
+            </dl>
+          </section>
+          <section class="aq-quadro aq-q4" aria-labelledby="aq-q4-t">
+            <h3 id="aq-q4-t"><span>4.</span>Distribuição dos valores entregues</h3>
+            <dl>
+              <div><dt>Valores entregues</dt><dd data-aq="dVal"></dd></div>
+              <div><dt>Pagamentos do entregador</dt><dd data-aq="dPag"></dd></div>
+              <div><dt>Ganho do entregador</dt><dd data-aq="dEnt"></dd></div>
+              <div><dt>Ganho da logística</dt><dd data-aq="dLog"></dd></div>
+              <div class="aq-soma"><dt>Total distribuído</dt><dd data-aq="meta"></dd></div>
+            </dl>
+          </section>
+        </div>
+      </div>
+    </div>
+  </article>
 </div></section>
 <section class="band" id="recursos-simulador" data-admin hidden><div class="in">
   <article class="conteudo">
@@ -1307,7 +1434,7 @@ body.adm-prev-on{overflow:hidden}
           <li><small>Valor logístico</small><input id="cu-log" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="9" aria-label="Valor logístico"></li>
           <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="cu-total-t">Valor total para custeio</small><p id="cu-total-t" role="tooltip">Valor captado + Valor logístico<br><span id="cu-total-f">532 + 9</span></p></span><b id="cu-total" aria-live="polite">541</b></li>
         </ul>
-        <p class="rc-tit">Distribuição do custeio</p>
+        <p class="rc-tit" id="dc-tit">Distribuição do custeio</p>
         <ul class="rc-ref rc-dc">
           <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="dc-total-t">Valor total para custeio</small><p id="dc-total-t" role="tooltip">Valor total para custeio (quadro acima)<br><span id="dc-total-f">2 × 270,5</span></p></span><b id="dc-total" aria-live="polite">541</b></li>
           <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="dc-ciclo-t">Valor de 1 ciclo</small><p id="dc-ciclo-t" role="tooltip">Valor total para custeio ÷ 2 ciclos<br><span id="dc-ciclo-f">541 ÷ 2 = 257 + 13,5</span></p></span><b id="dc-ciclo" aria-live="polite">270,5</b></li>
@@ -4279,6 +4406,46 @@ window.vgMoeda=function(inp){
     aquisicao(unidade,val('rc-ref-vendas'),tot);
   }
   ['rc-ref-entrega','rc-ref-remun','rc-ref-energia','rc-ref-vendas','aq-gasto','cu-log','dc-horas','dc-dias','dc-gasto2'].forEach(function(id){document.getElementById(id).addEventListener('input',total);});total();
+})();
+</script>
+<script>
+/* Simuladores pagos: mini simulador Arquitetura de empresa.
+   Valor digitado ÷ 729 (meta de referência) = valor de 1 parte; cada campo é o seu número de partes × esse valor.
+   Em cada quadro um campo é calculado pela diferença, para a soma fechar nos centavos. */
+(function(){
+  var inp=document.getElementById('aq-valor');if(!inp)return;
+  var META=729,msg=document.getElementById('aq-msg'),parte=document.getElementById('aq-parte');
+  var saidas=[].slice.call(document.querySelectorAll('[data-aq]'));
+  var reais=function(c,casas){return 'R$ '+(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:casas||2});};
+  /* aceita "7290", "7.290", "7.290,50" e "7290.50"; devolve centavos ou NaN */
+  function ler(t){
+    t=t.replace(/R\$|\s/g,'');
+    if(/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(t)||/^\d+,\d*$/.test(t))t=t.replace(/\./g,'').replace(',','.');
+    return /^\d+(\.\d*)?$/.test(t)?Math.round(parseFloat(t)*100):NaN;
+  }
+  /* no círculo, valores longos diminuem de tamanho para caber no lado */
+  function escrever(el,t,largura){
+    el.textContent=t;
+    if(el.namespaceURI==='http://www.w3.org/2000/svg')el.setAttribute('font-size',Math.min(19,Math.floor(largura/(t.length*.61)*10)/10));
+  }
+  function calc(){
+    var meta=ler(inp.value),vazio=!inp.value.trim(),alto=meta>99999999999,ruim=!vazio&&(isNaN(meta)||alto);
+    msg.textContent=alto?'Digite um valor até R$ 999.999.999,99':ruim?'Digite só o valor em reais, por exemplo 7.290,00':'';
+    msg.classList.toggle('rc-erro',ruim);inp.setAttribute('aria-invalid',String(ruim));
+    inp.style.width=Math.max(4,inp.value.length+1)+'ch';
+    if(isNaN(meta))meta=0;
+    var p=function(n){return Math.round(meta*n/META);},v={meta:meta};
+    v.pedido=p(455);v.frete=p(410);v.oper=v.pedido-v.frete;
+    v.cEnt=p(90);v.cVal=v.frete-v.cEnt;
+    v.gerado=p(615);v.pEnt=p(135);v.pVal=v.gerado-v.pEnt;
+    v.ganho=meta-v.gerado;
+    v.dPag=p(60);v.dEnt=p(100);v.dLog=p(29);v.dVal=meta-v.dPag-v.dEnt-v.dLog;
+    saidas.forEach(function(el){escrever(el,ruim?'—':reais(v[el.getAttribute('data-aq')]),126);});
+    escrever(parte,ruim?'—':reais(meta/META,4),136);
+  }
+  inp.addEventListener('input',calc);
+  inp.addEventListener('blur',function(){var c=ler(inp.value);if(!isNaN(c)&&c<=99999999999){inp.value=reais(c).slice(3);calc();}});
+  calc();
 })();
 </script>
 </body>
