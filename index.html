@@ -106,6 +106,21 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 /* quadros Aquisição de Recursos para Custeio e Custeio das operações: contas nos balões dos números */
 .rc-ref.rc-cu{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:560px){.rc-ref.rc-cu{grid-template-columns:1fr}}
+/* Simuladores pagos: índice dos mini simuladores, logo abaixo do texto de abertura */
+.sp-indice{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 22px;display:grid;gap:10px;margin-block:8px 16px}
+.sp-indice[hidden]{display:none}
+.sp-indice h2{font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--glow)}
+.sp-indice ol,.sp-indice ul{list-style:none;margin:0;padding:0}
+.sp-indice>ol>li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline}
+.sp-indice>ol>li+li{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.sp-n{font-family:var(--mono);color:var(--fg)}
+.sp-indice a{display:inline-block;padding:6px 0;text-decoration:none}
+.sp-indice a:hover,.sp-indice a:focus-visible{text-decoration:underline;text-underline-offset:.2em}
+.sp-indice>ol>li>a{font-family:var(--display);font-size:18px;font-weight:500;color:var(--amber)}
+.sp-indice ul{grid-column:2;display:flex;flex-wrap:wrap;column-gap:22px;font-size:15px}
+/* destinos do índice: param abaixo do topo fixo */
+#rc-sim,#rc-aq,#dc-tit{scroll-margin-top:80px}
+@media (max-width:760px){#rc-sim,#rc-aq,#rc-cu,#dc-tit{scroll-margin-top:150px}} /* no celular o topo tem duas linhas */
 /* figura dos pilares: o ponto Recursos leva ao mini simulador */
 #recursos-simulador{scroll-margin-top:80px}
 /* Conteúdo: mini simulador do pilar Recursos */
@@ -1255,6 +1270,19 @@ body.adm-prev-on{overflow:hidden}
   <p class="eyebrow">Simuladores pagos · para quem empreende</p>
   <h1>Simuladores pagos</h1>
   <p class="lede">Mini simuladores para aplicar os Pilares ao seu negócio.</p>
+  <nav class="sp-indice" aria-labelledby="sp-indice-t" data-admin hidden>
+    <h2 id="sp-indice-t">Índice</h2>
+    <ol>
+      <li><span class="sp-n" aria-hidden="true">1.</span><a href="#recursos-simulador">Captação de recursos</a>
+        <ul>
+          <li><a href="#rc-sim">Recursos</a></li>
+          <li><a href="#rc-aq">Aquisição de Recursos para Custeio</a></li>
+          <li><a href="#rc-cu">Custeio das operações</a></li>
+          <li><a href="#dc-tit">Distribuição do custeio</a></li>
+        </ul>
+      </li>
+    </ol>
+  </nav>
   <div class="notice" data-nao-admin><b>Acesso restrito</b><span>Esta aba é só para administradores. <span data-guest>Se você é administrador, entre com o login de administrador.</span><span data-user hidden>A conta que está logada não é de administrador.</span></span></div>
   <div class="adm-fora-acts" data-nao-admin><a class="btn go" href="#entrar" data-guest>Entrar</a><a class="btn" href="#inicio">Voltar ao início</a></div>
 </div></section>
@@ -1307,7 +1335,7 @@ body.adm-prev-on{overflow:hidden}
           <li><small>Valor logístico</small><input id="cu-log" class="rc-ref-in" type="text" inputmode="decimal" autocomplete="off" value="9" aria-label="Valor logístico"></li>
           <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="cu-total-t">Valor total para custeio</small><p id="cu-total-t" role="tooltip">Valor captado + Valor logístico<br><span id="cu-total-f">532 + 9</span></p></span><b id="cu-total" aria-live="polite">541</b></li>
         </ul>
-        <p class="rc-tit">Distribuição do custeio</p>
+        <p class="rc-tit" id="dc-tit">Distribuição do custeio</p>
         <ul class="rc-ref rc-dc">
           <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="dc-total-t">Valor total para custeio</small><p id="dc-total-t" role="tooltip">Valor total para custeio (quadro acima)<br><span id="dc-total-f">2 × 270,5</span></p></span><b id="dc-total" aria-live="polite">541</b></li>
           <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="dc-ciclo-t">Valor de 1 ciclo</small><p id="dc-ciclo-t" role="tooltip">Valor total para custeio ÷ 2 ciclos<br><span id="dc-ciclo-f">541 ÷ 2 = 257 + 13,5</span></p></span><b id="dc-ciclo" aria-live="polite">270,5</b></li>
