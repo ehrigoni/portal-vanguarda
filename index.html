@@ -121,6 +121,42 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 /* destinos do índice: param abaixo do topo fixo */
 #rc-sim,#rc-aq,#dc-tit{scroll-margin-top:80px}
 @media (max-width:760px){#rc-sim,#rc-aq,#rc-cu,#dc-tit{scroll-margin-top:150px}} /* no celular o topo tem duas linhas */
+/* mini simulador Planejamento da Produção: um círculo de 4 lados; cada lado tem a cor e o número do seu quadro */
+#planejamento-simulador{scroll-margin-top:80px}
+.rc-h2.pp-h2{color:var(--amber)}
+.pp-roda{width:100%;display:grid;gap:24px}
+.pp-roda .rc-in{width:100%;max-width:440px;justify-self:center}
+.pp-roda .rc-in>span:first-child{font-family:var(--body);font-size:16px;letter-spacing:0;text-transform:none}
+.pp-roda .pp-val{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:24px;letter-spacing:0;text-transform:none}
+.pp-roda .pp-val input{width:7ch;max-width:75%;text-align:left} /* a largura acompanha o que foi digitado */
+.pp-roda .rc-expr:empty{min-height:0}
+.pp-mapa{display:grid;gap:18px 16px;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,330px) minmax(0,1fr);grid-template-areas:"q1 roda q2" "q4 roda q3"}
+.pp-fig{grid-area:roda;display:block;width:100%;height:auto}
+.pp-q1{--q:var(--glow);--a:q1}
+.pp-q2{--q:color-mix(in srgb,var(--glow) 67%,var(--amber));--a:q2}
+.pp-q3{--q:color-mix(in srgb,var(--glow) 33%,var(--amber));--a:q3}
+.pp-q4{--q:var(--amber);--a:q4}
+.pp-lado path{fill:color-mix(in srgb,var(--q) 14%,var(--bg));stroke:var(--q);stroke-width:2}
+.pp-fig text{text-anchor:middle;font-family:var(--mono);fill:var(--fg)}
+.pp-fig .pp-t{font-size:14px;fill:var(--muted)}
+.pp-fig .pp-lado .pp-t{fill:var(--q)}
+.pp-fig .pp-no{font-family:var(--display);font-size:24px;font-weight:700;fill:var(--q)}
+.pp-meio circle,.pp-seta circle{fill:var(--bg);stroke:var(--line);stroke-width:2}
+.pp-seta path{fill:none;stroke:var(--fg);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.pp-quadro{grid-area:var(--a);border:1px solid var(--q);border-radius:14px;background:var(--panel);padding:16px;display:grid;gap:10px;align-content:start;min-width:0}
+.pp-q1.pp-quadro,.pp-q2.pp-quadro{align-self:end}
+.pp-q3.pp-quadro,.pp-q4.pp-quadro{align-self:start}
+.pp-quadro h3{display:flex;gap:10px;align-items:baseline;font-size:18px;color:var(--q)}
+.pp-quadro dl{margin:0;display:grid}
+.pp-quadro dl div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+.pp-quadro dt{min-width:0;font-size:15px;line-height:1.4}
+.pp-quadro dd{margin:0;font-family:var(--mono);font-size:16px;white-space:nowrap}
+.pp-quadro .pp-chave{color:var(--q);font-weight:600}
+.pp-quadro .pp-falta{color:#ff5252}
+.pp-quadro .pp-ganho{color:#4cd07d}
+@media (max-width:1040px){.pp-mapa{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"roda roda" "q1 q2" "q4 q3";align-items:stretch}.pp-quadro.pp-quadro{align-self:stretch}.pp-fig{max-width:430px;justify-self:center}}
+@media (max-width:640px){.pp-mapa{grid-template-columns:minmax(0,1fr);grid-template-areas:"roda" "q1" "q2" "q3" "q4"}}
+@media (max-width:760px){#planejamento-simulador{scroll-margin-top:150px}}
 /* figura dos pilares: o ponto Recursos leva ao mini simulador */
 #recursos-simulador{scroll-margin-top:80px}
 /* Conteúdo: mini simulador do pilar Recursos */
@@ -1281,6 +1317,7 @@ body.adm-prev-on{overflow:hidden}
           <li><a href="#dc-tit">Distribuição do custeio</a></li>
         </ul>
       </li>
+      <li><span class="sp-n" aria-hidden="true">2.</span><a href="#planejamento-simulador">Planejamento da Produção</a></li>
     </ol>
   </nav>
   <div class="notice" data-nao-admin><b>Acesso restrito</b><span>Esta aba é só para administradores. <span data-guest>Se você é administrador, entre com o login de administrador.</span><span data-user hidden>A conta que está logada não é de administrador.</span></span></div>
@@ -1350,6 +1387,78 @@ body.adm-prev-on{overflow:hidden}
           <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="dc-adq-ciclo-t">Valor adquirido no ciclo</small><p id="dc-adq-ciclo-t" role="tooltip">Energia logística + Valor poupado em cada aquisição<br><span id="dc-adq-ciclo-f">13,5 + 2</span></p></span><b id="dc-adq-ciclo" aria-live="polite">15,5</b></li>
           <li class="rc-azul"><span class="rc-num"><small tabindex="0" aria-describedby="dc-adq-t">Valor adquirido no custeio</small><p id="dc-adq-t" role="tooltip">Valor total para custeio − 2 × Aquisição reduzida de 1 ciclo<br><span id="dc-adq-f">541 − 510</span></p></span><b id="dc-adq" aria-live="polite">31</b></li>
         </ul>
+      </div>
+    </div>
+  </article>
+</div></section>
+<section class="band" id="planejamento-simulador" data-admin hidden><div class="in">
+  <article class="conteudo">
+    <div class="head">
+      <p class="eyebrow">Simuladores pagos · Produção</p>
+      <h2 class="rc-h2 pp-h2">Mini simulador: Planejamento da Produção</h2>
+      <div class="lede">
+        <p>Para quem quer planejar a produção com base nas entradas de recursos.</p>
+        <p>Digite o valor de <strong>Planejamento + energia</strong>.</p>
+        <p>Siga as setas:</p>
+      </div>
+      <ol class="lede rc-passos">
+        <li><span>1.</span> Planejamento + energia</li>
+        <li><span>2.</span> Entrada</li>
+        <li><span>3.</span> Dinheiro e energia</li>
+        <li><span>4.</span> Divisão do dinheiro</li>
+        <li><span>5.</span> Trabalho e total</li>
+        <li><span>6.</span> O centro mostra o <strong>total produzido</strong>.</li>
+      </ol>
+    </div>
+    <div class="ct-corpo">
+      <div class="pp-roda">
+        <label class="rc-in" for="pp-valor"><span>1. Planejamento + energia</span><span class="pp-val">R$ <input id="pp-valor" type="text" inputmode="decimal" autocomplete="off" maxlength="14" value="262,50" enterkeyhint="done" aria-describedby="pp-msg"></span><small id="pp-msg" class="rc-expr" role="status"></small></label>
+        <div class="pp-mapa">
+          <svg class="pp-fig" viewBox="0 0 440 440" role="img" aria-label="Círculo de quatro lados, um para cada quadro: 2. Entrada, 3. Dinheiro e energia, 4. Divisão do dinheiro e 5. Trabalho e total. No centro, o total produzido.">
+            <g class="pp-lado pp-q1"><path d="M215 134.1L215 16.1A204 204 0 0 0 16.1 215L134.1 215A86 86 0 0 1 215 134.1Z"/><text class="pp-no" x="123" y="74">2</text><text class="pp-t" x="123" y="95">Entrada</text><text data-pp="entrada" x="123" y="136" font-size="19"></text></g>
+            <g class="pp-lado pp-q2"><path d="M225 134.1L225 16.1A204 204 0 0 1 423.9 215L305.9 215A86 86 0 0 0 225 134.1Z"/><text class="pp-no" x="317" y="74">3</text><text class="pp-t" x="317" y="95">Dinheiro e</text><text class="pp-t" x="317" y="112">energia</text><text data-pp="ativacao" x="317" y="136" font-size="19"></text></g>
+            <g class="pp-lado pp-q3"><path d="M225 305.9L225 423.9A204 204 0 0 0 423.9 225L305.9 225A86 86 0 0 1 225 305.9Z"/><text class="pp-no" x="313" y="281">4</text><text class="pp-t" x="313" y="302">Divisão do</text><text class="pp-t" x="313" y="319">dinheiro</text><text data-pp="grupos" x="313" y="343" font-size="19"></text></g>
+            <g class="pp-lado pp-q4"><path d="M215 305.9L215 423.9A204 204 0 0 1 16.1 225L134.1 225A86 86 0 0 0 215 305.9Z"/><text class="pp-no" x="127" y="281">5</text><text class="pp-t" x="127" y="302">Trabalho e</text><text class="pp-t" x="127" y="319">total</text><text data-pp="total" x="127" y="343" font-size="19"></text></g>
+            <g class="pp-seta" transform="translate(220 75) rotate(0)"><circle r="14"/><path d="M-3 -6L4 0L-3 6"/></g>
+            <g class="pp-seta" transform="translate(365 220) rotate(90)"><circle r="14"/><path d="M-3 -6L4 0L-3 6"/></g>
+            <g class="pp-seta" transform="translate(220 365) rotate(180)"><circle r="14"/><path d="M-3 -6L4 0L-3 6"/></g>
+            <g class="pp-meio"><circle cx="220" cy="220" r="76"/><text class="pp-t" x="220" y="192">Total</text><text class="pp-t" x="220" y="209">produzido</text><text data-pp="duas" data-larg="136" x="220" y="238" font-size="22"></text><text class="pp-t" x="220" y="260">2 metades</text></g>
+          </svg>
+          <section class="pp-quadro pp-q1" aria-labelledby="pp-q1-t">
+            <h3 id="pp-q1-t"><span>2.</span>Entrada</h3>
+            <dl>
+              <div class="pp-chave"><dt>Planejamento + energia</dt><dd data-pp="entrada"></dd></div>
+              <div><dt>Entrada (duas metades)</dt><dd data-pp="inteira"></dd></div>
+            </dl>
+          </section>
+          <section class="pp-quadro pp-q2" aria-labelledby="pp-q2-t">
+            <h3 id="pp-q2-t"><span>3.</span>Dinheiro e energia</h3>
+            <dl>
+              <div><dt>Dinheiro (planejamento)</dt><dd data-pp="dinheiro"></dd></div>
+              <div><dt>Energia</dt><dd data-pp="energia"></dd></div>
+              <div class="pp-falta"><dt>Energia faltante</dt><dd data-pp="falta"></dd></div>
+              <div class="pp-chave"><dt>Energia de ativação</dt><dd data-pp="ativacao"></dd></div>
+              <div class="pp-ganho"><dt>Energia extra (ganho a retirar)</dt><dd data-pp="ganho"></dd></div>
+            </dl>
+          </section>
+          <section class="pp-quadro pp-q3" aria-labelledby="pp-q3-t">
+            <h3 id="pp-q3-t"><span>4.</span>Divisão do dinheiro</h3>
+            <dl>
+              <div class="pp-chave"><dt>Grupos (trabalho + produtos)</dt><dd data-pp="grupos"></dd></div>
+              <div><dt>Unidades de trabalho</dt><dd data-pp="unidades"></dd></div>
+              <div><dt>Produtos prontos</dt><dd data-pp="prontos"></dd></div>
+            </dl>
+          </section>
+          <section class="pp-quadro pp-q4" aria-labelledby="pp-q4-t">
+            <h3 id="pp-q4-t"><span>5.</span>Trabalho e total</h3>
+            <dl>
+              <div><dt>Trabalho (unidades de trabalho x 1,5)</dt><dd data-pp="trabalho"></dd></div>
+              <div><dt>Produtos prontos</dt><dd data-pp="prontos"></dd></div>
+              <div class="pp-chave"><dt>Trabalho + Produtos prontos</dt><dd data-pp="total"></dd></div>
+              <div><dt>Total produzido (duas metades)</dt><dd data-pp="duas"></dd></div>
+            </dl>
+          </section>
+        </div>
       </div>
     </div>
   </article>
@@ -4307,6 +4416,46 @@ window.vgMoeda=function(inp){
     aquisicao(unidade,val('rc-ref-vendas'),tot);
   }
   ['rc-ref-entrega','rc-ref-remun','rc-ref-energia','rc-ref-vendas','aq-gasto','cu-log','dc-horas','dc-dias','dc-gasto2'].forEach(function(id){document.getElementById(id).addEventListener('input',total);});total();
+})();
+</script>
+<script>
+/* Simuladores pagos: mini simulador Planejamento da Produção.
+   A pessoa digita o Planejamento + energia; a regra de 3 com 262,50 (250 de planejamento + 12,50 de energia) ajusta os outros valores. */
+(function(){
+  var inp=document.getElementById('pp-valor');if(!inp)return;
+  var REF=262.5,PLANEJAMENTO=250,ATIVACAO=18,GANHO=29,TRABALHO=20,PRODUTOS=30,FATOR=1.5,METADES=2,MAX=999999999.99;
+  var msg=document.getElementById('pp-msg'),saidas=[].slice.call(document.querySelectorAll('[data-pp]'));
+  var limpo=function(v){return parseFloat(v.toPrecision(12));}; /* tira o resto de ponto flutuante */
+  var numero=function(v){return v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});};
+  /* aceita "1050", "1.050", "1.050,50" e "1050.50" */
+  function ler(t){
+    t=t.replace(/R\$|\s/g,'');
+    if(/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(t)||/^\d+,\d*$/.test(t))t=t.replace(/\./g,'').replace(',','.');
+    return /^\d+(\.\d*)?$/.test(t)?parseFloat(t):NaN;
+  }
+  /* no círculo, valores longos diminuem de tamanho para caber no lado */
+  function escrever(el,t){
+    el.textContent=t;
+    if(el.namespaceURI==='http://www.w3.org/2000/svg'){var centro=el.getAttribute('data-larg');
+      el.setAttribute('font-size',Math.min(centro?22:19,Math.floor((centro||118)/(t.length*.61)*10)/10));}
+  }
+  function calc(){
+    var e=ler(inp.value),erro=!inp.value.trim()?'Digite um valor.':isNaN(e)?'Digite só o valor em reais, por exemplo 1.250,50':e>MAX?'Digite um valor até R$ 999.999.999,99':'';
+    msg.textContent=erro;msg.classList.toggle('rc-erro',!!erro);inp.setAttribute('aria-invalid',String(!!erro));
+    inp.style.width=Math.max(4,inp.value.length+1)+'ch';
+    var k=e/REF,v={entrada:e,inteira:e*METADES,dinheiro:PLANEJAMENTO*k};
+    v.energia=limpo(e-v.dinheiro);
+    v.falta=limpo(Math.max(0,ATIVACAO*k-v.energia));v.ativacao=v.energia+v.falta;v.ganho=limpo(Math.max(0,v.energia-GANHO*k));
+    v.grupos=v.dinheiro/(TRABALHO+PRODUTOS);v.unidades=v.grupos*TRABALHO;v.prontos=v.grupos*PRODUTOS;
+    v.trabalho=v.unidades*FATOR;v.total=v.trabalho+v.prontos;v.duas=v.total*METADES;
+    saidas.forEach(function(el){
+      var c=el.getAttribute('data-pp'),x=erro?0:limpo(v[c]);
+      escrever(el,erro?'—':c!=='grupos'?'R$ '+numero(x):x.toLocaleString('pt-BR',{maximumFractionDigits:4})+(el.tagName==='DD'?'':x===1?' grupo':' grupos'));
+    });
+  }
+  inp.addEventListener('input',calc);
+  inp.addEventListener('blur',function(){var e=ler(inp.value);if(!isNaN(e)&&e<=MAX){inp.value=numero(e);calc();}});
+  calc();
 })();
 </script>
 </body>
