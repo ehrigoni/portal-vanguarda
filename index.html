@@ -4785,7 +4785,9 @@ window.vgMoeda=function(inp){
     inp.style.width=Math.max(4,inp.value.length+1)+'ch';
     if(isNaN(preco))preco=0;
     var p=function(n){return Math.round(preco*n/PRECO);},v={};
-    v.pedido=p(455);v.frete=p(410);v.oper=v.pedido-v.frete;v.metade=preco;v.energia=preco-v.pedido;v.distribuir=preco-v.frete;
+    v.pedido=p(455);v.frete=p(410);
+    if(v.frete>=1000&&Math.floor(v.frete/100)%10===0)v.frete+=100; /* frete e carga terminado em 0 reais passa a terminar em 1: 410 vira 411 */
+    v.oper=v.pedido-v.frete;v.metade=preco;v.energia=preco-v.pedido;v.distribuir=preco-v.frete;
     v.meia=p(265);v.r1=p(518);v.r2=p(524);v.estavel=2*v.meia;
     v.mais1=v.r1-v.metade;v.mais2=v.r2-v.r1;v.mais3=v.estavel-v.r2;
     v.r3=p(315);v.mais4=v.r3-v.meia;v.quarto=p(157);v.r4=2*v.quarto;v.menos=v.r4-v.r3;
