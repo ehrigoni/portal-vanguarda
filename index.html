@@ -232,6 +232,9 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .ds-no.ds-fim b{border-width:4px;background:color-mix(in srgb,var(--q) 28%,var(--bg))}
 .ds-liga{width:104px;height:122px;display:grid;align-content:center;justify-items:center;gap:4px;text-align:center;font-family:var(--mono);font-size:13px;line-height:1.3;color:var(--fg)}
 .ds-liga::after{content:"→";font-size:24px;line-height:1;color:var(--q)}
+.ds-liga.ds-op{font-size:34px;line-height:1}
+.ds-liga.ds-op::after{content:none}
+.ds-frase{max-width:70ch;justify-self:center;text-align:center}
 .ds-desce{justify-self:center;display:grid;justify-items:center;gap:4px;font-size:26px;line-height:1;color:var(--fg)}
 .ds-desce small{font-family:var(--mono);font-size:13px}
 @media (max-width:1180px){.ds-fila-5 .ds-no{width:112px}.ds-fila-5 .ds-no b{width:108px;height:108px;font-size:15px}.ds-fila-5 .ds-liga{width:84px;height:108px;font-size:12px}}
@@ -245,6 +248,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
   .ds-fila li .ds-liga{width:min(264px,100%);height:auto;padding:6px 0 6px 42px;grid-template-columns:24px auto;align-items:center;justify-content:start;gap:14px;font-size:14px}
   .ds-liga::after{content:"↓";order:-1}
   .ds-liga br{display:none}
+  .ds-fila li .ds-liga.ds-op{font-size:30px}
 }
 /* figura dos pilares: o ponto Recursos leva ao mini simulador */
 #recursos-simulador{scroll-margin-top:80px}
@@ -1629,7 +1633,8 @@ body.adm-prev-on{overflow:hidden}
       <ol class="lede rc-passos">
         <li><span>1.</span> Digite em reais o <strong>preço a ser analisado</strong>.</li>
         <li><span>2.</span> O primeiro círculo mostra a <strong>captação</strong> de pedidos e dinheiro.</li>
-        <li><span>3.</span> O segundo círculo mostra a <strong>distribuição justa</strong> entre produtor, cliente e entregador.</li>
+        <li><span>3.</span> O segundo quadro mostra <strong>quanto sobra</strong> para distribuir.</li>
+        <li><span>4.</span> O último círculo mostra a <strong>distribuição justa</strong> entre produtor, cliente e entregador.</li>
       </ol>
     </div>
     <div class="ct-corpo">
@@ -1653,6 +1658,16 @@ body.adm-prev-on{overflow:hidden}
               <div class="ds-soma"><dt>Preço a ser analisado</dt><dd data-ds="metade"></dd></div>
             </dl>
           </div>
+        </section>
+        <span class="ds-desce" aria-hidden="true">↓</span>
+        <section class="ds-quadro ds-q2" aria-labelledby="ds-qs-t">
+          <h3 id="ds-qs-t"><span>2.</span>Quanto sobra para distribuir</h3>
+          <p class="ds-frase">Do preço a ser analisado, tire o que se gasta com frete e carga. O que sobra é distribuído entre os agentes econômicos: produtor, cliente e entregador.</p>
+          <ol class="ds-fila">
+            <li><span class="ds-no"><b data-ds="metade"></b><span>Preço a ser analisado</span></span></li>
+            <li><span class="ds-liga ds-op">−</span><span class="ds-no"><b data-ds="frete"></b><span>Insumos para frete e carga</span></span></li>
+            <li><span class="ds-liga ds-op">=</span><span class="ds-no ds-fim"><b data-ds="distribuir"></b><span>Preço a ser distribuído</span></span></li>
+          </ol>
         </section>
         <span class="ds-desce" aria-hidden="true">↓</span>
         <!-- quadros intermediários: ocultos para o usuário, os cálculos continuam sendo feitos -->
@@ -1679,7 +1694,7 @@ body.adm-prev-on{overflow:hidden}
         </section>
         </div>
         <section class="ds-quadro ds-q4" aria-labelledby="ds-q4-t">
-          <h3 id="ds-q4-t"><span>2.</span>Distribuição justa do dinheiro</h3>
+          <h3 id="ds-q4-t"><span>3.</span>Distribuição justa do dinheiro</h3>
           <div class="ds-par">
             <svg class="ds-fig" style="--f:var(--q)" viewBox="0 0 440 440" role="img" aria-label="Círculo dividido em três partes iguais: produtor, cliente e entregador. No centro, o valor a repartir.">
               <path class="ds-fatia" d="M43.2 114.2A206 206 0 0 1 396.8 114.2L293.8 175.8A86 86 0 0 0 146.2 175.8Z"/>
@@ -4770,7 +4785,7 @@ window.vgMoeda=function(inp){
     inp.style.width=Math.max(4,inp.value.length+1)+'ch';
     if(isNaN(preco))preco=0;
     var p=function(n){return Math.round(preco*n/PRECO);},v={};
-    v.pedido=p(455);v.frete=p(410);v.oper=v.pedido-v.frete;v.metade=preco;v.energia=preco-v.pedido;
+    v.pedido=p(455);v.frete=p(410);v.oper=v.pedido-v.frete;v.metade=preco;v.energia=preco-v.pedido;v.distribuir=preco-v.frete;
     v.meia=p(265);v.r1=p(518);v.r2=p(524);v.estavel=2*v.meia;
     v.mais1=v.r1-v.metade;v.mais2=v.r2-v.r1;v.mais3=v.estavel-v.r2;
     v.r3=p(315);v.mais4=v.r3-v.meia;v.quarto=p(157);v.r4=2*v.quarto;v.menos=v.r4-v.r3;
