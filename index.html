@@ -1625,14 +1625,14 @@ body.adm-prev-on{overflow:hidden}
       <p class="eyebrow">Simuladores pagos · Da captação à repartição</p>
       <h2 class="rc-h2 pp-h2">Mini simulador: captação e distribuição do dinheiro</h2>
       <ol class="lede rc-passos">
-        <li><span>1.</span> Digite em reais o <strong>preço ideal</strong>.</li>
+        <li><span>1.</span> Digite em reais o <strong>preço a ser analisado</strong>.</li>
         <li><span>2.</span> Siga as setas: o dinheiro é captado, rebalanceado e separado da entrega.</li>
         <li><span>3.</span> O último círculo mostra a <strong>distribuição justa</strong> entre produtor, cliente e entregador.</li>
       </ol>
     </div>
     <div class="ct-corpo">
       <div class="ds-roda">
-        <label class="rc-in" for="ds-valor"><span>Preço ideal</span><span class="ds-val">R$ <input id="ds-valor" type="text" inputmode="decimal" autocomplete="off" maxlength="12" value="910,00" enterkeyhint="done" aria-describedby="ds-msg"></span><small id="ds-msg" class="rc-expr" role="status"></small></label>
+        <label class="rc-in" for="ds-valor"><span>Preço a ser analisado</span><span class="ds-val">R$ <input id="ds-valor" type="text" inputmode="decimal" autocomplete="off" maxlength="12" value="468,00" enterkeyhint="done" aria-describedby="ds-msg"></span><small id="ds-msg" class="rc-expr" role="status"></small></label>
         <section class="ds-quadro ds-q1" aria-labelledby="ds-q1-t">
           <h3 id="ds-q1-t"><span>1.</span>Captação de pedidos e dinheiro</h3>
           <div class="ds-par">
@@ -1646,7 +1646,7 @@ body.adm-prev-on{overflow:hidden}
             <dl>
               <div><dt class="ds-f1">Insumos para frete e carga</dt><dd data-ds="frete"></dd></div>
               <div><dt class="ds-f2">Insumos de operacionalização</dt><dd data-ds="oper"></dd></div>
-              <div class="ds-soma"><dt>Pedido mínimo<small>metade do preço ideal</small></dt><dd data-ds="pedido"></dd></div>
+              <div class="ds-soma"><dt>Pedido mínimo</dt><dd data-ds="pedido"></dd></div>
               <div><dt class="ds-f3">Energia de entrega</dt><dd data-ds="energia"></dd></div>
               <div class="ds-soma"><dt>Preço a ser analisado</dt><dd data-ds="metade"></dd></div>
             </dl>
@@ -4736,11 +4736,11 @@ window.vgMoeda=function(inp){
 </script>
 <script>
 /* Simuladores pagos: mini simulador Captação e distribuição do dinheiro.
-   Preço ideal digitado ÷ 910 (preço ideal de referência) = valor de 1 parte; cada campo é o seu número de partes × esse valor.
+   Preço a ser analisado ÷ 468 (preço de referência) = valor de 1 parte; cada campo é o seu número de partes × esse valor.
    Metades, terços e diferenças saem dos valores já arredondados, para as contas fecharem nos centavos. */
 (function(){
   var inp=document.getElementById('ds-valor');if(!inp)return;
-  var IDEAL=910,MAX=999999999,msg=document.getElementById('ds-msg');
+  var PRECO=468,MAX=999999999,msg=document.getElementById('ds-msg');
   var saidas=[].slice.call(document.querySelectorAll('[data-ds]'));
   var DIFS={mais1:1,mais2:1,mais3:1,mais4:1,menos:1,entrega:1}; /* aparecem nas setas, com sinal */
   var reais=function(c){return 'R$ '+(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});};
@@ -4758,13 +4758,13 @@ window.vgMoeda=function(inp){
     else if(el.dataset.larg)el.setAttribute('font-size',Math.min(+el.dataset.max,Math.floor(el.dataset.larg/(t.length*.61)*10)/10));
   }
   function calc(){
-    var ideal=ler(inp.value),vazio=!inp.value.trim(),alto=ideal>MAX,ruim=!vazio&&(isNaN(ideal)||alto);
+    var preco=ler(inp.value),vazio=!inp.value.trim(),alto=preco>MAX,ruim=!vazio&&(isNaN(preco)||alto);
     msg.textContent=alto?'Digite um valor até R$ 9.999.999,99':ruim?'Digite só o valor em reais, por exemplo 9.100,00':'';
     msg.classList.toggle('rc-erro',ruim);inp.setAttribute('aria-invalid',String(ruim));
     inp.style.width=Math.max(4,inp.value.length+1)+'ch';
-    if(isNaN(ideal))ideal=0;
-    var p=function(n){return Math.round(ideal*n/IDEAL);},v={};
-    v.pedido=p(455);v.frete=p(410);v.oper=v.pedido-v.frete;v.energia=p(13);v.metade=v.pedido+v.energia;
+    if(isNaN(preco))preco=0;
+    var p=function(n){return Math.round(preco*n/PRECO);},v={};
+    v.pedido=p(455);v.frete=p(410);v.oper=v.pedido-v.frete;v.metade=preco;v.energia=preco-v.pedido;
     v.meia=p(265);v.r1=p(518);v.r2=p(524);v.estavel=2*v.meia;
     v.mais1=v.r1-v.metade;v.mais2=v.r2-v.r1;v.mais3=v.estavel-v.r2;
     v.r3=p(315);v.mais4=v.r3-v.meia;v.quarto=p(157);v.r4=2*v.quarto;v.menos=v.r4-v.r3;
