@@ -200,7 +200,6 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .ds-roda .rc-expr:empty{min-height:0}
 .ds-q1{--q:var(--glow)}
 .ds-q2{--q:color-mix(in srgb,var(--glow) 67%,var(--amber))}
-.ds-q3{--q:color-mix(in srgb,var(--glow) 33%,var(--amber))}
 .ds-q4{--q:var(--amber)}
 .ds-quadro{border:1px solid var(--q);border-radius:14px;background:var(--panel);padding:20px 22px;display:grid;gap:18px;min-width:0}
 .ds-quadro h3{display:flex;gap:10px;align-items:baseline;font-size:20px;color:var(--q)}
@@ -225,29 +224,11 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .ds-quadro .ds-soma dt{color:var(--fg);font-weight:600}
 .ds-quadro .ds-soma dd{color:var(--q);font-size:18px}
 .ds-topo .ds-soma dt{color:var(--q);font-size:18px}
-.ds-fila{list-style:none;margin:0;padding:0;display:flex;justify-content:center;align-items:flex-start}
-.ds-fila li{display:flex;align-items:flex-start;min-width:0}
-.ds-no{width:128px;display:grid;justify-items:center;gap:8px;text-align:center;font-size:14px;line-height:1.35;color:var(--muted)}
-.ds-no b{width:122px;height:122px;border-radius:50%;border:2px solid var(--q);background:color-mix(in srgb,var(--q) 14%,var(--bg));display:grid;place-items:center;font-family:var(--mono);font-size:17px;font-weight:400;white-space:nowrap;color:var(--fg)}
-.ds-no.ds-fim{color:var(--fg);font-weight:600}
-.ds-no.ds-fim b{border-width:4px;background:color-mix(in srgb,var(--q) 28%,var(--bg))}
-.ds-liga{width:104px;height:122px;display:grid;align-content:center;justify-items:center;gap:4px;text-align:center;font-family:var(--mono);font-size:13px;line-height:1.3;color:var(--fg)}
-.ds-liga::after{content:"→";font-size:24px;line-height:1;color:var(--q)}
-.ds-desce{justify-self:center;display:grid;justify-items:center;gap:4px;font-size:26px;line-height:1;color:var(--fg)}
-.ds-desce small{font-family:var(--mono);font-size:13px}
-@media (max-width:1180px){.ds-fila-5 .ds-no{width:112px}.ds-fila-5 .ds-no b{width:108px;height:108px;font-size:15px}.ds-fila-5 .ds-liga{width:84px;height:108px;font-size:12px}}
+.ds-aviso{color:var(--amber);font-weight:600}
+.ds-aviso:empty{display:none}
 @media (max-width:760px){.ds-topo{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:380px){.ds-trio{gap:6px}.ds-trio li>span{font-size:14px}.ds-trio small{font-size:12px}}
-@media (max-width:1100px){ /* em telas menores a fila desce, um círculo por linha */
-  .ds-quadro{padding:18px 16px}
-  .ds-fila{display:grid;grid-template-columns:minmax(0,264px);justify-content:center}
-  .ds-fila li{display:grid}
-  .ds-fila li .ds-no{width:min(264px,100%);grid-template-columns:auto minmax(0,1fr);align-items:center;justify-items:start;gap:14px;text-align:left;font-size:15px}
-  .ds-fila li .ds-no b{width:108px;height:108px;font-size:15px}
-  .ds-fila li .ds-liga{width:min(264px,100%);height:auto;padding:6px 0 6px 42px;grid-template-columns:24px auto;align-items:center;justify-content:start;gap:14px;font-size:14px}
-  .ds-liga::after{content:"↓";order:-1}
-  .ds-liga br{display:none}
-}
+@media (max-width:760px){.ds-quadro{padding:18px 16px}}
 /* figura dos pilares: o ponto Recursos leva ao mini simulador */
 #recursos-simulador{scroll-margin-top:80px}
 /* Conteúdo: mini simulador do pilar Recursos */
@@ -1238,35 +1219,13 @@ body.adm-prev-on{overflow:hidden}
         </section>
         <section class="ds-quadro ds-q2" aria-labelledby="ds-qs-t">
           <h3 id="ds-qs-t"><span>2.</span>Quanto sobra para distribuir</h3>
-          <p>Tire do preço <span id="ds-tira">o que se gasta com frete e carga</span>. O que sobra vai para os agentes econômicos.</p>
+          <p>A energia do preço é rebalanceada. Tirando 100 reais da entrega, o que sobra vai para os agentes econômicos.</p>
+          <p id="ds-aviso" class="ds-aviso" role="status"></p>
           <dl>
-            <div><dt>Preço a ser analisado</dt><dd data-ds="metade"></dd></div>
-            <div><dt id="ds-tira-t">Insumos para frete e carga</dt><dd>− <span data-ds="tira"></span></dd></div>
+            <div><dt>Preço rebalanceado</dt><dd data-ds="final"></dd></div>
+            <div><dt>Entrega</dt><dd>− <span data-ds="entrega"></span></dd></div>
             <div class="ds-soma"><dt>Preço a ser distribuído</dt><dd>= <span data-ds="distribuir"></span></dd></div>
           </dl>
-        </section>
-        </div>
-        <!-- quadros intermediários: ocultos para o usuário, os cálculos continuam sendo feitos -->
-        <div hidden>
-        <section class="ds-quadro ds-q2" aria-labelledby="ds-q2-t">
-          <h3 id="ds-q2-t"><span>2.</span>Rebalanceamento da energia</h3>
-          <ol class="ds-fila">
-            <li><span class="ds-no"><b data-ds="metade"></b><span>Preço a ser analisado</span></span></li>
-            <li><span class="ds-liga"><span><span data-ds="mais1"></span></span></span><span class="ds-no"><b data-ds="r1"></b><span>Rebalanceamento</span></span></li>
-            <li><span class="ds-liga"><span><span data-ds="mais2"></span></span></span><span class="ds-no"><b data-ds="r2"></b><span>Rebalanceamento</span></span></li>
-            <li><span class="ds-liga"><span><span data-ds="mais3"></span></span></span><span class="ds-no ds-fim"><b data-ds="estavel"></b><span>Estado estável</span></span></li>
-          </ol>
-        </section>
-        <span class="ds-desce"><small>÷ 2</small><span aria-hidden="true">↓</span></span>
-        <section class="ds-quadro ds-q3" aria-labelledby="ds-q3-t">
-          <h3 id="ds-q3-t"><span>3.</span>Do estado estável ao valor a repartir</h3>
-          <ol class="ds-fila ds-fila-5">
-            <li><span class="ds-no"><b data-ds="meia"></b><span>Metade do estado estável</span></span></li>
-            <li><span class="ds-liga"><span><span data-ds="mais4"></span></span></span><span class="ds-no"><b data-ds="r3"></b><span>Rebalanceamento</span></span></li>
-            <li><span class="ds-liga"><span><span data-ds="menos"></span></span></span><span class="ds-no"><b data-ds="r4"></b><span>Estabilização</span></span></li>
-            <li><span class="ds-liga"><span>÷ 2</span></span><span class="ds-no"><b data-ds="quarto"></b><span>Metade estabilizada</span></span></li>
-            <li><span class="ds-liga"><span><span data-ds="entrega"></span><br> entrega</span></span><span class="ds-no ds-fim"><b data-ds="repartir"></b><span>A repartir</span></span></li>
-          </ol>
         </section>
         </div>
         <section class="ds-quadro ds-q4" aria-labelledby="ds-q4-t">
@@ -4730,20 +4689,45 @@ window.vgMoeda=function(inp){
 <script>
 /* Tela de entrada: simulador Raio X da Venda, da captação à distribuição do dinheiro.
    Preço a ser analisado ÷ 468 (preço de referência) = valor de 1 parte; cada campo é o seu número de partes × esse valor.
-   Metades, terços e diferenças saem dos valores já arredondados, para as contas fecharem nos centavos. */
+   Diferenças saem dos valores já arredondados, para as contas fecharem nos centavos.
+   O valor a distribuir vem do rebalanceamento da energia (reais inteiros, sem os centavos): 468 → 518 → 524 → 530 → 265 → 315 → 314 → 157; 157 − 100 = 57 = 3 × 19. */
 (function(){
   var inp=document.getElementById('ds-valor');if(!inp)return;
-  var PRECO=468,MAX=999999999,msg=document.getElementById('ds-msg'),tira=document.getElementById('ds-tira'),tiraT=document.getElementById('ds-tira-t');
+  var PRECO=468,MAX=9999999,MINIMO=135,ENTREGA=100,msg=document.getElementById('ds-msg'),aviso=document.getElementById('ds-aviso');
   var saidas=[].slice.call(document.querySelectorAll('[data-ds]'));
-  var DIFS={mais1:1,mais2:1,mais3:1,mais4:1,menos:1,entrega:1}; /* aparecem nas setas, com sinal */
   var reais=function(c){return 'R$ '+(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});};
-  var sinal=function(c){return (c<0?'− ':'+ ')+reais(Math.abs(c));};
   /* aceita "9100", "9.100", "9.100,50" e "9100.50"; devolve centavos ou NaN */
   function ler(t){
     t=t.replace(/R\$|\s/g,'');
     if(/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(t)||/^\d+,\d*$/.test(t))t=t.replace(/\./g,'').replace(',','.');
     return /^\d+(\.\d*)?$/.test(t)?Math.round(parseFloat(t)*100):NaN;
   }
+  /* Rebalanceamento da energia: leva o preço (inteiro) até um valor na casa dos 100. Devolve o valor final ou 0 se não houver caminho.
+     Dezena 5 ou mais: − 50 + 100. Unidade 4 ou mais na subida, 6 ou mais na descida: − 4 + 10. Estável: divide por 2.
+     Na descida, 5 vira 4; no 4, tenta dividir e, se o caminho for errado, volta e usa − 4 + 10. */
+  function rebalancear(n){
+    var reserva=0; /* primeiro valor aceito terminado em 0 a 4: só vale se nenhum caminho terminar em 5 ou mais */
+    function aceita(x){return x>=MINIMO&&(x<=147||x>=150);}
+    function descer(x,subindo){
+      if(x<200){
+        if(!aceita(x))return 0;
+        if(x%10>=5)return x;
+        if(!reserva)reserva=x;
+        return 0;
+      }
+      for(;;){
+        var u=x%10;
+        if(Math.floor(x/10)%10>=5)x+=50;
+        else if(u>=(subindo?4:6))x+=6;
+        else if(!subindo&&u===5)x-=1;
+        else if(!subindo&&u===4){var r=descer(x/2,false);if(r)return r;x+=6;}
+        else break;
+      }
+      return descer((x-x%2)/2,false); /* estável ímpar perde 1 para poder dividir */
+    }
+    return descer(n,true)||reserva;
+  }
+  function maisProximo(n){for(var d=1;;d++){if(n-d>=MINIMO&&rebalancear(n-d))return n-d;if(n+d<=MAX/100&&rebalancear(n+d))return n+d;}}
   /* nos círculos, valores longos diminuem de tamanho para caber */
   function escrever(el,t){
     el.textContent=t;
@@ -4751,7 +4735,7 @@ window.vgMoeda=function(inp){
   }
   function calc(){
     var preco=ler(inp.value),vazio=!inp.value.trim(),alto=preco>MAX,ruim=!vazio&&(isNaN(preco)||alto);
-    msg.textContent=alto?'Digite um valor até R$ 9.999.999,99':ruim?'Digite só o valor em reais, por exemplo 9.100,00':'';
+    msg.textContent=alto?'Digite um valor até R$ 99.999,99':ruim?'Digite só o valor em reais, por exemplo 9.100,00':'';
     msg.classList.toggle('rc-erro',ruim);inp.setAttribute('aria-invalid',String(ruim));
     inp.style.width=Math.max(4,inp.value.length+1)+'ch';
     if(isNaN(preco))preco=0;
@@ -4759,16 +4743,13 @@ window.vgMoeda=function(inp){
     v.pedido=p(455);v.frete=p(410);
     if(v.frete>=1000&&Math.floor(v.frete/100)%10===0)v.frete+=100; /* frete e carga terminado em 0 reais passa a terminar em 1: 410 vira 411 */
     v.oper=v.pedido-v.frete;v.metade=preco;v.energia=preco-v.pedido;
-    /* preço na casa dos 100 reais (100 a 199,99): tira 100 da entrega; nos demais, tira frete e carga */
-    var casa100=preco>=10000&&preco<20000;v.tira=casa100?10000:v.frete;v.distribuir=preco-v.tira;
-    tira.textContent=casa100?'100 reais da entrega':'o que se gasta com frete e carga';tiraT.textContent=casa100?'Entrega':'Insumos para frete e carga';
-    v.meia=p(265);v.r1=p(518);v.r2=p(524);v.estavel=2*v.meia;
-    v.mais1=v.r1-v.metade;v.mais2=v.r2-v.r1;v.mais3=v.estavel-v.r2;
-    v.r3=p(315);v.mais4=v.r3-v.meia;v.quarto=p(157);v.r4=2*v.quarto;v.menos=v.r4-v.r3;
-    v.repartir=3*p(19);v.entrega=v.repartir-v.quarto;
-    /* o que sobra no quadro 2 é dividido em 3 partes iguais; a do entregador, em 19 partes: 15 de energia e 4 de compra */
-    v.ator=Math.floor(v.distribuir/3);v.aEnergia=Math.round(v.ator*15/19);v.aCompra=v.ator-v.aEnergia;
-    saidas.forEach(function(el){var k=el.getAttribute('data-ds');escrever(el,ruim?'—':(DIFS[k]?sinal:reais)(v[k]));});
+    var inteiro=Math.floor(preco/100),fim=ruim?0:rebalancear(inteiro);
+    aviso.textContent=ruim||!preco||fim?'':'Este preço não fecha a conta. O mais próximo que fecha é '+reais(maisProximo(inteiro)*100)+'.';
+    v.final=fim*100;v.entrega=ENTREGA*100;v.distribuir=v.final-v.entrega;
+    /* o que sobra é dividido em 3 partes iguais; a do entregador, em 19 partes: 15 de energia e 4 de compra */
+    v.ator=Math.round(v.distribuir/3);v.aEnergia=Math.round(v.ator*15/19);v.aCompra=v.ator-v.aEnergia;
+    var DO_FIM={final:1,distribuir:1,ator:1,aEnergia:1,aCompra:1};
+    saidas.forEach(function(el){var k=el.getAttribute('data-ds');escrever(el,ruim||(DO_FIM[k]&&!fim)?'—':reais(v[k]));});
   }
   inp.addEventListener('input',calc);
   inp.addEventListener('blur',function(){var c=ler(inp.value);if(!isNaN(c)&&c<=MAX){inp.value=reais(c).slice(3);calc();}});
