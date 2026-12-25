@@ -1238,10 +1238,10 @@ body.adm-prev-on{overflow:hidden}
         </section>
         <section class="ds-quadro ds-q2" aria-labelledby="ds-qs-t">
           <h3 id="ds-qs-t"><span>2.</span>Quanto sobra para distribuir</h3>
-          <p>Tire do preço o que se gasta com frete e carga. O que sobra vai para os agentes econômicos.</p>
+          <p>Tire do preço <span id="ds-tira">o que se gasta com frete e carga</span>. O que sobra vai para os agentes econômicos.</p>
           <dl>
             <div><dt>Preço a ser analisado</dt><dd data-ds="metade"></dd></div>
-            <div><dt>Insumos para frete e carga</dt><dd>− <span data-ds="frete"></span></dd></div>
+            <div><dt id="ds-tira-t">Insumos para frete e carga</dt><dd>− <span data-ds="tira"></span></dd></div>
             <div class="ds-soma"><dt>Preço a ser distribuído</dt><dd>= <span data-ds="distribuir"></span></dd></div>
           </dl>
         </section>
@@ -4733,7 +4733,7 @@ window.vgMoeda=function(inp){
    Metades, terços e diferenças saem dos valores já arredondados, para as contas fecharem nos centavos. */
 (function(){
   var inp=document.getElementById('ds-valor');if(!inp)return;
-  var PRECO=468,MAX=999999999,msg=document.getElementById('ds-msg');
+  var PRECO=468,MAX=999999999,msg=document.getElementById('ds-msg'),tira=document.getElementById('ds-tira'),tiraT=document.getElementById('ds-tira-t');
   var saidas=[].slice.call(document.querySelectorAll('[data-ds]'));
   var DIFS={mais1:1,mais2:1,mais3:1,mais4:1,menos:1,entrega:1}; /* aparecem nas setas, com sinal */
   var reais=function(c){return 'R$ '+(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});};
@@ -4758,12 +4758,16 @@ window.vgMoeda=function(inp){
     var p=function(n){return Math.round(preco*n/PRECO);},v={};
     v.pedido=p(455);v.frete=p(410);
     if(v.frete>=1000&&Math.floor(v.frete/100)%10===0)v.frete+=100; /* frete e carga terminado em 0 reais passa a terminar em 1: 410 vira 411 */
-    v.oper=v.pedido-v.frete;v.metade=preco;v.energia=preco-v.pedido;v.distribuir=preco-v.frete;
+    v.oper=v.pedido-v.frete;v.metade=preco;v.energia=preco-v.pedido;
+    /* preço na casa dos 100 reais (100 a 199,99): tira 100 da entrega; nos demais, tira frete e carga */
+    var casa100=preco>=10000&&preco<20000;v.tira=casa100?10000:v.frete;v.distribuir=preco-v.tira;
+    tira.textContent=casa100?'100 reais da entrega':'o que se gasta com frete e carga';tiraT.textContent=casa100?'Entrega':'Insumos para frete e carga';
     v.meia=p(265);v.r1=p(518);v.r2=p(524);v.estavel=2*v.meia;
     v.mais1=v.r1-v.metade;v.mais2=v.r2-v.r1;v.mais3=v.estavel-v.r2;
     v.r3=p(315);v.mais4=v.r3-v.meia;v.quarto=p(157);v.r4=2*v.quarto;v.menos=v.r4-v.r3;
-    v.ator=p(19);v.repartir=3*v.ator;v.entrega=v.repartir-v.quarto;
-    v.aEnergia=p(15);v.aCompra=v.ator-v.aEnergia;
+    v.repartir=3*p(19);v.entrega=v.repartir-v.quarto;
+    /* o que sobra no quadro 2 é dividido em 3 partes iguais; a do entregador, em 19 partes: 15 de energia e 4 de compra */
+    v.ator=Math.floor(v.distribuir/3);v.aEnergia=Math.round(v.ator*15/19);v.aCompra=v.ator-v.aEnergia;
     saidas.forEach(function(el){var k=el.getAttribute('data-ds');escrever(el,ruim?'—':(DIFS[k]?sinal:reais)(v[k]));});
   }
   inp.addEventListener('input',calc);
