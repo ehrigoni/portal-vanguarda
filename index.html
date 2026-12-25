@@ -190,6 +190,60 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .aq-quadro .aq-soma dd{color:var(--q);font-size:18px}
 @media (max-width:1000px){.aq-mapa{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"roda roda" "q1 q2" "q4 q3";align-items:stretch}.aq-fig{max-width:440px;justify-self:center}}
 @media (max-width:640px){.aq-mapa{grid-template-columns:minmax(0,1fr);grid-template-areas:"roda" "q1" "q2" "q3" "q4"}}
+/* mini simulador Captação e distribuição do dinheiro: círculos ligados por setas, da captação à repartição */
+#distribuicao-simulador{scroll-margin-top:80px}
+@media (max-width:760px){#distribuicao-simulador{scroll-margin-top:150px}}
+.ds-roda{width:100%;display:grid;gap:14px}
+.ds-roda .rc-in{width:100%;max-width:440px;justify-self:center;margin-bottom:10px}
+.ds-roda .ds-val{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:22px;letter-spacing:0;text-transform:none}
+.ds-roda .ds-val input{width:7ch;max-width:75%;font-size:22px;text-align:left} /* a largura acompanha o que foi digitado */
+.ds-roda .rc-expr:empty{min-height:0}
+.ds-q1{--q:var(--glow)}
+.ds-q2{--q:color-mix(in srgb,var(--glow) 67%,var(--amber))}
+.ds-q3{--q:color-mix(in srgb,var(--glow) 33%,var(--amber))}
+.ds-q4{--q:var(--amber)}
+.ds-quadro{border:1px solid var(--q);border-radius:14px;background:var(--panel);padding:20px 22px;display:grid;gap:18px;min-width:0}
+.ds-quadro h3{display:flex;gap:10px;align-items:baseline;font-size:20px;color:var(--q)}
+.ds-par{display:grid;grid-template-columns:minmax(0,380px) minmax(0,440px);gap:24px 56px;align-items:center;justify-content:center}
+.ds-fig{display:block;width:100%;height:auto}
+.ds-fig text{text-anchor:middle;font-family:var(--mono);fill:var(--fg)}
+.ds-fig .ds-t{font-size:15px;fill:var(--muted)}
+.ds-fatia{fill:color-mix(in srgb,var(--f) 24%,var(--bg));stroke:var(--f);stroke-width:2}
+.ds-fig .ds-nome{font-family:var(--display);font-size:20px;font-weight:700;fill:var(--q)}
+.ds-meio{fill:var(--bg);stroke:var(--line);stroke-width:2}
+.ds-f1{--f:var(--glow)}
+.ds-f2{--f:var(--fg)}
+.ds-f3{--f:var(--amber)}
+.ds-quadro dl{margin:0;display:grid}
+.ds-quadro dl div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 14px;padding:8px 0;border-top:1px solid var(--line)}
+.ds-quadro dt{color:var(--muted);font-size:15px;line-height:1.4}
+.ds-quadro dt small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.ds-quadro dt[class]::before{content:"";display:inline-block;width:11px;height:11px;margin-right:9px;border-radius:50%;background:var(--f)}
+.ds-quadro dd{margin:0 0 0 auto;font-family:var(--mono);font-size:16px;white-space:nowrap}
+.ds-quadro .ds-soma dt{color:var(--fg);font-weight:600}
+.ds-quadro .ds-soma dd{color:var(--q);font-size:18px}
+.ds-fila{list-style:none;margin:0;padding:0;display:flex;justify-content:center;align-items:flex-start}
+.ds-fila li{display:flex;align-items:flex-start;min-width:0}
+.ds-no{width:128px;display:grid;justify-items:center;gap:8px;text-align:center;font-size:14px;line-height:1.35;color:var(--muted)}
+.ds-no b{width:122px;height:122px;border-radius:50%;border:2px solid var(--q);background:color-mix(in srgb,var(--q) 14%,var(--bg));display:grid;place-items:center;font-family:var(--mono);font-size:17px;font-weight:400;white-space:nowrap;color:var(--fg)}
+.ds-no.ds-fim{color:var(--fg);font-weight:600}
+.ds-no.ds-fim b{border-width:4px;background:color-mix(in srgb,var(--q) 28%,var(--bg))}
+.ds-liga{width:104px;height:122px;display:grid;align-content:center;justify-items:center;gap:4px;text-align:center;font-family:var(--mono);font-size:13px;line-height:1.3;color:var(--fg)}
+.ds-liga::after{content:"→";font-size:24px;line-height:1;color:var(--q)}
+.ds-desce{justify-self:center;display:grid;justify-items:center;gap:4px;font-size:26px;line-height:1;color:var(--fg)}
+.ds-desce small{font-family:var(--mono);font-size:13px}
+@media (max-width:1180px){.ds-fila-5 .ds-no{width:112px}.ds-fila-5 .ds-no b{width:108px;height:108px;font-size:15px}.ds-fila-5 .ds-liga{width:84px;height:108px;font-size:12px}}
+@media (max-width:1100px){ /* em telas menores a fila desce, um círculo por linha */
+  .ds-par{grid-template-columns:minmax(0,400px)}
+  .ds-quadro{padding:18px 16px}
+  .ds-fila{display:grid;grid-template-columns:minmax(0,264px);justify-content:center}
+  .ds-fila li{display:grid}
+  .ds-fila li .ds-no{width:min(264px,100%);grid-template-columns:auto minmax(0,1fr);align-items:center;justify-items:start;gap:14px;text-align:left;font-size:15px}
+  .ds-fila li .ds-no b{width:108px;height:108px;font-size:15px}
+  .ds-fila li .ds-liga{width:min(264px,100%);height:auto;padding:6px 0 6px 42px;grid-template-columns:24px auto;align-items:center;justify-content:start;gap:14px;font-size:14px}
+  .ds-liga::after{content:"↓";order:-1}
+  .ds-liga br{display:none}
+}
 /* figura dos pilares: o ponto Recursos leva ao mini simulador */
 #recursos-simulador{scroll-margin-top:80px}
 /* Conteúdo: mini simulador do pilar Recursos */
@@ -1352,6 +1406,7 @@ body.adm-prev-on{overflow:hidden}
         </ul>
       </li>
       <li><span class="sp-n" aria-hidden="true">3.</span><a href="#planejamento-simulador">Planejamento da Produção</a></li>
+      <li><span class="sp-n" aria-hidden="true">4.</span><a href="#distribuicao-simulador">Captação e distribuição do dinheiro</a></li>
     </ol>
   </nav>
   <div class="notice" data-nao-admin><b>Acesso restrito</b><span>Esta aba é só para administradores. <span data-guest>Se você é administrador, entre com o login de administrador.</span><span data-user hidden>A conta que está logada não é de administrador.</span></span></div>
@@ -1560,6 +1615,86 @@ body.adm-prev-on{overflow:hidden}
             </dl>
           </section>
         </div>
+      </div>
+    </div>
+  </article>
+</div></section>
+<section class="band" id="distribuicao-simulador" data-admin hidden><div class="in">
+  <article class="conteudo">
+    <div class="head">
+      <p class="eyebrow">Simuladores pagos · Da captação à repartição</p>
+      <h2 class="rc-h2 pp-h2">Mini simulador: captação e distribuição do dinheiro</h2>
+      <ol class="lede rc-passos">
+        <li><span>1.</span> Digite em reais o <strong>preço ideal</strong>.</li>
+        <li><span>2.</span> Siga as setas: o dinheiro é captado, rebalanceado e separado da entrega.</li>
+        <li><span>3.</span> O último círculo mostra a <strong>distribuição justa</strong> entre produtor, cliente e entregador.</li>
+      </ol>
+    </div>
+    <div class="ct-corpo">
+      <div class="ds-roda">
+        <label class="rc-in" for="ds-valor"><span>Preço ideal</span><span class="ds-val">R$ <input id="ds-valor" type="text" inputmode="decimal" autocomplete="off" maxlength="12" value="910,00" enterkeyhint="done" aria-describedby="ds-msg"></span><small id="ds-msg" class="rc-expr" role="status"></small></label>
+        <section class="ds-quadro ds-q1" aria-labelledby="ds-q1-t">
+          <h3 id="ds-q1-t"><span>1.</span>Captação de pedidos e dinheiro</h3>
+          <div class="ds-par">
+            <svg class="ds-fig" viewBox="0 0 440 440" role="img" aria-label="Círculo da captação, dividido em insumos para frete e carga, insumos de operacionalização e energia de entrega. No centro, o preço de uma metade.">
+              <path class="ds-fatia ds-f1" d="M222.9 14.0A206 206 0 1 1 73.3 75.4L143.1 144.2A108 108 0 1 0 221.5 112.0Z"/>
+              <path class="ds-fatia ds-f2" d="M77.4 71.4A206 206 0 0 1 181.4 17.6L199.8 113.9A108 108 0 0 0 145.2 142.1Z"/>
+              <path class="ds-fatia ds-f3" d="M187.1 16.6A206 206 0 0 1 217.1 14.0L218.5 112.0A108 108 0 0 0 202.7 113.4Z"/>
+              <circle class="ds-meio" cx="220" cy="220" r="98"/>
+              <text class="ds-t" x="220" y="196">Preço de</text><text class="ds-t" x="220" y="215">uma metade</text><text data-ds="metade" data-larg="168" data-max="24" x="220" y="248"></text>
+            </svg>
+            <dl>
+              <div><dt class="ds-f1">Insumos para frete e carga</dt><dd data-ds="frete"></dd></div>
+              <div><dt class="ds-f2">Insumos de operacionalização</dt><dd data-ds="oper"></dd></div>
+              <div class="ds-soma"><dt>Pedido mínimo<small>metade do preço ideal</small></dt><dd data-ds="pedido"></dd></div>
+              <div><dt class="ds-f3">Energia de entrega</dt><dd data-ds="energia"></dd></div>
+              <div class="ds-soma"><dt>Preço de uma metade</dt><dd data-ds="metade"></dd></div>
+            </dl>
+          </div>
+        </section>
+        <span class="ds-desce" aria-hidden="true">↓</span>
+        <section class="ds-quadro ds-q2" aria-labelledby="ds-q2-t">
+          <h3 id="ds-q2-t"><span>2.</span>Rebalanceamento da energia</h3>
+          <ol class="ds-fila">
+            <li><span class="ds-no"><b data-ds="metade"></b><span>Preço de uma metade</span></span></li>
+            <li><span class="ds-liga"><span><span data-ds="mais1"></span></span></span><span class="ds-no"><b data-ds="r1"></b><span>Rebalanceamento</span></span></li>
+            <li><span class="ds-liga"><span><span data-ds="mais2"></span></span></span><span class="ds-no"><b data-ds="r2"></b><span>Rebalanceamento</span></span></li>
+            <li><span class="ds-liga"><span><span data-ds="mais3"></span></span></span><span class="ds-no ds-fim"><b data-ds="estavel"></b><span>Estado estável</span></span></li>
+          </ol>
+        </section>
+        <span class="ds-desce"><small>÷ 2</small><span aria-hidden="true">↓</span></span>
+        <section class="ds-quadro ds-q3" aria-labelledby="ds-q3-t">
+          <h3 id="ds-q3-t"><span>3.</span>Do estado estável ao valor a repartir</h3>
+          <ol class="ds-fila ds-fila-5">
+            <li><span class="ds-no"><b data-ds="meia"></b><span>Metade do estado estável</span></span></li>
+            <li><span class="ds-liga"><span><span data-ds="mais4"></span></span></span><span class="ds-no"><b data-ds="r3"></b><span>Rebalanceamento</span></span></li>
+            <li><span class="ds-liga"><span><span data-ds="menos"></span></span></span><span class="ds-no"><b data-ds="r4"></b><span>Estabilização</span></span></li>
+            <li><span class="ds-liga"><span>÷ 2</span></span><span class="ds-no"><b data-ds="quarto"></b><span>Metade estabilizada</span></span></li>
+            <li><span class="ds-liga"><span><span data-ds="entrega"></span><br> entrega</span></span><span class="ds-no ds-fim"><b data-ds="repartir"></b><span>A repartir</span></span></li>
+          </ol>
+        </section>
+        <span class="ds-desce" aria-hidden="true">↓</span>
+        <section class="ds-quadro ds-q4" aria-labelledby="ds-q4-t">
+          <h3 id="ds-q4-t"><span>4.</span>Distribuição justa do dinheiro</h3>
+          <div class="ds-par">
+            <svg class="ds-fig" style="--f:var(--q)" viewBox="0 0 440 440" role="img" aria-label="Círculo dividido em três partes iguais: produtor, cliente e entregador. No centro, o valor a repartir.">
+              <path class="ds-fatia" d="M43.2 114.2A206 206 0 0 1 396.8 114.2L293.8 175.8A86 86 0 0 0 146.2 175.8Z"/>
+              <path class="ds-fatia" d="M400.0 119.8A206 206 0 0 1 223.2 426.0L221.4 306.0A86 86 0 0 0 295.1 178.2Z"/>
+              <path class="ds-fatia" d="M216.8 426.0A206 206 0 0 1 40.0 119.8L144.9 178.2A86 86 0 0 0 218.6 306.0Z"/>
+              <text class="ds-nome" x="220" y="66">Produtor</text><text data-ds="ator" data-larg="112" data-max="18" x="220" y="90"></text>
+              <text class="ds-nome" x="330" y="300">Cliente</text><text data-ds="ator" data-larg="112" data-max="18" x="330" y="324"></text>
+              <text class="ds-nome" x="110" y="300">Entregador</text><text data-ds="ator" data-larg="112" data-max="18" x="110" y="324"></text>
+              <circle class="ds-meio" cx="220" cy="220" r="76"/>
+              <text class="ds-t" x="220" y="205">A repartir</text><text data-ds="repartir" data-larg="134" data-max="22" x="220" y="238"></text>
+            </svg>
+            <dl>
+              <div><dt>Energia</dt><dd data-ds="aEnergia"></dd></div>
+              <div><dt>Compra</dt><dd data-ds="aCompra"></dd></div>
+              <div class="ds-soma"><dt>Cada um recebe</dt><dd data-ds="ator"></dd></div>
+              <div class="ds-soma"><dt>Os três juntos<small>produtor, cliente e entregador</small></dt><dd data-ds="repartir"></dd></div>
+            </dl>
+          </div>
+        </section>
       </div>
     </div>
   </article>
@@ -4596,6 +4731,49 @@ window.vgMoeda=function(inp){
   }
   inp.addEventListener('input',calc);
   inp.addEventListener('blur',function(){var c=ler(inp.value);if(!isNaN(c)&&c<=99999999999){inp.value=reais(c).slice(3);calc();}});
+  calc();
+})();
+</script>
+<script>
+/* Simuladores pagos: mini simulador Captação e distribuição do dinheiro.
+   Preço ideal digitado ÷ 910 (preço ideal de referência) = valor de 1 parte; cada campo é o seu número de partes × esse valor.
+   Metades, terços e diferenças saem dos valores já arredondados, para as contas fecharem nos centavos. */
+(function(){
+  var inp=document.getElementById('ds-valor');if(!inp)return;
+  var IDEAL=910,MAX=999999999,msg=document.getElementById('ds-msg');
+  var saidas=[].slice.call(document.querySelectorAll('[data-ds]'));
+  var DIFS={mais1:1,mais2:1,mais3:1,mais4:1,menos:1,entrega:1}; /* aparecem nas setas, com sinal */
+  var reais=function(c){return 'R$ '+(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});};
+  var sinal=function(c){return (c<0?'− ':'+ ')+reais(Math.abs(c));};
+  /* aceita "9100", "9.100", "9.100,50" e "9100.50"; devolve centavos ou NaN */
+  function ler(t){
+    t=t.replace(/R\$|\s/g,'');
+    if(/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(t)||/^\d+,\d*$/.test(t))t=t.replace(/\./g,'').replace(',','.');
+    return /^\d+(\.\d*)?$/.test(t)?Math.round(parseFloat(t)*100):NaN;
+  }
+  /* nos círculos, valores longos diminuem de tamanho para caber */
+  function escrever(el,t){
+    el.textContent=t;
+    if(el.tagName==='B')el.style.fontSize=t.length>10?Math.floor(100/(t.length*.61)*10)/10+'px':'';
+    else if(el.dataset.larg)el.setAttribute('font-size',Math.min(+el.dataset.max,Math.floor(el.dataset.larg/(t.length*.61)*10)/10));
+  }
+  function calc(){
+    var ideal=ler(inp.value),vazio=!inp.value.trim(),alto=ideal>MAX,ruim=!vazio&&(isNaN(ideal)||alto);
+    msg.textContent=alto?'Digite um valor até R$ 9.999.999,99':ruim?'Digite só o valor em reais, por exemplo 9.100,00':'';
+    msg.classList.toggle('rc-erro',ruim);inp.setAttribute('aria-invalid',String(ruim));
+    inp.style.width=Math.max(4,inp.value.length+1)+'ch';
+    if(isNaN(ideal))ideal=0;
+    var p=function(n){return Math.round(ideal*n/IDEAL);},v={};
+    v.pedido=p(455);v.frete=p(410);v.oper=v.pedido-v.frete;v.energia=p(13);v.metade=v.pedido+v.energia;
+    v.meia=p(265);v.r1=p(518);v.r2=p(524);v.estavel=2*v.meia;
+    v.mais1=v.r1-v.metade;v.mais2=v.r2-v.r1;v.mais3=v.estavel-v.r2;
+    v.r3=p(315);v.mais4=v.r3-v.meia;v.quarto=p(157);v.r4=2*v.quarto;v.menos=v.r4-v.r3;
+    v.ator=p(19);v.repartir=3*v.ator;v.entrega=v.repartir-v.quarto;
+    v.aEnergia=p(15);v.aCompra=v.ator-v.aEnergia;
+    saidas.forEach(function(el){var k=el.getAttribute('data-ds');escrever(el,ruim?'—':(DIFS[k]?sinal:reais)(v[k]));});
+  }
+  inp.addEventListener('input',calc);
+  inp.addEventListener('blur',function(){var c=ler(inp.value);if(!isNaN(c)&&c<=MAX){inp.value=reais(c).slice(3);calc();}});
   calc();
 })();
 </script>
