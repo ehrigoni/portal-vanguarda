@@ -222,7 +222,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .ds-quadro dd{margin:0 0 0 auto;font-family:var(--mono);font-size:16px;white-space:nowrap}
 .ds-quadro .ds-soma dt{color:var(--fg);font-weight:600}
 .ds-quadro .ds-soma dd{color:var(--q);font-size:18px}
-.ds-quadro .ds-sub{margin-left:22px}
+.ds-quadro .ds-sub{margin-left:22px;flex-wrap:nowrap}
 .ds-fila{list-style:none;margin:0;padding:0;display:flex;justify-content:center;align-items:flex-start}
 .ds-fila li{display:flex;align-items:flex-start;min-width:0}
 .ds-no{width:128px;display:grid;justify-items:center;gap:8px;text-align:center;font-size:14px;line-height:1.35;color:var(--muted)}
@@ -1695,7 +1695,7 @@ body.adm-prev-on{overflow:hidden}
               <div class="ds-soma"><dt>Cliente</dt><dd data-ds="ator"></dd></div>
               <div class="ds-soma"><dt>Entregador</dt><dd data-ds="ator"></dd></div>
               <div class="ds-sub"><dt>Energia</dt><dd data-ds="aEnergia"></dd></div>
-              <div class="ds-sub"><dt>Compra</dt><dd data-ds="aCompra"></dd></div>
+              <div class="ds-sub"><dt>Devolver energia emprestada pelo comprador (entrega e frete)</dt><dd data-ds="aCompra"></dd></div>
               <div class="ds-soma"><dt>Os três juntos<small>produtor, cliente e entregador</small></dt><dd data-ds="repartir"></dd></div>
             </dl>
           </div>
