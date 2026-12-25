@@ -190,9 +190,9 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .aq-quadro .aq-soma dd{color:var(--q);font-size:18px}
 @media (max-width:1000px){.aq-mapa{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"roda roda" "q1 q2" "q4 q3";align-items:stretch}.aq-fig{max-width:440px;justify-self:center}}
 @media (max-width:640px){.aq-mapa{grid-template-columns:minmax(0,1fr);grid-template-areas:"roda" "q1" "q2" "q3" "q4"}}
-/* mini simulador Captação e distribuição do dinheiro: círculos ligados por setas, da captação à repartição */
-#distribuicao-simulador{scroll-margin-top:80px}
-@media (max-width:760px){#distribuicao-simulador{scroll-margin-top:150px}}
+/* Raio X da Venda (tela de entrada): círculos ligados por setas, da captação à repartição */
+#raio-x-da-venda{scroll-margin-top:80px}
+@media (max-width:760px){#raio-x-da-venda{scroll-margin-top:150px}}
 .ds-roda{width:100%;display:grid;gap:14px}
 .ds-roda .rc-in{width:100%;max-width:440px;justify-self:center;margin-bottom:10px}
 .ds-roda .ds-val{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:22px;letter-spacing:0;text-transform:none}
@@ -1214,6 +1214,104 @@ body.adm-prev-on{overflow:hidden}
 <g class="lab t d6"><path class="lead" d="M858 394L826 428H790"/><text x="784" y="424" class="lbl-t" text-anchor="end">Lucro</text><text x="784" y="442" class="lbl-v" text-anchor="end">R$ 1,50</text></g>
 </svg>
 </div>
+</div></section>
+<!-- Raio X da Venda: simulador da tela de entrada, aberto a todos -->
+<section class="band" id="raio-x-da-venda"><div class="in">
+  <article class="conteudo">
+    <div class="head">
+      <p class="eyebrow">Simulador · da captação à repartição</p>
+      <h2 class="rc-h2 pp-h2">Raio X da Venda</h2>
+      <ol class="lede rc-passos">
+        <li><span>1.</span> Digite em reais o <strong>preço a ser analisado</strong>.</li>
+        <li><span>2.</span> O primeiro círculo mostra a <strong>captação</strong> de pedidos e dinheiro.</li>
+        <li><span>3.</span> O segundo quadro mostra <strong>quanto sobra</strong> para distribuir.</li>
+        <li><span>4.</span> O último círculo mostra a <strong>distribuição justa</strong> entre produtor, cliente e entregador.</li>
+      </ol>
+    </div>
+    <div class="ct-corpo">
+      <div class="ds-roda">
+        <label class="rc-in" for="ds-valor"><span>Preço a ser analisado</span><span class="ds-val">R$ <input id="ds-valor" type="text" inputmode="decimal" autocomplete="off" maxlength="12" value="468,00" enterkeyhint="done" aria-describedby="ds-msg"></span><small id="ds-msg" class="rc-expr" role="status"></small></label>
+        <section class="ds-quadro ds-q1" aria-labelledby="ds-q1-t">
+          <h3 id="ds-q1-t"><span>1.</span>Captação de pedidos e dinheiro</h3>
+          <div class="ds-par">
+            <svg class="ds-fig" viewBox="0 0 440 440" role="img" aria-label="Círculo da captação, dividido em insumos para frete e carga, insumos de operacionalização e energia de entrega. No centro, o preço a ser analisado.">
+              <path class="ds-fatia ds-f1" d="M222.9 14.0A206 206 0 1 1 73.3 75.4L143.1 144.2A108 108 0 1 0 221.5 112.0Z"/>
+              <path class="ds-fatia ds-f2" d="M77.4 71.4A206 206 0 0 1 181.4 17.6L199.8 113.9A108 108 0 0 0 145.2 142.1Z"/>
+              <path class="ds-fatia ds-f3" d="M187.1 16.6A206 206 0 0 1 217.1 14.0L218.5 112.0A108 108 0 0 0 202.7 113.4Z"/>
+              <circle class="ds-meio" cx="220" cy="220" r="98"/>
+              <text class="ds-t" x="220" y="196">Preço a ser</text><text class="ds-t" x="220" y="215">analisado</text><text data-ds="metade" data-larg="168" data-max="24" x="220" y="248"></text>
+            </svg>
+            <dl>
+              <div><dt class="ds-f1">Insumos para frete e carga</dt><dd data-ds="frete"></dd></div>
+              <div><dt class="ds-f2">Insumos de operacionalização</dt><dd data-ds="oper"></dd></div>
+              <div class="ds-soma"><dt>Pedido mínimo</dt><dd data-ds="pedido"></dd></div>
+              <div><dt class="ds-f3">Energia de entrega</dt><dd data-ds="energia"></dd></div>
+              <div class="ds-soma"><dt>Preço a ser analisado</dt><dd data-ds="metade"></dd></div>
+            </dl>
+          </div>
+        </section>
+        <span class="ds-desce" aria-hidden="true">↓</span>
+        <section class="ds-quadro ds-q2" aria-labelledby="ds-qs-t">
+          <h3 id="ds-qs-t"><span>2.</span>Quanto sobra para distribuir</h3>
+          <p class="ds-frase">Do preço a ser analisado, tire o que se gasta com frete e carga. O que sobra é distribuído entre os agentes econômicos: produtor, cliente e entregador.</p>
+          <ol class="ds-fila">
+            <li><span class="ds-no"><b data-ds="metade"></b><span>Preço a ser analisado</span></span></li>
+            <li><span class="ds-liga ds-op">−</span><span class="ds-no"><b data-ds="frete"></b><span>Insumos para frete e carga</span></span></li>
+            <li><span class="ds-liga ds-op">=</span><span class="ds-no ds-fim"><b data-ds="distribuir"></b><span>Preço a ser distribuído</span></span></li>
+          </ol>
+        </section>
+        <span class="ds-desce" aria-hidden="true">↓</span>
+        <!-- quadros intermediários: ocultos para o usuário, os cálculos continuam sendo feitos -->
+        <div hidden>
+        <section class="ds-quadro ds-q2" aria-labelledby="ds-q2-t">
+          <h3 id="ds-q2-t"><span>2.</span>Rebalanceamento da energia</h3>
+          <ol class="ds-fila">
+            <li><span class="ds-no"><b data-ds="metade"></b><span>Preço a ser analisado</span></span></li>
+            <li><span class="ds-liga"><span><span data-ds="mais1"></span></span></span><span class="ds-no"><b data-ds="r1"></b><span>Rebalanceamento</span></span></li>
+            <li><span class="ds-liga"><span><span data-ds="mais2"></span></span></span><span class="ds-no"><b data-ds="r2"></b><span>Rebalanceamento</span></span></li>
+            <li><span class="ds-liga"><span><span data-ds="mais3"></span></span></span><span class="ds-no ds-fim"><b data-ds="estavel"></b><span>Estado estável</span></span></li>
+          </ol>
+        </section>
+        <span class="ds-desce"><small>÷ 2</small><span aria-hidden="true">↓</span></span>
+        <section class="ds-quadro ds-q3" aria-labelledby="ds-q3-t">
+          <h3 id="ds-q3-t"><span>3.</span>Do estado estável ao valor a repartir</h3>
+          <ol class="ds-fila ds-fila-5">
+            <li><span class="ds-no"><b data-ds="meia"></b><span>Metade do estado estável</span></span></li>
+            <li><span class="ds-liga"><span><span data-ds="mais4"></span></span></span><span class="ds-no"><b data-ds="r3"></b><span>Rebalanceamento</span></span></li>
+            <li><span class="ds-liga"><span><span data-ds="menos"></span></span></span><span class="ds-no"><b data-ds="r4"></b><span>Estabilização</span></span></li>
+            <li><span class="ds-liga"><span>÷ 2</span></span><span class="ds-no"><b data-ds="quarto"></b><span>Metade estabilizada</span></span></li>
+            <li><span class="ds-liga"><span><span data-ds="entrega"></span><br> entrega</span></span><span class="ds-no ds-fim"><b data-ds="repartir"></b><span>A repartir</span></span></li>
+          </ol>
+        </section>
+        </div>
+        <section class="ds-quadro ds-q4" aria-labelledby="ds-q4-t">
+          <h3 id="ds-q4-t"><span>3.</span>Distribuição justa do dinheiro</h3>
+          <div class="ds-par">
+            <svg class="ds-fig" style="--f:var(--q)" viewBox="0 0 440 440" role="img" aria-label="Círculo dividido em três partes iguais: produtor, cliente e entregador. No centro, o valor a repartir.">
+              <path class="ds-fatia" d="M43.2 114.2A206 206 0 0 1 396.8 114.2L293.8 175.8A86 86 0 0 0 146.2 175.8Z"/>
+              <path class="ds-fatia" d="M400.0 119.8A206 206 0 0 1 223.2 426.0L221.4 306.0A86 86 0 0 0 295.1 178.2Z"/>
+              <path class="ds-fatia" d="M216.8 426.0A206 206 0 0 1 40.0 119.8L144.9 178.2A86 86 0 0 0 218.6 306.0Z"/>
+              <text class="ds-nome" x="220" y="66">Produtor</text><text data-ds="ator" data-larg="112" data-max="18" x="220" y="90"></text>
+              <text class="ds-nome" x="330" y="300">Cliente</text><text data-ds="ator" data-larg="112" data-max="18" x="330" y="324"></text>
+              <text class="ds-nome" x="110" y="300">Entregador</text><text data-ds="ator" data-larg="112" data-max="18" x="110" y="324"></text>
+              <circle class="ds-meio" cx="220" cy="220" r="76"/>
+              <text class="ds-t" x="220" y="205">A repartir</text><text data-ds="repartir" data-larg="134" data-max="22" x="220" y="238"></text>
+            </svg>
+            <dl>
+              <div class="ds-soma"><dt>Produtor</dt><dd data-ds="ator"></dd></div>
+              <div class="ds-soma"><dt>Cliente</dt><dd data-ds="ator"></dd></div>
+              <div class="ds-soma"><dt>Entregador</dt><dd data-ds="ator"></dd></div>
+              <div class="ds-sub"><dt>Energia</dt><dd data-ds="aEnergia"></dd></div>
+              <div class="ds-sub"><dt>Compra</dt><dd data-ds="aCompra"></dd></div>
+              <div class="ds-soma"><dt>Os três juntos<small>produtor, cliente e entregador</small></dt><dd data-ds="repartir"></dd></div>
+            </dl>
+          </div>
+        </section>
+      </div>
+    </div>
+  </article>
+</div></section>
+<section class="band"><div class="in">
   <div class="doors">
     <a class="door" href="#simuladores"><span class="tag">Grátis</span><h3>Usar os simuladores</h3><p><b class="sim-nome preco">Raio X do Preço</b> e outros simuladores para precificar e planejar o mês. Sem cadastro.</p><b>Simular agora →</b></a>
     <a class="door" href="#cadastro" data-guest><span class="tag">Conta</span><h3>Criar conta</h3><p>Salve suas simulações e acesse o conteúdo para quem empreende. Leva um minuto.</p><b>Criar conta grátis</b></a>
@@ -1412,7 +1510,6 @@ body.adm-prev-on{overflow:hidden}
         </ul>
       </li>
       <li><span class="sp-n" aria-hidden="true">3.</span><a href="#planejamento-simulador">Planejamento da Produção</a></li>
-      <li><span class="sp-n" aria-hidden="true">4.</span><a href="#distribuicao-simulador">Captação e distribuição do dinheiro</a></li>
     </ol>
   </nav>
   <div class="notice" data-nao-admin><b>Acesso restrito</b><span>Esta aba é só para administradores. <span data-guest>Se você é administrador, entre com o login de administrador.</span><span data-user hidden>A conta que está logada não é de administrador.</span></span></div>
@@ -1621,101 +1718,6 @@ body.adm-prev-on{overflow:hidden}
             </dl>
           </section>
         </div>
-      </div>
-    </div>
-  </article>
-</div></section>
-<section class="band" id="distribuicao-simulador" data-admin hidden><div class="in">
-  <article class="conteudo">
-    <div class="head">
-      <p class="eyebrow">Simuladores pagos · Da captação à repartição</p>
-      <h2 class="rc-h2 pp-h2">Mini simulador: captação e distribuição do dinheiro</h2>
-      <ol class="lede rc-passos">
-        <li><span>1.</span> Digite em reais o <strong>preço a ser analisado</strong>.</li>
-        <li><span>2.</span> O primeiro círculo mostra a <strong>captação</strong> de pedidos e dinheiro.</li>
-        <li><span>3.</span> O segundo quadro mostra <strong>quanto sobra</strong> para distribuir.</li>
-        <li><span>4.</span> O último círculo mostra a <strong>distribuição justa</strong> entre produtor, cliente e entregador.</li>
-      </ol>
-    </div>
-    <div class="ct-corpo">
-      <div class="ds-roda">
-        <label class="rc-in" for="ds-valor"><span>Preço a ser analisado</span><span class="ds-val">R$ <input id="ds-valor" type="text" inputmode="decimal" autocomplete="off" maxlength="12" value="468,00" enterkeyhint="done" aria-describedby="ds-msg"></span><small id="ds-msg" class="rc-expr" role="status"></small></label>
-        <section class="ds-quadro ds-q1" aria-labelledby="ds-q1-t">
-          <h3 id="ds-q1-t"><span>1.</span>Captação de pedidos e dinheiro</h3>
-          <div class="ds-par">
-            <svg class="ds-fig" viewBox="0 0 440 440" role="img" aria-label="Círculo da captação, dividido em insumos para frete e carga, insumos de operacionalização e energia de entrega. No centro, o preço a ser analisado.">
-              <path class="ds-fatia ds-f1" d="M222.9 14.0A206 206 0 1 1 73.3 75.4L143.1 144.2A108 108 0 1 0 221.5 112.0Z"/>
-              <path class="ds-fatia ds-f2" d="M77.4 71.4A206 206 0 0 1 181.4 17.6L199.8 113.9A108 108 0 0 0 145.2 142.1Z"/>
-              <path class="ds-fatia ds-f3" d="M187.1 16.6A206 206 0 0 1 217.1 14.0L218.5 112.0A108 108 0 0 0 202.7 113.4Z"/>
-              <circle class="ds-meio" cx="220" cy="220" r="98"/>
-              <text class="ds-t" x="220" y="196">Preço a ser</text><text class="ds-t" x="220" y="215">analisado</text><text data-ds="metade" data-larg="168" data-max="24" x="220" y="248"></text>
-            </svg>
-            <dl>
-              <div><dt class="ds-f1">Insumos para frete e carga</dt><dd data-ds="frete"></dd></div>
-              <div><dt class="ds-f2">Insumos de operacionalização</dt><dd data-ds="oper"></dd></div>
-              <div class="ds-soma"><dt>Pedido mínimo</dt><dd data-ds="pedido"></dd></div>
-              <div><dt class="ds-f3">Energia de entrega</dt><dd data-ds="energia"></dd></div>
-              <div class="ds-soma"><dt>Preço a ser analisado</dt><dd data-ds="metade"></dd></div>
-            </dl>
-          </div>
-        </section>
-        <span class="ds-desce" aria-hidden="true">↓</span>
-        <section class="ds-quadro ds-q2" aria-labelledby="ds-qs-t">
-          <h3 id="ds-qs-t"><span>2.</span>Quanto sobra para distribuir</h3>
-          <p class="ds-frase">Do preço a ser analisado, tire o que se gasta com frete e carga. O que sobra é distribuído entre os agentes econômicos: produtor, cliente e entregador.</p>
-          <ol class="ds-fila">
-            <li><span class="ds-no"><b data-ds="metade"></b><span>Preço a ser analisado</span></span></li>
-            <li><span class="ds-liga ds-op">−</span><span class="ds-no"><b data-ds="frete"></b><span>Insumos para frete e carga</span></span></li>
-            <li><span class="ds-liga ds-op">=</span><span class="ds-no ds-fim"><b data-ds="distribuir"></b><span>Preço a ser distribuído</span></span></li>
-          </ol>
-        </section>
-        <span class="ds-desce" aria-hidden="true">↓</span>
-        <!-- quadros intermediários: ocultos para o usuário, os cálculos continuam sendo feitos -->
-        <div hidden>
-        <section class="ds-quadro ds-q2" aria-labelledby="ds-q2-t">
-          <h3 id="ds-q2-t"><span>2.</span>Rebalanceamento da energia</h3>
-          <ol class="ds-fila">
-            <li><span class="ds-no"><b data-ds="metade"></b><span>Preço a ser analisado</span></span></li>
-            <li><span class="ds-liga"><span><span data-ds="mais1"></span></span></span><span class="ds-no"><b data-ds="r1"></b><span>Rebalanceamento</span></span></li>
-            <li><span class="ds-liga"><span><span data-ds="mais2"></span></span></span><span class="ds-no"><b data-ds="r2"></b><span>Rebalanceamento</span></span></li>
-            <li><span class="ds-liga"><span><span data-ds="mais3"></span></span></span><span class="ds-no ds-fim"><b data-ds="estavel"></b><span>Estado estável</span></span></li>
-          </ol>
-        </section>
-        <span class="ds-desce"><small>÷ 2</small><span aria-hidden="true">↓</span></span>
-        <section class="ds-quadro ds-q3" aria-labelledby="ds-q3-t">
-          <h3 id="ds-q3-t"><span>3.</span>Do estado estável ao valor a repartir</h3>
-          <ol class="ds-fila ds-fila-5">
-            <li><span class="ds-no"><b data-ds="meia"></b><span>Metade do estado estável</span></span></li>
-            <li><span class="ds-liga"><span><span data-ds="mais4"></span></span></span><span class="ds-no"><b data-ds="r3"></b><span>Rebalanceamento</span></span></li>
-            <li><span class="ds-liga"><span><span data-ds="menos"></span></span></span><span class="ds-no"><b data-ds="r4"></b><span>Estabilização</span></span></li>
-            <li><span class="ds-liga"><span>÷ 2</span></span><span class="ds-no"><b data-ds="quarto"></b><span>Metade estabilizada</span></span></li>
-            <li><span class="ds-liga"><span><span data-ds="entrega"></span><br> entrega</span></span><span class="ds-no ds-fim"><b data-ds="repartir"></b><span>A repartir</span></span></li>
-          </ol>
-        </section>
-        </div>
-        <section class="ds-quadro ds-q4" aria-labelledby="ds-q4-t">
-          <h3 id="ds-q4-t"><span>3.</span>Distribuição justa do dinheiro</h3>
-          <div class="ds-par">
-            <svg class="ds-fig" style="--f:var(--q)" viewBox="0 0 440 440" role="img" aria-label="Círculo dividido em três partes iguais: produtor, cliente e entregador. No centro, o valor a repartir.">
-              <path class="ds-fatia" d="M43.2 114.2A206 206 0 0 1 396.8 114.2L293.8 175.8A86 86 0 0 0 146.2 175.8Z"/>
-              <path class="ds-fatia" d="M400.0 119.8A206 206 0 0 1 223.2 426.0L221.4 306.0A86 86 0 0 0 295.1 178.2Z"/>
-              <path class="ds-fatia" d="M216.8 426.0A206 206 0 0 1 40.0 119.8L144.9 178.2A86 86 0 0 0 218.6 306.0Z"/>
-              <text class="ds-nome" x="220" y="66">Produtor</text><text data-ds="ator" data-larg="112" data-max="18" x="220" y="90"></text>
-              <text class="ds-nome" x="330" y="300">Cliente</text><text data-ds="ator" data-larg="112" data-max="18" x="330" y="324"></text>
-              <text class="ds-nome" x="110" y="300">Entregador</text><text data-ds="ator" data-larg="112" data-max="18" x="110" y="324"></text>
-              <circle class="ds-meio" cx="220" cy="220" r="76"/>
-              <text class="ds-t" x="220" y="205">A repartir</text><text data-ds="repartir" data-larg="134" data-max="22" x="220" y="238"></text>
-            </svg>
-            <dl>
-              <div class="ds-soma"><dt>Produtor</dt><dd data-ds="ator"></dd></div>
-              <div class="ds-soma"><dt>Cliente</dt><dd data-ds="ator"></dd></div>
-              <div class="ds-soma"><dt>Entregador</dt><dd data-ds="ator"></dd></div>
-              <div class="ds-sub"><dt>Energia</dt><dd data-ds="aEnergia"></dd></div>
-              <div class="ds-sub"><dt>Compra</dt><dd data-ds="aCompra"></dd></div>
-              <div class="ds-soma"><dt>Os três juntos<small>produtor, cliente e entregador</small></dt><dd data-ds="repartir"></dd></div>
-            </dl>
-          </div>
-        </section>
       </div>
     </div>
   </article>
@@ -4756,7 +4758,7 @@ window.vgMoeda=function(inp){
 })();
 </script>
 <script>
-/* Simuladores pagos: mini simulador Captação e distribuição do dinheiro.
+/* Tela de entrada: simulador Raio X da Venda, da captação à distribuição do dinheiro.
    Preço a ser analisado ÷ 468 (preço de referência) = valor de 1 parte; cada campo é o seu número de partes × esse valor.
    Metades, terços e diferenças saem dos valores já arredondados, para as contas fecharem nos centavos. */
 (function(){
