@@ -225,7 +225,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .ds-quadro .ds-soma dd{color:var(--q);font-size:18px}
 .ds-topo .ds-soma dt{color:var(--q);font-size:18px}
 .ds-aviso{color:var(--amber);font-weight:600}
-.ds-aviso:empty{display:none}
+.ds-aviso:empty,.ds-quadro dl div[hidden]{display:none}
 @media (max-width:760px){.ds-topo{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:380px){.ds-trio{gap:6px}.ds-trio li>span{font-size:14px}.ds-trio small{font-size:12px}}
 @media (max-width:760px){.ds-quadro{padding:18px 16px}}
@@ -1224,6 +1224,7 @@ body.adm-prev-on{overflow:hidden}
           <dl>
             <div><dt>Preço rebalanceado</dt><dd data-ds="final"></dd></div>
             <div><dt>Entrega</dt><dd>− <span data-ds="entrega"></span></dd></div>
+            <div id="ds-ajuste" hidden><dt>Ajuste</dt><dd>− <span data-ds="ajuste"></span></dd></div>
             <div class="ds-soma"><dt>Preço a ser distribuído</dt><dd>= <span data-ds="distribuir"></span></dd></div>
           </dl>
         </section>
@@ -4693,7 +4694,7 @@ window.vgMoeda=function(inp){
    O valor a distribuir vem do rebalanceamento da energia (reais inteiros, sem os centavos): 468 → 518 → 524 → 530 → 265 → 315 → 314 → 157; 157 − 100 = 57 = 3 × 19. */
 (function(){
   var inp=document.getElementById('ds-valor');if(!inp)return;
-  var PRECO=468,MAX=9999999,MINIMO=135,ENTREGA=100,msg=document.getElementById('ds-msg'),aviso=document.getElementById('ds-aviso');
+  var PRECO=468,MAX=9999999,MINIMO=135,ENTREGA=100,msg=document.getElementById('ds-msg'),aviso=document.getElementById('ds-aviso'),ajusteL=document.getElementById('ds-ajuste');
   var saidas=[].slice.call(document.querySelectorAll('[data-ds]'));
   var reais=function(c){return 'R$ '+(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});};
   /* aceita "9100", "9.100", "9.100,50" e "9100.50"; devolve centavos ou NaN */
@@ -4704,13 +4705,15 @@ window.vgMoeda=function(inp){
   }
   /* Rebalanceamento da energia: leva o preço (inteiro) até um valor na casa dos 100. Devolve o valor final ou 0 se não houver caminho.
      Dezena 5 ou mais: − 50 + 100. Unidade 4 ou mais na subida, 6 ou mais na descida: − 4 + 10. Estável: divide por 2.
-     Na descida, 5 vira 4; no 4, tenta dividir e, se o caminho for errado, volta e usa − 4 + 10. */
+     Na descida, 5 vira 4; no 4, tenta dividir e, se o caminho for errado, volta e usa − 4 + 10.
+     Se tudo terminar abaixo do mínimo (400 → 200 → 100), rebalanceia mais uma vez: − 50 + 100 (100 → 150). */
   function rebalancear(n){
     var reserva=0; /* primeiro valor aceito terminado em 0 a 4: só vale se nenhum caminho terminar em 5 ou mais */
+    var baixo=0; /* primeiro valor que terminou abaixo do mínimo */
     function aceita(x){return x>=MINIMO&&(x<=147||x>=150);}
     function descer(x,subindo){
       if(x<200){
-        if(!aceita(x))return 0;
+        if(!aceita(x)){if(!baixo)baixo=x;return 0;}
         if(x%10>=5)return x;
         if(!reserva)reserva=x;
         return 0;
@@ -4725,7 +4728,7 @@ window.vgMoeda=function(inp){
       }
       return descer((x-x%2)/2,false); /* estável ímpar perde 1 para poder dividir */
     }
-    return descer(n,true)||reserva;
+    return descer(n,true)||reserva||(n>=200&&baixo?baixo+50:0);
   }
   function maisProximo(n){for(var d=1;;d++){if(n-d>=MINIMO&&rebalancear(n-d))return n-d;if(n+d<=MAX/100&&rebalancear(n+d))return n+d;}}
   /* nos círculos, valores longos diminuem de tamanho para caber */
@@ -4745,7 +4748,9 @@ window.vgMoeda=function(inp){
     v.oper=v.pedido-v.frete;v.metade=preco;v.energia=preco-v.pedido;
     var inteiro=Math.floor(preco/100),fim=ruim?0:rebalancear(inteiro);
     aviso.textContent=ruim||!preco||fim?'':'Este preço não fecha a conta. O mais próximo que fecha é '+reais(maisProximo(inteiro)*100)+'.';
-    v.final=fim*100;v.entrega=ENTREGA*100;v.distribuir=v.final-v.entrega;
+    v.final=fim*100;v.entrega=ENTREGA*100;
+    v.ajuste=v.final-v.entrega===5000?500:0; /* quando sobram 50, tira 5: 45 = 3 × 15 */
+    v.distribuir=v.final-v.entrega-v.ajuste;ajusteL.hidden=!fim||!v.ajuste;
     /* o que sobra é dividido em 3 partes iguais; a do entregador, em 19 partes: 15 de energia e 4 de compra */
     v.ator=Math.round(v.distribuir/3);v.aEnergia=Math.round(v.ator*15/19);v.aCompra=v.ator-v.aEnergia;
     var DO_FIM={final:1,distribuir:1,ator:1,aEnergia:1,aCompra:1};
