@@ -117,6 +117,8 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .sp-indice a{display:inline-block;padding:6px 0;text-decoration:none}
 .sp-indice a:hover,.sp-indice a:focus-visible{text-decoration:underline;text-underline-offset:.2em}
 .sp-indice>ol>li>a{font-family:var(--display);font-size:18px;font-weight:500;color:var(--amber)}
+.sp-indice>ol>li>small{grid-column:2;color:var(--muted);font-size:14px}
+.sp-indice>p{color:var(--muted);font-size:15px}
 .sp-indice ul{grid-column:2;display:flex;flex-wrap:wrap;column-gap:22px;font-size:15px}
 /* destinos do índice: param abaixo do topo fixo */
 #rc-sim,#rc-aq,#dc-tit{scroll-margin-top:80px}
@@ -157,6 +159,41 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 @media (max-width:1040px){.pp-mapa{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"roda roda" "q1 q2" "q4 q3";align-items:stretch}.pp-quadro.pp-quadro{align-self:stretch}.pp-fig{max-width:430px;justify-self:center}}
 @media (max-width:640px){.pp-mapa{grid-template-columns:minmax(0,1fr);grid-template-areas:"roda" "q1" "q2" "q3" "q4"}}
 @media (max-width:760px){#planejamento-simulador,#justica-simulador{scroll-margin-top:150px}}
+/* mini simulador Senhor, Justiça Nossa: uma casa com alicerce, piso, três colunas e telhado */
+.jn{width:100%;display:grid;gap:24px;justify-items:center}
+.jn .rc-in{width:100%;max-width:440px}
+.jn .jn-val{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:22px;letter-spacing:0;text-transform:none}
+.jn .jn-val input{width:7ch;font-size:22px;text-align:left}
+.jn .rc-expr:empty{min-height:0}
+.jn-casa{display:block;width:100%;max-width:560px;height:auto}
+.jn-casa text{text-anchor:middle;font-family:var(--mono);fill:var(--fg)}
+.jn-casa .jn-t{font-family:var(--body);font-size:16px;fill:var(--q)}
+.jn-casa path,.jn-casa rect{fill:color-mix(in srgb,var(--q) 14%,var(--bg));stroke:var(--q);stroke-width:2;stroke-linejoin:round}
+.jn-casa .jn-a{font-family:var(--display);font-size:18px;font-weight:700}
+.jn-casa .jn-e{font-size:14.5px}
+.jn-casa line{stroke:var(--q);stroke-opacity:.45}
+.jn-q1{--q:var(--glow)}
+.jn-q2{--q:color-mix(in srgb,var(--glow) 67%,var(--amber))}
+.jn-q3{--q:color-mix(in srgb,var(--glow) 33%,var(--amber))}
+.jn-q4{--q:var(--amber)}
+.jn details{width:100%;max-width:640px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:0 18px}
+.jn summary{cursor:pointer;padding:14px 0;color:var(--glow);font-weight:500}
+.jn table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:15px}
+.jn th,.jn td{text-align:left;padding:8px 8px 8px 0;border-top:1px solid var(--line);vertical-align:baseline}
+.jn thead th{color:var(--muted);font-weight:400;font-size:13px}
+.jn tbody th{font-weight:500}
+.jn td{font-family:var(--mono);font-size:14px;color:var(--muted)}
+.jn td:nth-child(2){overflow-wrap:anywhere}
+.jn td:last-child,.jn th:last-child{text-align:right;padding-right:0;white-space:nowrap;color:var(--fg)}
+.jn .jn-log{max-width:540px;margin:0;border:1px solid var(--line);border-radius:14px;border-collapse:separate;border-spacing:0;background:var(--panel);padding:4px 18px 8px}
+.jn-log caption{font-family:var(--display);font-size:18px;font-weight:500;color:var(--glow);padding-bottom:10px;text-align:left}
+.jn .jn-log thead>*>*{border-top:0}
+.jn .jn-log td,.jn .jn-log thead th{text-align:right;color:var(--fg);white-space:nowrap}
+.jn .jn-log thead th{color:var(--muted)}
+.jn .jn-log .jn-custo>*{color:#ff5a5a}
+.jn .jn-log .jn-total>*{color:#4cd07d}
+.jn .jn-log .jn-ganho>*{color:var(--glow)}
+@media (max-width:480px){.jn table{font-size:14px}.jn td{font-size:13px}}
 /* mini simulador Arquitetura de empresa: um círculo de 4 lados; cada lado tem a cor e o número do seu quadro */
 #arquitetura-simulador{scroll-margin-top:80px}
 .aq-roda{width:100%;display:grid;gap:24px}
@@ -1468,8 +1505,9 @@ body.adm-prev-on{overflow:hidden}
   <h1>Simuladores pagos</h1>
   <p class="lede">Mini simuladores para aplicar os Pilares ao seu negócio.</p>
   <nav class="sp-indice" aria-labelledby="sp-indice-t" data-admin hidden>
-    <h2 id="sp-indice-t">Índice</h2>
-    <ol>
+    <h2 id="sp-indice-t">Índice dos simuladores ocultos</h2>
+    <p>O público não vê nenhum destes simuladores.</p>
+    <ol id="sp-ocultos">
       <li><span class="sp-n" aria-hidden="true">1.</span><a href="#arquitetura-simulador">Arquitetura de empresa</a></li>
       <li><span class="sp-n" aria-hidden="true">2.</span><a href="#recursos-simulador">Captação de recursos</a>
         <ul>
@@ -1696,9 +1734,50 @@ body.adm-prev-on{overflow:hidden}
 <section class="band" id="justica-simulador" data-admin hidden><div class="in">
   <article class="conteudo">
     <div class="head">
-      <p class="eyebrow">Simuladores pagos · Em preparação</p>
+      <p class="eyebrow">Simuladores pagos · Entrega</p>
       <h2 class="rc-h2 pp-h2">Mini simulador: Senhor, Justiça Nossa</h2>
-      <p class="lede">Este simulador ainda está sendo escrito.</p>
+      <p class="lede">Digite a <strong>entrega total</strong> e leia a casa do alicerce até o telhado.</p>
+    </div>
+    <div class="jn">
+      <label class="rc-in" for="jn-valor"><span>Entrega total</span><span class="jn-val">R$ <input id="jn-valor" type="text" inputmode="decimal" autocomplete="off" maxlength="14" value="945,00" enterkeyhint="done" aria-describedby="jn-msg"></span><small id="jn-msg" class="rc-expr" role="status"></small></label>
+      <svg class="jn-casa" viewBox="0 0 440 638" role="group" aria-label="Casa: mix bruto de 3 produtos no alicerce, mix preparado de 6 produtos no piso, três unidades de entrega nas colunas, que remuneram o produtor, o cliente e o organizador, e entrega total no telhado">
+        <g class="jn-q4"><path d="M220 8L432 158L8 158Z"/><text class="jn-t" x="220" y="106">Entrega total</text><text data-jn="total" data-w="190" x="220" y="136" font-size="24"></text></g>
+        <g class="jn-q3">
+          <rect x="24" y="168" width="124" height="116"/><text class="jn-a" x="86" y="196">Produtor</text>
+          <text class="jn-t" x="86" y="222">Unidade</text><text class="jn-t" x="86" y="241">de entrega</text><text data-jn="unidade" data-w="112" x="86" y="267" font-size="18"></text>
+          <rect x="24" y="294" width="124" height="204"/><text class="jn-t" x="86" y="319">Remuneração</text><text data-jn="agente" data-w="112" x="86" y="346" font-size="18"></text>
+          <line x1="36" y1="362" x2="136" y2="362"/><text class="jn-t jn-e" x="86" y="386">Valor de entrega</text><text data-jn="entrega" data-w="112" x="86" y="413" font-size="18"></text>
+          <line x1="36" y1="429" x2="136" y2="429"/><text class="jn-t" x="86" y="453">Logística</text><text data-jn="plano" data-w="112" x="86" y="480" font-size="18"></text>
+          <rect x="158" y="168" width="124" height="116"/><text class="jn-a" x="220" y="196">Cliente</text>
+          <text class="jn-t" x="220" y="222">Unidade</text><text class="jn-t" x="220" y="241">de entrega</text><text data-jn="unidade" data-w="112" x="220" y="267" font-size="18"></text>
+          <rect x="158" y="294" width="124" height="204"/><text class="jn-t" x="220" y="319">Remuneração</text><text data-jn="agente" data-w="112" x="220" y="346" font-size="18"></text>
+          <line x1="170" y1="362" x2="270" y2="362"/><text class="jn-t jn-e" x="220" y="386">Valor de entrega</text><text data-jn="entrega" data-w="112" x="220" y="413" font-size="18"></text>
+          <line x1="170" y1="429" x2="270" y2="429"/><text class="jn-t" x="220" y="453">Logística</text><text data-jn="plano" data-w="112" x="220" y="480" font-size="18"></text>
+          <rect x="292" y="168" width="124" height="116"/><text class="jn-a" x="354" y="196">Organizador</text>
+          <text class="jn-t" x="354" y="222">Unidade</text><text class="jn-t" x="354" y="241">de entrega</text><text data-jn="unidade" data-w="112" x="354" y="267" font-size="18"></text>
+          <rect x="292" y="294" width="124" height="204"/><text class="jn-t" x="354" y="319">Remuneração</text><text data-jn="agente" data-w="112" x="354" y="346" font-size="18"></text>
+          <line x1="304" y1="362" x2="404" y2="362"/><text class="jn-t jn-e" x="354" y="386">Valor de entrega</text><text data-jn="entrega" data-w="112" x="354" y="413" font-size="18"></text>
+          <line x1="304" y1="429" x2="404" y2="429"/><text class="jn-t" x="354" y="453">Logística</text><text data-jn="plano" data-w="112" x="354" y="480" font-size="18"></text>
+        </g>
+        <g class="jn-q2"><rect x="24" y="508" width="392" height="56"/><text class="jn-t" x="138" y="542">Mix preparado de 6 produtos</text><text data-jn="pronto" data-w="156" x="332" y="543" font-size="20"></text></g>
+        <g class="jn-q1"><rect x="8" y="574" width="424" height="56"/><text class="jn-t" x="124" y="608">Mix bruto de 3 produtos</text><text data-jn="unitario" data-w="180" x="332" y="609" font-size="20"></text></g>
+      </svg>
+      <table class="jn-log">
+        <caption>Planejamento logístico</caption>
+        <thead><tr><td></td><th scope="col">Ciclos de Entrega</th><th scope="col">Total de Ciclos</th></tr></thead>
+        <tbody>
+          <tr class="jn-total"><th scope="row">Valor Total</th><td data-jn="valor"></td><td data-jn="valor3"></td></tr>
+          <tr class="jn-custo"><th scope="row">Custo</th><td data-jn="custo"></td><td data-jn="custo3"></td></tr>
+          <tr class="jn-ganho"><th scope="row">Ganho</th><td data-jn="ganho"></td><td data-jn="ganho3"></td></tr>
+        </tbody>
+      </table>
+      <details>
+        <summary>Ver as contas</summary>
+        <table>
+          <thead><tr><th scope="col">Passo</th><th scope="col">Conta do padrão</th><th scope="col">Seu valor</th></tr></thead>
+          <tbody id="jn-contas"></tbody>
+        </table>
+      </details>
     </div>
   </article>
 </div></section>
@@ -3898,9 +3977,25 @@ window.vgMoeda=function(inp){
     nenhum=nenhum&&!admin();
     var av=$('sim-pausa');if(!av){var ph=document.querySelector('[data-view="simuladores"] .pagehead .in');if(ph){av=document.createElement('p');av.className='notice';av.id='sim-pausa';av.innerHTML='<b>Em manutenção</b><span>Os simuladores estão passando por ajustes e voltam em breve.</span>';ph.appendChild(av);}}
     if(av)av.hidden=!nenhum;
+    indiceOcultos();
     recalcular();
   }
   aplicarSims();
+  /* índice dos simuladores ocultos (Simuladores pagos): depois dos pagos, entram os da aba Simuladores que o público não vê.
+     Só é montado para administradores e acompanha o "visível no site" de cada simulador. */
+  function indiceOcultos(){
+    var ol=$('sp-ocultos');if(!ol)return;
+    ol.querySelectorAll('[data-oculto]').forEach(function(x){x.remove();});
+    if(!admin())return;
+    var n=ol.children.length;
+    SIMS.forEach(function(id){
+      var o=cfgDe(id);if(o.visivel||!$(id))return;
+      /* Particionamento da Venda (simulador 1) não abre nem para administradores: o link leva ao cartão dele no Administrador */
+      var fora=id==='raio-x',li=document.createElement('li');li.setAttribute('data-oculto',id);
+      li.innerHTML='<span class="sp-n" aria-hidden="true">'+(++n)+'.</span><a href="#'+(fora?'adm-sim':id)+'">'+esc(o.nome)+'</a><small>'+(fora?'Fora do site. Abre no Administrador':'Aba Simuladores')+'</small>';
+      if(fora)li.querySelector('a').addEventListener('click',function(){$('adm-sim').open=true;});
+      ol.appendChild(li);});
+  }
   /* Raio X do Preço dos simuladores novos (criado como "Particionamento do preço"): definido aqui no código (nome, campos, passo a passo e cálculos).
      Ao carregar o site, o simulador novo com um desses nomes recebe esta definição (o administrador continua escolhendo
      visibilidade e preço); se ainda não existir,
@@ -4778,6 +4873,81 @@ window.vgMoeda=function(inp){
   }
   inp.addEventListener('input',calc);
   inp.addEventListener('blur',function(){var c=ler(inp.value);if(!isNaN(c)&&c<=MAX){inp.value=reais(c).slice(3);calc();}});
+  calc();
+})();
+</script>
+
+<script>
+/* Senhor, Justiça Nossa: o projeto 81 é o padrão. O algoritmo roda uma vez com 81 e termina em 945;
+   a entrega total digitada distribui todos os valores por regra de 3 (valor do padrão × entrega ÷ 945). */
+(function(){
+  var inp=document.getElementById('jn-valor'),msg=document.getElementById('jn-msg'),corpo=document.getElementById('jn-contas');
+  var num=function(n){return n.toLocaleString('pt-BR',{maximumFractionDigits:2});};
+  /* algoritmo genérico: projeto P -> passos [nome, conta, valor] */
+  function algoritmo(P){
+    var digito=function(n){return n%10===4?n+1:n;},l=[],r={};
+    var passo=function(nome,conta,x){l.push([nome,conta,x]);return x;};
+    var final4=function(x,y){return x===y?'':' → '+num(y);};
+    passo('Projeto (insumos)',num(P),P);
+    var t=passo('Trabalho',num(P)+' × 1,5',Math.floor(P*1.5));
+    r.unitario=passo('Mix bruto de 3 produtos',num(t)+' × 3',t*3);
+    var mais=r.unitario%100>=50?50:0,a=passo('Acréscimo',num(r.unitario)+' + '+mais,r.unitario+mais);
+    var dez=Math.floor(a/10),b=a+dez,c=digito(b);
+    passo('Preparo do mix',num(a)+' + '+num(dez)+final4(b,c),c);
+    r.pronto=passo('Mix preparado de 6 produtos',num(c)+' × 2',c*2);
+    var e1=passo('Preparar entrega 1',num(r.pronto)+' ÷ 3',r.pronto/3);
+    var sobe=Math.ceil(e1),e2=digito(sobe);
+    passo('Preparar entrega 2',num(e1)+' → '+num(sobe)+final4(sobe,e2),e2);
+    var e3=e2%10>4?e2-4+10:e2;
+    passo('Preparar entrega 3',e3===e2?num(e2):num(e2)+' − 4 + 10',e3);
+    r.unidade=passo('Unidade de entrega',num(e3)+' + 4',e3+4);
+    r.total=passo('Entrega total',num(r.unidade)+' × 3',r.unidade*3);
+    r.agente=passo('Remuneração de cada agente','60',60);
+    r.entrega=passo('Valor de entrega de cada agente','80 × 3',80*3);
+    r.plano=passo('Planejamento logístico',num(r.unidade)+' − 60 − 240',r.unidade-r.agente-r.entrega);
+    r.ganho=passo('Ganho por entrega',num(r.plano)+' ÷ 5',r.plano/5);
+    r.valor=passo('Valor da entrega',num(r.plano)+' ÷ 5 × 6',r.plano/5*6);
+    r.custo=passo('Custo por entrega',num(r.valor)+' − '+num(r.ganho),r.valor-r.ganho);
+    r.ganho3=passo('Ganho total com a logística',num(r.ganho)+' × 3',r.ganho*3);
+    r.valor3=passo('Valor total logístico',num(r.valor)+' × 3',r.valor*3);
+    r.custo3=passo('Custo total',num(r.custo)+' × 3',r.custo*3);
+    passo('Energia mínima','9',9);
+    passo('Energia logística','9 + 4',13);
+    passo('Energia final','9 × 1,5 − 9 + 9 − 9 ÷ 1,5 + 9 − 4',9*1.5-9+9-9/1.5+9-4);
+    r.linhas=l;return r;
+  }
+  var PADRAO=algoritmo(81);
+  /* regra de 3, em centavos */
+  function contas(v){
+    var tres=function(x){return Math.round(x*v/PADRAO.total);};
+    var c={linhas:PADRAO.linhas.map(function(l){return [l[0],l[1],tres(l[2])];})};
+    Object.keys(PADRAO).forEach(function(k){if(k!=='linhas')c[k]=tres(PADRAO[k]);});
+    return c;
+  }
+  var saidas=[].slice.call(document.querySelectorAll('[data-jn]'));
+  saidas.forEach(function(el){el._max=+el.getAttribute('font-size');});
+  var reais=function(c){return 'R$ '+(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});};
+  /* aceita "945", "1.890", "1.890,50" e "1890.50"; devolve centavos ou NaN */
+  function ler(t){
+    t=t.replace(/R\$|\s/g,'');
+    if(/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(t)||/^\d+,\d*$/.test(t))t=t.replace(/\./g,'').replace(',','.');
+    return /^\d+(\.\d*)?$/.test(t)?Math.round(parseFloat(t)*100):NaN;
+  }
+  function calc(){
+    var v=ler(inp.value),vazio=!inp.value.trim(),alto=v>99999999999,ruim=!vazio&&(isNaN(v)||alto);
+    msg.textContent=alto?'Digite um valor até R$ 999.999.999,99':ruim?'Digite só o valor em reais, por exemplo 945,00':'';
+    msg.classList.toggle('rc-erro',ruim);inp.setAttribute('aria-invalid',String(ruim));
+    inp.style.width=Math.max(4,inp.value.length+1)+'ch';
+    if(isNaN(v))v=0;
+    var c=contas(v);
+    corpo.innerHTML=ruim?'':c.linhas.map(function(l){return '<tr><th scope="row">'+l[0]+'</th><td>'+l[1]+'</td><td>'+reais(l[2])+'</td></tr>';}).join('');
+    saidas.forEach(function(el){
+      var t=ruim?'—':reais(c[el.getAttribute('data-jn')]);el.textContent=t;
+      if(el._max)el.setAttribute('font-size',Math.min(el._max,Math.floor(el.getAttribute('data-w')/(t.length*.61)*10)/10));
+    });
+  }
+  inp.addEventListener('input',calc);
+  inp.addEventListener('blur',function(){var c=ler(inp.value);if(!isNaN(c)&&c<=99999999999){inp.value=reais(c).slice(3);calc();}});
   calc();
 })();
 </script>
