@@ -122,7 +122,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 #rc-sim,#rc-aq,#dc-tit{scroll-margin-top:80px}
 @media (max-width:760px){#rc-sim,#rc-aq,#rc-cu,#dc-tit{scroll-margin-top:150px}} /* no celular o topo tem duas linhas */
 /* mini simulador Planejamento da Produção: um círculo de 4 lados; cada lado tem a cor e o número do seu quadro */
-#planejamento-simulador{scroll-margin-top:80px}
+#planejamento-simulador,#justica-simulador{scroll-margin-top:80px}
 .rc-h2.pp-h2{color:var(--amber)}
 .pp-roda{width:100%;display:grid;gap:24px}
 .pp-roda .rc-in{width:100%;max-width:440px;justify-self:center}
@@ -156,7 +156,7 @@ section.band > .in{padding-block:64px 8px;display:grid;gap:28px} /* sem espaço 
 .pp-quadro .pp-ganho{color:#4cd07d}
 @media (max-width:1040px){.pp-mapa{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"roda roda" "q1 q2" "q4 q3";align-items:stretch}.pp-quadro.pp-quadro{align-self:stretch}.pp-fig{max-width:430px;justify-self:center}}
 @media (max-width:640px){.pp-mapa{grid-template-columns:minmax(0,1fr);grid-template-areas:"roda" "q1" "q2" "q3" "q4"}}
-@media (max-width:760px){#planejamento-simulador{scroll-margin-top:150px}}
+@media (max-width:760px){#planejamento-simulador,#justica-simulador{scroll-margin-top:150px}}
 /* mini simulador Arquitetura de empresa: um círculo de 4 lados; cada lado tem a cor e o número do seu quadro */
 #arquitetura-simulador{scroll-margin-top:80px}
 .aq-roda{width:100%;display:grid;gap:24px}
@@ -1480,6 +1480,7 @@ body.adm-prev-on{overflow:hidden}
         </ul>
       </li>
       <li><span class="sp-n" aria-hidden="true">3.</span><a href="#planejamento-simulador">Planejamento da Produção</a></li>
+      <li><span class="sp-n" aria-hidden="true">4.</span><a href="#justica-simulador">Senhor, Justiça Nossa</a></li>
     </ol>
   </nav>
   <div class="notice" data-nao-admin><b>Acesso restrito</b><span>Esta aba é só para administradores. <span data-guest>Se você é administrador, entre com o login de administrador.</span><span data-user hidden>A conta que está logada não é de administrador.</span></span></div>
@@ -1689,6 +1690,15 @@ body.adm-prev-on{overflow:hidden}
           </section>
         </div>
       </div>
+    </div>
+  </article>
+</div></section>
+<section class="band" id="justica-simulador" data-admin hidden><div class="in">
+  <article class="conteudo">
+    <div class="head">
+      <p class="eyebrow">Simuladores pagos · Em preparação</p>
+      <h2 class="rc-h2 pp-h2">Mini simulador: Senhor, Justiça Nossa</h2>
+      <p class="lede">Este simulador ainda está sendo escrito.</p>
     </div>
   </article>
 </div></section>
